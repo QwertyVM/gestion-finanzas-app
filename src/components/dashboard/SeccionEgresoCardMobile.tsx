@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
-import { formatFechaRegistro, formatFechaRegistroCompleta, formatMoney, limpiarConceptoCuota } from '@/lib/utils';
+import {
+  formatFechaLarga,
+  formatFechaRegistro,
+  formatFechaRegistroCompleta,
+  formatMoney,
+  limpiarConceptoCuota,
+} from '@/lib/utils';
 import { CalendarDays, CheckSquare, Square, Check, Wallet } from 'lucide-react';
 import { SelectorIngresoPill } from './SelectorIngresoPill';
 
@@ -38,8 +44,13 @@ export function SeccionEgresoCardMobile({
   const subtextoFiltradoMobile = subtextoMobile
     ? subtextoMobile.replace(/·?\s*Fin de mes/i, '').replace(/^[·\s]+|[·\s]+$/g, '').trim()
     : null;
-  const fechaRegCorta = formatFechaRegistro(item.fechaRegistro);
-  const fechaRegCompleta = formatFechaRegistroCompleta(item.fechaRegistro);
+  const esFechaCompra = Boolean(item.fechaGasto);
+  const fechaMostrada = formatFechaRegistro(item.fechaGasto || item.fechaRegistro);
+  const fechaTooltip = esFechaCompra
+    ? `Compra del ${formatFechaLarga(item.fechaGasto)}`
+    : item.fechaRegistro
+      ? `Registrado el ${formatFechaRegistroCompleta(item.fechaRegistro)}`
+      : undefined;
   const cleanTag = item.tag ? item.tag.replace(/^#+/, '').trim() : null;
   const cat = item.categoria || '';
   const dotColorClass = cat.includes('50')
@@ -127,12 +138,12 @@ export function SeccionEgresoCardMobile({
                   <span className="truncate">{subtextoFiltradoMobile}</span>
                 </>
               )}
-              {fechaRegCorta && (
+              {fechaMostrada && (
                 <>
                   <span className="text-muted-foreground/30">•</span>
-                  <span className="inline-flex items-center gap-1 text-muted-foreground/80 shrink-0 tabular-nums" title={fechaRegCompleta ? `Registrado el ${fechaRegCompleta}` : undefined}>
+                  <span className="inline-flex items-center gap-1 text-muted-foreground/80 shrink-0 tabular-nums" title={fechaTooltip}>
                     <CalendarDays className="w-3 h-3 text-muted-foreground/60 shrink-0" />
-                    <span>Reg. {fechaRegCorta}</span>
+                    <span>{esFechaCompra ? fechaMostrada : `Reg. ${fechaMostrada}`}</span>
                   </span>
                 </>
               )}

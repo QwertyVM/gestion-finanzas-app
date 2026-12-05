@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { formatFechaRegistro, formatFechaRegistroCompleta, formatMoney, limpiarConceptoCuota } from '@/lib/utils';
+import { formatFechaLarga, formatFechaRegistro, formatMoney, limpiarConceptoCuota } from '@/lib/utils';
 import { ChevronDown, ChevronUp, Trash2, X } from 'lucide-react';
 import { GastoSiguienteCardMobile } from './GastoSiguienteCardMobile';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
@@ -28,8 +28,11 @@ export function GastosSiguienteMesTabla({
           (t.gastosSiguientePeriodo || []).map((g: any) => ({ gasto: g, tarjeta: t }))
         )
         .sort((a, b) => {
-          const regA = new Date(a.gasto.fechaRegistro || a.gasto.fechaGasto).getTime();
-          const regB = new Date(b.gasto.fechaRegistro || b.gasto.fechaGasto).getTime();
+          const gastoA = new Date(a.gasto.fechaGasto || a.gasto.fechaRegistro).getTime();
+          const gastoB = new Date(b.gasto.fechaGasto || b.gasto.fechaRegistro).getTime();
+          if (gastoA !== gastoB) return gastoB - gastoA;
+          const regA = a.gasto.fechaRegistro ? new Date(a.gasto.fechaRegistro).getTime() : 0;
+          const regB = b.gasto.fechaRegistro ? new Date(b.gasto.fechaRegistro).getTime() : 0;
           return regB - regA;
         }),
     [tarjetas]
@@ -132,7 +135,7 @@ export function GastosSiguienteMesTabla({
                     <th scope="col" className="py-3 px-3.5 font-semibold">Tarjeta</th>
                     <th scope="col" className="py-3 px-3.5 font-semibold">Concepto</th>
                     <th scope="col" className="py-3 px-3.5 font-semibold">Categoría</th>
-                    <th scope="col" className="py-3 px-3.5 text-center font-semibold">Registro</th>
+                    <th scope="col" className="py-3 px-3.5 text-center font-semibold">Fecha compra</th>
                     <th scope="col" className="py-3 px-3.5 text-center font-semibold">Cuota</th>
                     <th scope="col" className="py-3 px-3.5 text-right font-semibold">Soles (S/)</th>
                     <th scope="col" className="py-3 px-3.5 text-right font-semibold">Dólares ($)</th>
@@ -167,12 +170,12 @@ export function GastosSiguienteMesTabla({
                         <td
                           className="py-3 px-3.5 text-center text-muted-foreground whitespace-nowrap text-xs tabular-nums"
                           title={
-                            formatFechaRegistroCompleta(g.fechaRegistro || g.fechaGasto)
-                              ? `Registrado el ${formatFechaRegistroCompleta(g.fechaRegistro || g.fechaGasto)}`
+                            formatFechaLarga(g.fechaGasto || g.fechaRegistro)
+                              ? `Compra del ${formatFechaLarga(g.fechaGasto || g.fechaRegistro)}`
                               : undefined
                           }
                         >
-                          {formatFechaRegistro(g.fechaRegistro || g.fechaGasto) || '—'}
+                          {formatFechaRegistro(g.fechaGasto || g.fechaRegistro) || '—'}
                         </td>
                         <td className="py-3 px-3.5 text-center whitespace-nowrap text-muted-foreground text-xs">
                           {g.totalCuotas > 1 ? `Cuota ${g.cuotaActual}/${g.totalCuotas}` : '1 cuota'}

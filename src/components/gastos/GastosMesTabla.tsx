@@ -51,8 +51,8 @@ export function GastosMesTabla({
       let valB: any = b[sortField];
 
       if (sortField === 'fecha') {
-        valA = new Date(a.fechaRegistro || a.fechaGasto).getTime();
-        valB = new Date(b.fechaRegistro || b.fechaGasto).getTime();
+        valA = new Date(a.fechaGasto || a.fechaRegistro).getTime();
+        valB = new Date(b.fechaGasto || b.fechaRegistro).getTime();
       } else if (sortField === 'monto') {
         valA = a.monto || 0;
         valB = b.monto || 0;
@@ -176,7 +176,7 @@ export function GastosMesTabla({
                   sortField === 'fecha' ? 'text-primary bg-primary/5 font-bold' : 'text-foreground hover:bg-muted/60'
                 }`}
               >
-                <span>Registro</span>
+                <span>Fecha compra</span>
                 {renderSortIcon('fecha')}
               </th>
               <th scope="col" className="py-2.5 px-3 text-foreground font-semibold">Cuota</th>

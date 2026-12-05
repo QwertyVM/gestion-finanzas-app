@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { formatFechaRegistro, formatFechaRegistroCompleta, formatMoney, limpiarConceptoCuota } from '@/lib/utils';
+import { formatFechaLarga, formatFechaRegistro, formatMoney, limpiarConceptoCuota } from '@/lib/utils';
 import { Trash2 } from 'lucide-react';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
 
@@ -20,8 +20,8 @@ export function GastoSiguienteCardMobile({
   onSelectRow,
   onClickTrash,
 }: GastoSiguienteCardMobileProps) {
-  const fechaRegistroCorta = formatFechaRegistro(gasto.fechaRegistro || gasto.fechaGasto) || '—';
-  const fechaRegistroTooltip = formatFechaRegistroCompleta(gasto.fechaRegistro || gasto.fechaGasto);
+  const fechaCompraCorta = formatFechaRegistro(gasto.fechaGasto || gasto.fechaRegistro) || '—';
+  const fechaCompraTooltip = formatFechaLarga(gasto.fechaGasto || gasto.fechaRegistro);
   const esCuota = (gasto.totalCuotas || 1) > 1;
 
   return (
@@ -54,9 +54,9 @@ export function GastoSiguienteCardMobile({
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-1">
             <span
               className="font-mono tabular-nums"
-              title={fechaRegistroTooltip ? `Registrado el ${fechaRegistroTooltip}` : undefined}
+              title={fechaCompraTooltip ? `Compra del ${fechaCompraTooltip}` : undefined}
             >
-              Reg. {fechaRegistroCorta}
+              {fechaCompraCorta}
             </span>
             {esCuota && (
               <>

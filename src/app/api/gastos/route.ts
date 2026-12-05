@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
           select: { id: true, concepto: true, tipo: true },
         },
       },
-      orderBy: [{ createdAt: 'desc' }, { fechaGasto: 'desc' }],
+      orderBy: [{ fechaGasto: 'desc' }, { createdAt: 'desc' }],
     });
 
     const gastosFormateados = gastos.map((g) => ({

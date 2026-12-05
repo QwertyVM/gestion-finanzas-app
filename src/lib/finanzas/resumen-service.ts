@@ -95,7 +95,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
               select: { id: true, concepto: true, tipo: true },
             },
           },
-          orderBy: [{ createdAt: 'desc' }, { fechaGasto: 'desc' }],
+          orderBy: [{ fechaGasto: 'desc' }, { createdAt: 'desc' }],
         },
         _count: {
           select: {
@@ -118,7 +118,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
           select: { id: true, concepto: true, tipo: true },
         },
       },
-      orderBy: [{ createdAt: 'desc' }, { fechaGasto: 'desc' }],
+      orderBy: [{ fechaGasto: 'desc' }, { createdAt: 'desc' }],
     }),
     prisma.gasto.findMany({
       where: {
@@ -126,7 +126,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
         usuarioId: uId,
       },
       include: { categoria: true },
-      orderBy: [{ createdAt: 'desc' }, { fechaGasto: 'desc' }],
+      orderBy: [{ fechaGasto: 'desc' }, { createdAt: 'desc' }],
     }),
     prisma.ingresoMes.findMany({
       where: { periodo: { in: periodos12 }, usuarioId: uId },
@@ -974,19 +974,22 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     });
   }
 
-  // Ordenar egresos consolidados por fecha de registro descendente (más recientes primero)
+  // Ordenar egresos consolidados por fecha de compra (fechaGasto) descendente,
+  // usando fechaRegistro (createdAt) como respaldo y desempate para compras del mismo día
   egresosConsolidados.sort((a, b) => {
+    const fechaA = a.fechaGasto || a.fechaRegistro;
+    const fechaB = b.fechaGasto || b.fechaRegistro;
+    const timeA = fechaA ? new Date(fechaA).getTime() : 0;
+    const timeB = fechaB ? new Date(fechaB).getTime() : 0;
+    if (timeA !== timeB) {
+      return timeB - timeA;
+    }
     const regA = a.fechaRegistro ? new Date(a.fechaRegistro).getTime() : 0;
     const regB = b.fechaRegistro ? new Date(b.fechaRegistro).getTime() : 0;
-    if (regA !== regB) {
-      return regB - regA;
-    }
-    const gastoA = a.fechaGasto ? new Date(a.fechaGasto).getTime() : 0;
-    const gastoB = b.fechaGasto ? new Date(b.fechaGasto).getTime() : 0;
-    return gastoB - gastoA;
+    return regB - regA;
   });
 
-  // Lista unificada de gastos del mes (tarjetas + directos) ordenada en backend por fecha de registro descendente
+  // Lista unificada de gastos del mes (tarjetas + directos) ordenada en backend por fecha de compra descendente
   const gastosMesOrdenados = [
     ...tarjetasCredito.flatMap((t) =>
       t.gastosPeriodo.map((g) => ({
@@ -1005,14 +1008,14 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
       tipoOrigen: 'directo' as const,
     })),
   ].sort((a, b) => {
-    const regA = a.fechaRegistro ? new Date(a.fechaRegistro).getTime() : 0;
-    const regB = b.fechaRegistro ? new Date(b.fechaRegistro).getTime() : 0;
-    if (regA !== regB) {
-      return regB - regA;
-    }
     const gastoA = a.fechaGasto ? new Date(a.fechaGasto).getTime() : 0;
     const gastoB = b.fechaGasto ? new Date(b.fechaGasto).getTime() : 0;
-    return gastoB - gastoA;
+    if (gastoA !== gastoB) {
+      return gastoB - gastoA;
+    }
+    const regA = a.fechaRegistro ? new Date(a.fechaRegistro).getTime() : 0;
+    const regB = b.fechaRegistro ? new Date(b.fechaRegistro).getTime() : 0;
+    return regB - regA;
   });
 
   // Calcular métricas exactas por Clasificación
@@ -1219,4 +1222,4 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     resumenDivisas,
   };
 }
-
+

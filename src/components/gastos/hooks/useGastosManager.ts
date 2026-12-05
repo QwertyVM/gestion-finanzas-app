@@ -119,10 +119,12 @@ export function useGastosManager() {
             tipoOrigen: 'directo',
           })),
         ].sort((a, b) => {
+          const gastoA = a.fechaGasto ? new Date(a.fechaGasto).getTime() : 0;
+          const gastoB = b.fechaGasto ? new Date(b.fechaGasto).getTime() : 0;
+          if (gastoA !== gastoB) return gastoB - gastoA;
           const regA = a.fechaRegistro ? new Date(a.fechaRegistro).getTime() : 0;
           const regB = b.fechaRegistro ? new Date(b.fechaRegistro).getTime() : 0;
-          if (regA !== regB) return regB - regA;
-          return new Date(b.fechaGasto).getTime() - new Date(a.fechaGasto).getTime();
+          return regB - regA;
         });
 
     return todos.filter((item) => {

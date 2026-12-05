@@ -45,6 +45,7 @@ export async function GET(request: NextRequest) {
           tag: g.tag || null,
           montoCuota: Number(g.monto),
           totalCuotas: g.totalCuotas || 1,
+          fechaGasto: g.fechaGasto.toISOString(),
           fechaRegistro: g.createdAt.toISOString(),
           cuotas: [],
         });
@@ -53,6 +54,7 @@ export async function GET(request: NextRequest) {
       const grp = groups.get(key);
       if (g.cuotaActual === 1 || !g.gastoPadreId) {
         grp.conceptoBase = baseConcepto;
+        grp.fechaGasto = g.fechaGasto.toISOString();
         grp.fechaRegistro = g.createdAt.toISOString();
       }
       grp.cuotas.push({
@@ -100,10 +102,14 @@ export async function GET(request: NextRequest) {
         adelantadas,
         primerPeriodo,
         ultimoPeriodo,
+        fechaGasto: grp.fechaGasto,
         fechaRegistro: grp.fechaRegistro,
         cuotas: grp.cuotas,
       };
     }).sort((a, b) => {
+      const gastoA = a.fechaGasto ? new Date(a.fechaGasto).getTime() : 0;
+      const gastoB = b.fechaGasto ? new Date(b.fechaGasto).getTime() : 0;
+      if (gastoA !== gastoB) return gastoB - gastoA;
       const regA = a.fechaRegistro ? new Date(a.fechaRegistro).getTime() : 0;
       const regB = b.fechaRegistro ? new Date(b.fechaRegistro).getTime() : 0;
       return regB - regA;

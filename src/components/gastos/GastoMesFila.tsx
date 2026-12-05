@@ -2,9 +2,8 @@
 
 import React from 'react';
 import {
-  esMismoDiaCalendario,
+  formatFechaLarga,
   formatFechaRegistro,
-  formatFechaRegistroCompleta,
   formatMoney,
   limpiarConceptoCuota,
 } from '@/lib/utils';
@@ -31,12 +30,8 @@ export function GastoMesFila({
   onCambiarEstadoItem,
   onClickTrash,
 }: GastoMesFilaProps) {
-  const fechaRegistroCorta = formatFechaRegistro(gasto.fechaRegistro || gasto.fechaGasto) || '—';
-  const fechaRegistroTooltip = formatFechaRegistroCompleta(gasto.fechaRegistro || gasto.fechaGasto);
-  const fechaCompraCorta = formatFechaRegistro(gasto.fechaGasto);
-  const mostrarFechaCompra =
-    Boolean(gasto.fechaRegistro && gasto.fechaGasto) &&
-    !esMismoDiaCalendario(gasto.fechaRegistro, gasto.fechaGasto);
+  const fechaCompraCorta = formatFechaRegistro(gasto.fechaGasto || gasto.fechaRegistro) || '—';
+  const fechaCompraTooltip = formatFechaLarga(gasto.fechaGasto || gasto.fechaRegistro);
   const esCuota = (gasto.totalCuotas || 1) > 1;
   const isPagado = gasto.estado === 'PAGADO';
   const isAdelantado = gasto.estado === 'ADELANTADO';
@@ -104,15 +99,12 @@ export function GastoMesFila({
         )}
       </td>
 
-      {/* 4. Fecha de Registro */}
+      {/* 4. Fecha de Compra */}
       <td
         className="py-2.5 px-3 text-muted-foreground whitespace-nowrap text-xs tabular-nums"
-        title={fechaRegistroTooltip ? `Registrado el ${fechaRegistroTooltip}` : undefined}
+        title={fechaCompraTooltip ? `Compra del ${fechaCompraTooltip}` : undefined}
       >
-        <div className="font-medium text-foreground/85">{fechaRegistroCorta}</div>
-        {mostrarFechaCompra && fechaCompraCorta && (
-          <div className="text-[10px] text-muted-foreground/70">Compra: {fechaCompraCorta}</div>
-        )}
+        <span className="font-medium text-foreground/85">{fechaCompraCorta}</span>
       </td>
 
       {/* 5. Cuota */}

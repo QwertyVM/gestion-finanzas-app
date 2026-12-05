@@ -2,9 +2,8 @@
 
 import React from 'react';
 import {
-  esMismoDiaCalendario,
+  formatFechaLarga,
   formatFechaRegistro,
-  formatFechaRegistroCompleta,
   formatMoney,
   limpiarConceptoCuota,
 } from '@/lib/utils';
@@ -30,12 +29,8 @@ export function GastoMesCardMobile({
   onCambiarEstadoItem,
   onClickTrash,
 }: GastoMesCardMobileProps) {
-  const fechaRegistroCorta = formatFechaRegistro(gasto.fechaRegistro || gasto.fechaGasto) || '—';
-  const fechaRegistroTooltip = formatFechaRegistroCompleta(gasto.fechaRegistro || gasto.fechaGasto);
-  const fechaCompraCorta = formatFechaRegistro(gasto.fechaGasto);
-  const mostrarFechaCompra =
-    Boolean(gasto.fechaRegistro && gasto.fechaGasto) &&
-    !esMismoDiaCalendario(gasto.fechaRegistro, gasto.fechaGasto);
+  const fechaCompraCorta = formatFechaRegistro(gasto.fechaGasto || gasto.fechaRegistro) || '—';
+  const fechaCompraTooltip = formatFechaLarga(gasto.fechaGasto || gasto.fechaRegistro);
   const esCuota = (gasto.totalCuotas || 1) > 1;
   const isPagado = gasto.estado === 'PAGADO';
   const isAdelantado = gasto.estado === 'ADELANTADO';
@@ -81,16 +76,10 @@ export function GastoMesCardMobile({
             <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-1 flex-wrap">
               <span
                 className="font-mono tabular-nums"
-                title={fechaRegistroTooltip ? `Registrado el ${fechaRegistroTooltip}` : undefined}
+                title={fechaCompraTooltip ? `Compra del ${fechaCompraTooltip}` : undefined}
               >
-                Reg. {fechaRegistroCorta}
+                {fechaCompraCorta}
               </span>
-              {mostrarFechaCompra && fechaCompraCorta && (
-                <>
-                  <span className="opacity-40">·</span>
-                  <span className="text-[10px] text-muted-foreground/75">Compra: {fechaCompraCorta}</span>
-                </>
-              )}
               {gasto.ingresoConcepto && (
                 <>
                   <span className="opacity-40">·</span>

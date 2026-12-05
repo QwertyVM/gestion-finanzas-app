@@ -62,6 +62,17 @@ export function formatFechaRegistroCompleta(fechaIso?: string | Date | null): st
   });
 }
 
+export function formatFechaLarga(fechaIso?: string | Date | null): string | null {
+  if (!fechaIso) return null;
+  const date = typeof fechaIso === 'string' ? new Date(fechaIso) : fechaIso;
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('es-PE', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 export function esMismoDiaCalendario(
   fechaA?: string | Date | null,
   fechaB?: string | Date | null
