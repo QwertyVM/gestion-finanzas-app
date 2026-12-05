@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { formatMoney, limpiarConceptoCuota } from '@/lib/utils';
-import { CheckSquare, Square, Check, Wallet } from 'lucide-react';
+import { formatFechaRegistro, formatFechaRegistroCompleta, formatMoney, limpiarConceptoCuota } from '@/lib/utils';
+import { CalendarDays, CheckSquare, Square, Check, Wallet } from 'lucide-react';
 import { SelectorIngresoPill } from './SelectorIngresoPill';
 
 interface SeccionEgresoCardMobileProps {
@@ -38,7 +38,8 @@ export function SeccionEgresoCardMobile({
   const subtextoFiltradoMobile = subtextoMobile
     ? subtextoMobile.replace(/·?\s*Fin de mes/i, '').replace(/^[·\s]+|[·\s]+$/g, '').trim()
     : null;
-
+  const fechaRegCorta = formatFechaRegistro(item.fechaRegistro);
+  const fechaRegCompleta = formatFechaRegistroCompleta(item.fechaRegistro);
   const cleanTag = item.tag ? item.tag.replace(/^#+/, '').trim() : null;
   const cat = item.categoria || '';
   const dotColorClass = cat.includes('50')
@@ -48,7 +49,6 @@ export function SeccionEgresoCardMobile({
       : cat.includes('20')
         ? 'bg-purple-500 ring-2 ring-purple-500/20'
         : 'bg-primary/60';
-
   const estadoBadgeClass = isAdelantado
     ? 'bg-indigo-50/80 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/40'
     : isPagado
@@ -125,6 +125,15 @@ export function SeccionEgresoCardMobile({
                 <>
                   <span className="text-muted-foreground/30">•</span>
                   <span className="truncate">{subtextoFiltradoMobile}</span>
+                </>
+              )}
+              {fechaRegCorta && (
+                <>
+                  <span className="text-muted-foreground/30">•</span>
+                  <span className="inline-flex items-center gap-1 text-muted-foreground/80 shrink-0 tabular-nums" title={fechaRegCompleta ? `Registrado el ${fechaRegCompleta}` : undefined}>
+                    <CalendarDays className="w-3 h-3 text-muted-foreground/60 shrink-0" />
+                    <span>Reg. {fechaRegCorta}</span>
+                  </span>
                 </>
               )}
 

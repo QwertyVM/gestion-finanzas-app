@@ -71,6 +71,7 @@ export function ModalDetalleGasto({
           concepto={d.conceptoLocal}
           tipo={item.tipo}
           clasificacion={d.clasificacionLocal}
+          fechaRegistro={item.fechaRegistro}
           editandoConcepto={d.editandoConcepto}
           conceptoEditInput={d.conceptoEditInput}
           savingConcepto={d.savingConcepto}

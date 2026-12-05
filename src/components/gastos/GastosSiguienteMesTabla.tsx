@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { formatMoney, limpiarConceptoCuota } from '@/lib/utils';
+import React, { useMemo, useState } from 'react';
+import { formatFechaRegistro, formatFechaRegistroCompleta, formatMoney, limpiarConceptoCuota } from '@/lib/utils';
 import { ChevronDown, ChevronUp, Trash2, X } from 'lucide-react';
 import { GastoSiguienteCardMobile } from './GastoSiguienteCardMobile';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
@@ -21,9 +21,21 @@ export function GastosSiguienteMesTabla({
 }: GastosSiguienteMesTablaProps) {
   const [colapsado, setColapsado] = useState(false);
   const [confirmandoGastoId, setConfirmandoGastoId] = useState<string | null>(null);
-  const tieneGastos = tarjetas.some(
-    (t) => t.gastosSiguientePeriodo && t.gastosSiguientePeriodo.length > 0
+  const gastosSiguienteOrdenados = useMemo(
+    () =>
+      tarjetas
+        .flatMap((t) =>
+          (t.gastosSiguientePeriodo || []).map((g: any) => ({ gasto: g, tarjeta: t }))
+        )
+        .sort((a, b) => {
+          const regA = new Date(a.gasto.fechaRegistro || a.gasto.fechaGasto).getTime();
+          const regB = new Date(b.gasto.fechaRegistro || b.gasto.fechaGasto).getTime();
+          return regB - regA;
+        }),
+    [tarjetas]
   );
+
+  const tieneGastos = gastosSiguienteOrdenados.length > 0;
 
   const totalSiguienteAcumulado = tarjetas.reduce(
     (acc, t) => acc + (t.totalSiguientePeriodo || 0),
@@ -100,18 +112,16 @@ export function GastosSiguienteMesTabla({
           <>
             {/* Vista Móvil: Tarjetas táctiles */}
             <div className="md:hidden divide-y divide-border/40">
-              {tarjetas.flatMap((t) =>
-                (t.gastosSiguientePeriodo || []).map((g: any) => (
-                  <GastoSiguienteCardMobile
-                    key={`m-sig-${g.id}`}
-                    gasto={g}
-                    tarjeta={t}
-                    moneda={moneda}
-                    onSelectRow={onSelectRow}
-                    onClickTrash={onClickTrash}
-                  />
-                ))
-              )}
+              {gastosSiguienteOrdenados.map(({ gasto: g, tarjeta: t }) => (
+                <GastoSiguienteCardMobile
+                  key={`m-sig-${g.id}`}
+                  gasto={g}
+                  tarjeta={t}
+                  moneda={moneda}
+                  onSelectRow={onSelectRow}
+                  onClickTrash={onClickTrash}
+                />
+              ))}
             </div>
 
             {/* Vista Desktop: Tabla completa */}
@@ -122,7 +132,7 @@ export function GastosSiguienteMesTabla({
                     <th scope="col" className="py-3 px-3.5 font-semibold">Tarjeta</th>
                     <th scope="col" className="py-3 px-3.5 font-semibold">Concepto</th>
                     <th scope="col" className="py-3 px-3.5 font-semibold">Categoría</th>
-                    <th scope="col" className="py-3 px-3.5 text-center font-semibold">Fecha</th>
+                    <th scope="col" className="py-3 px-3.5 text-center font-semibold">Registro</th>
                     <th scope="col" className="py-3 px-3.5 text-center font-semibold">Cuota</th>
                     <th scope="col" className="py-3 px-3.5 text-right font-semibold">Soles (S/)</th>
                     <th scope="col" className="py-3 px-3.5 text-right font-semibold">Dólares ($)</th>
@@ -132,8 +142,7 @@ export function GastosSiguienteMesTabla({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/40">
-                  {tarjetas.flatMap((t) =>
-                    (t.gastosSiguientePeriodo || []).map((g: any) => (
+                  {gastosSiguienteOrdenados.map(({ gasto: g, tarjeta: t }) => (
                       <tr
                         key={g.id}
                         onClick={() => onSelectRow(g, t)}
@@ -155,11 +164,15 @@ export function GastosSiguienteMesTabla({
                             categoriaColor={g.categoriaColor}
                           />
                         </td>
-                        <td className="py-3 px-3.5 text-center text-muted-foreground whitespace-nowrap text-xs">
-                          {new Date(g.fechaGasto).toLocaleDateString('es-PE', {
-                            day: '2-digit',
-                            month: 'short',
-                          })}
+                        <td
+                          className="py-3 px-3.5 text-center text-muted-foreground whitespace-nowrap text-xs tabular-nums"
+                          title={
+                            formatFechaRegistroCompleta(g.fechaRegistro || g.fechaGasto)
+                              ? `Registrado el ${formatFechaRegistroCompleta(g.fechaRegistro || g.fechaGasto)}`
+                              : undefined
+                          }
+                        >
+                          {formatFechaRegistro(g.fechaRegistro || g.fechaGasto) || '—'}
                         </td>
                         <td className="py-3 px-3.5 text-center whitespace-nowrap text-muted-foreground text-xs">
                           {g.totalCuotas > 1 ? `Cuota ${g.cuotaActual}/${g.totalCuotas}` : '1 cuota'}
@@ -222,8 +235,7 @@ export function GastosSiguienteMesTabla({
                           )}
                         </td>
                       </tr>
-                    ))
-                  )}
+                    ))}
                 </tbody>
               </table>
             </div>

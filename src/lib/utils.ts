@@ -37,6 +37,46 @@ export function limpiarConceptoCuota(concepto: string | null | undefined): strin
   return concepto.replace(/\s*\(Cuota\s+\d+\/\d+\)/i, '').trim();
 }
 
+export function formatFechaRegistro(fechaIso?: string | Date | null): string | null {
+  if (!fechaIso) return null;
+  const date = typeof fechaIso === 'string' ? new Date(fechaIso) : fechaIso;
+  if (Number.isNaN(date.getTime())) return null;
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString('es-PE', {
+    day: '2-digit',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  });
+}
+
+export function formatFechaRegistroCompleta(fechaIso?: string | Date | null): string | null {
+  if (!fechaIso) return null;
+  const date = typeof fechaIso === 'string' ? new Date(fechaIso) : fechaIso;
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString('es-PE', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function esMismoDiaCalendario(
+  fechaA?: string | Date | null,
+  fechaB?: string | Date | null
+): boolean {
+  if (!fechaA || !fechaB) return false;
+  const a = typeof fechaA === 'string' ? new Date(fechaA) : fechaA;
+  const b = typeof fechaB === 'string' ? new Date(fechaB) : fechaB;
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return false;
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
 // ==========================================
 // CLASIFICACIÓN VISUAL Y DE NEGOCIO DE EGRESOS
 // ==========================================

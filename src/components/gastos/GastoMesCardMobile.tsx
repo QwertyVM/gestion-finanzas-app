@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
-import { formatMoney, limpiarConceptoCuota } from '@/lib/utils';
+import {
+  esMismoDiaCalendario,
+  formatFechaRegistro,
+  formatFechaRegistroCompleta,
+  formatMoney,
+  limpiarConceptoCuota,
+} from '@/lib/utils';
 import { CheckSquare, Square, Check, Trash2 } from 'lucide-react';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
 
@@ -24,11 +30,12 @@ export function GastoMesCardMobile({
   onCambiarEstadoItem,
   onClickTrash,
 }: GastoMesCardMobileProps) {
-  const fechaObj = new Date(gasto.fechaGasto);
-  const fechaFormateada = fechaObj.toLocaleDateString('es-PE', {
-    day: '2-digit',
-    month: 'short',
-  });
+  const fechaRegistroCorta = formatFechaRegistro(gasto.fechaRegistro || gasto.fechaGasto) || '—';
+  const fechaRegistroTooltip = formatFechaRegistroCompleta(gasto.fechaRegistro || gasto.fechaGasto);
+  const fechaCompraCorta = formatFechaRegistro(gasto.fechaGasto);
+  const mostrarFechaCompra =
+    Boolean(gasto.fechaRegistro && gasto.fechaGasto) &&
+    !esMismoDiaCalendario(gasto.fechaRegistro, gasto.fechaGasto);
   const esCuota = (gasto.totalCuotas || 1) > 1;
   const isPagado = gasto.estado === 'PAGADO';
   const isAdelantado = gasto.estado === 'ADELANTADO';
@@ -72,7 +79,18 @@ export function GastoMesCardMobile({
               />
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-1 flex-wrap">
-              <span className="font-mono">{fechaFormateada}</span>
+              <span
+                className="font-mono tabular-nums"
+                title={fechaRegistroTooltip ? `Registrado el ${fechaRegistroTooltip}` : undefined}
+              >
+                Reg. {fechaRegistroCorta}
+              </span>
+              {mostrarFechaCompra && fechaCompraCorta && (
+                <>
+                  <span className="opacity-40">·</span>
+                  <span className="text-[10px] text-muted-foreground/75">Compra: {fechaCompraCorta}</span>
+                </>
+              )}
               {gasto.ingresoConcepto && (
                 <>
                   <span className="opacity-40">·</span>

@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
-import { formatMoney, limpiarConceptoCuota } from '@/lib/utils';
+import {
+  esMismoDiaCalendario,
+  formatFechaRegistro,
+  formatFechaRegistroCompleta,
+  formatMoney,
+  limpiarConceptoCuota,
+} from '@/lib/utils';
 import { CheckSquare, Square } from 'lucide-react';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
 import { GastoMesAcciones } from './GastoMesAcciones';
@@ -25,11 +31,12 @@ export function GastoMesFila({
   onCambiarEstadoItem,
   onClickTrash,
 }: GastoMesFilaProps) {
-  const fechaObj = new Date(gasto.fechaGasto);
-  const fechaFormateada = fechaObj.toLocaleDateString('es-PE', {
-    day: '2-digit',
-    month: 'short',
-  });
+  const fechaRegistroCorta = formatFechaRegistro(gasto.fechaRegistro || gasto.fechaGasto) || '—';
+  const fechaRegistroTooltip = formatFechaRegistroCompleta(gasto.fechaRegistro || gasto.fechaGasto);
+  const fechaCompraCorta = formatFechaRegistro(gasto.fechaGasto);
+  const mostrarFechaCompra =
+    Boolean(gasto.fechaRegistro && gasto.fechaGasto) &&
+    !esMismoDiaCalendario(gasto.fechaRegistro, gasto.fechaGasto);
   const esCuota = (gasto.totalCuotas || 1) > 1;
   const isPagado = gasto.estado === 'PAGADO';
   const isAdelantado = gasto.estado === 'ADELANTADO';
@@ -97,9 +104,15 @@ export function GastoMesFila({
         )}
       </td>
 
-      {/* 4. Fecha */}
-      <td className="py-2.5 px-3 text-muted-foreground whitespace-nowrap text-xs">
-        {fechaFormateada}
+      {/* 4. Fecha de Registro */}
+      <td
+        className="py-2.5 px-3 text-muted-foreground whitespace-nowrap text-xs tabular-nums"
+        title={fechaRegistroTooltip ? `Registrado el ${fechaRegistroTooltip}` : undefined}
+      >
+        <div className="font-medium text-foreground/85">{fechaRegistroCorta}</div>
+        {mostrarFechaCompra && fechaCompraCorta && (
+          <div className="text-[10px] text-muted-foreground/70">Compra: {fechaCompraCorta}</div>
+        )}
       </td>
 
       {/* 5. Cuota */}

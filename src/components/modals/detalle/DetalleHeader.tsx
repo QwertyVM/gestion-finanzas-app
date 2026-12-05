@@ -10,12 +10,13 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { ClasificacionEgreso, getEstiloClasificacion, limpiarConceptoCuota } from '@/lib/utils';
+import { ClasificacionEgreso, formatFechaRegistroCompleta, getEstiloClasificacion, limpiarConceptoCuota } from '@/lib/utils';
 
 interface DetalleHeaderProps {
   concepto: string;
   tipo: 'TARJETA' | 'DIRECTO' | 'FIJO' | 'PRESTAMO';
   clasificacion: ClasificacionEgreso;
+  fechaRegistro?: string | null;
   editandoConcepto: boolean;
   conceptoEditInput: string;
   savingConcepto: boolean;
@@ -30,6 +31,7 @@ export function DetalleHeader({
   concepto,
   tipo,
   clasificacion,
+  fechaRegistro,
   editandoConcepto,
   conceptoEditInput,
   savingConcepto,
@@ -43,6 +45,7 @@ export function DetalleHeader({
   const conceptoLimpio = limpiarConceptoCuota(concepto);
   const matchCuota = concepto?.match(/\(Cuota\s+(\d+\/\d+)\)/i);
   const cuotaTexto = matchCuota ? `Cuota ${matchCuota[1]}` : null;
+  const fechaRegLabel = formatFechaRegistroCompleta(fechaRegistro);
 
   const getTipoLabel = () => {
     switch (tipo) {
@@ -77,9 +80,16 @@ export function DetalleHeader({
           {renderIcono()}
         </div>
         <div className="min-w-0">
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
-            {getTipoLabel()}
-          </span>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              {getTipoLabel()}
+            </span>
+            {fechaRegLabel && (
+              <span className="text-[10px] text-muted-foreground/75 font-normal tabular-nums">
+                · Reg. {fechaRegLabel}
+              </span>
+            )}
+          </div>
           {!editandoConcepto ? (
             <div className="flex items-center gap-2 group flex-wrap">
               <h2 className="text-sm sm:text-base font-semibold text-foreground truncate max-w-[200px] sm:max-w-xs">

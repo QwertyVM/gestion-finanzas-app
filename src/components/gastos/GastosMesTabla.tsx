@@ -32,31 +32,27 @@ export function GastosMesTabla({
   onCambiarEstadoItem,
   onClickTrash,
 }: GastosMesTablaProps) {
-  const [sortField, setSortField] = useState<SortField | null>(null);
-  const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+  const [sortField, setSortField] = useState<SortField>('fecha');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
-      if (sortOrder === 'asc') setSortOrder('desc');
-      else {
-        setSortField(null);
-        setSortOrder('asc');
-      }
+      setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'));
     } else {
       setSortField(field);
-      setSortOrder('asc');
+      setSortOrder(field === 'fecha' ? 'desc' : 'asc');
     }
   };
 
   const sortedGastos = useMemo(() => {
-    if (!sortField) return gastos;
+    if (sortField === 'fecha' && sortOrder === 'desc') return gastos;
     return [...gastos].sort((a, b) => {
       let valA: any = a[sortField];
       let valB: any = b[sortField];
 
       if (sortField === 'fecha') {
-        valA = new Date(a.fechaGasto).getTime();
-        valB = new Date(b.fechaGasto).getTime();
+        valA = new Date(a.fechaRegistro || a.fechaGasto).getTime();
+        valB = new Date(b.fechaRegistro || b.fechaGasto).getTime();
       } else if (sortField === 'monto') {
         valA = a.monto || 0;
         valB = b.monto || 0;
@@ -180,7 +176,7 @@ export function GastosMesTabla({
                   sortField === 'fecha' ? 'text-primary bg-primary/5 font-bold' : 'text-foreground hover:bg-muted/60'
                 }`}
               >
-                <span>Fecha</span>
+                <span>Registro</span>
                 {renderSortIcon('fecha')}
               </th>
               <th scope="col" className="py-2.5 px-3 text-foreground font-semibold">Cuota</th>

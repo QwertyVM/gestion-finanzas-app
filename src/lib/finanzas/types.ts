@@ -25,6 +25,7 @@ export interface EgresoConsolidado {
   estado: EstadoPago;
   fechaPagoReal: string | null;
   fechaGasto?: string | null;
+  fechaRegistro?: string | null;
   periodoPago: string;
   metodoPago?: MetodoPago | string | null;
   tarjetaId?: string | null;
@@ -340,6 +341,7 @@ export interface ResumenFinanciero {
     montoOriginal?: number | null;
     tipoCambio: number;
     fechaEsperada: string;
+    fechaRegistro?: string | null;
     recibido: boolean;
     totalGastosAsignados?: number;
     disponible?: number;
@@ -356,6 +358,7 @@ export interface ResumenFinanciero {
     registroId?: string;
     estado: EstadoPago;
     fechaPagoReal?: string | null;
+    fechaRegistro?: string | null;
     mesInicio?: string | null;
     mesFin?: string | null;
     notas?: string | null;
@@ -384,6 +387,7 @@ export interface ResumenFinanciero {
     diaPago: number;
     estado: EstadoPago;
     fechaPagoReal?: string | null;
+    fechaRegistro?: string | null;
     aplicaEsteMes?: boolean;
     periodoInicio?: string | null;
     periodoFin?: string | null;
@@ -419,6 +423,7 @@ export interface ResumenFinanciero {
     montoOriginal?: number | null;
     tipoCambio: number;
     fechaGasto: string;
+    fechaRegistro?: string | null;
     periodoPago: string;
     metodoPago: MetodoPago;
     categoria: string;
@@ -428,6 +433,7 @@ export interface ResumenFinanciero {
     orden?: number | null;
   }>;
   totalGastosDirectos: number;
+  gastosMesOrdenados?: Array<any>;
   totalEgresos: number;
   totalPagado: number;
   totalAdelantado: number;

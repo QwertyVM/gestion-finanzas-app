@@ -28,10 +28,15 @@ export async function GET(request: NextRequest) {
           select: { id: true, concepto: true, tipo: true },
         },
       },
-      orderBy: { fechaGasto: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { fechaGasto: 'desc' }],
     });
 
-    return NextResponse.json(gastos);
+    const gastosFormateados = gastos.map((g) => ({
+      ...g,
+      fechaRegistro: g.createdAt.toISOString(),
+    }));
+
+    return NextResponse.json(gastosFormateados);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

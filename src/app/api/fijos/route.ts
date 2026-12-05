@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
           categoria: true,
           tarjeta: true,
         },
-        orderBy: [{ orden: 'asc' }, { diaVencimiento: 'asc' }],
+        orderBy: [{ createdAt: 'desc' }],
       }),
       prisma.prestamo.findMany({
         where: { activo: true, usuarioId: user.id },
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
             orderBy: { numeroCuota: 'asc' },
           },
         },
-        orderBy: [{ orden: 'asc' }, { diaPago: 'asc' }],
+        orderBy: [{ createdAt: 'desc' }],
       }),
       prisma.tarjetaCredito.findMany({
         where: { activa: true, usuarioId: user.id },
@@ -54,6 +54,7 @@ export async function GET(request: NextRequest) {
       mesFin: cf.mesFin,
       activo: cf.activo,
       orden: cf.orden ?? 0,
+      fechaRegistro: cf.createdAt.toISOString(),
     }));
 
     const formattedPrestamos = prestamos.map((p) => {
@@ -78,6 +79,7 @@ export async function GET(request: NextRequest) {
         montoOriginal: p.montoOriginal ? Number(p.montoOriginal) : null,
         tipoCambio: p.tipoCambio ? Number(p.tipoCambio) : 4.0,
         orden: p.orden ?? 0,
+        fechaRegistro: p.createdAt.toISOString(),
       };
     });
 

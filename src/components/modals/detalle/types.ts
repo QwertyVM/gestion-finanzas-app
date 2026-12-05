@@ -16,6 +16,7 @@ export interface DetalleItemData {
   montoOriginal?: number | null;
   tipoCambio?: number;
   fechaGasto?: string;
+  fechaRegistro?: string | null;
   periodoPago?: string;
   diaVencimiento?: number;
   estado: 'PENDIENTE' | 'ADELANTADO' | 'PAGADO';

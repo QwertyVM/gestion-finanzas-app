@@ -73,7 +73,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
           },
         },
       },
-      orderBy: [{ orden: 'asc' }, { diaVencimiento: 'asc' }],
+      orderBy: [{ createdAt: 'desc' }],
     }),
     prisma.prestamo.findMany({
       where: { activo: true, usuarioId: uId },
@@ -82,7 +82,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
           orderBy: { numeroCuota: 'asc' },
         },
       },
-      orderBy: [{ orden: 'asc' }, { diaPago: 'asc' }],
+      orderBy: [{ createdAt: 'desc' }],
     }),
     prisma.tarjetaCredito.findMany({
       where: { activa: true, usuarioId: uId },
@@ -95,7 +95,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
               select: { id: true, concepto: true, tipo: true },
             },
           },
-          orderBy: [{ orden: 'asc' }, { fechaGasto: 'desc' }],
+          orderBy: [{ createdAt: 'desc' }, { fechaGasto: 'desc' }],
         },
         _count: {
           select: {
@@ -118,7 +118,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
           select: { id: true, concepto: true, tipo: true },
         },
       },
-      orderBy: [{ orden: 'asc' }, { fechaGasto: 'desc' }],
+      orderBy: [{ createdAt: 'desc' }, { fechaGasto: 'desc' }],
     }),
     prisma.gasto.findMany({
       where: {
@@ -126,7 +126,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
         usuarioId: uId,
       },
       include: { categoria: true },
-      orderBy: { fechaGasto: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { fechaGasto: 'desc' }],
     }),
     prisma.ingresoMes.findMany({
       where: { periodo: { in: periodos12 }, usuarioId: uId },
@@ -259,6 +259,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     montoOriginal: i.montoOriginal ? Number(i.montoOriginal) : null,
     tipoCambio: Number(i.tipoCambio),
     fechaEsperada: i.fechaEsperada.toISOString(),
+    fechaRegistro: i.createdAt.toISOString(),
     recibido: i.recibido,
   }));
   const totalIngresos = ingresos.reduce((acc, curr) => acc + curr.monto, 0);
@@ -349,6 +350,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
       registroId: reg?.id || undefined,
       estado: reg ? reg.estado : EstadoPago.PENDIENTE,
       fechaPagoReal: reg?.fechaPagoReal ? reg.fechaPagoReal.toISOString() : null,
+      fechaRegistro: cf.createdAt.toISOString(),
       mesInicio: cf.mesInicio,
       mesFin: cf.mesFin,
       notas: reg?.notas || null,
@@ -426,6 +428,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
         diaPago: p.diaPago,
         estado: cuotaMes.estado,
         fechaPagoReal: cuotaMes.fechaPagoReal ? cuotaMes.fechaPagoReal.toISOString() : null,
+        fechaRegistro: p.createdAt.toISOString(),
         aplicaEsteMes: true,
         periodoInicio: primeraCuota?.periodo || null,
         periodoFin: ultimaCuota?.periodo || null,
@@ -470,6 +473,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
         diaPago: p.diaPago,
         estado: EstadoPago.PENDIENTE,
         fechaPagoReal: null,
+        fechaRegistro: p.createdAt.toISOString(),
         aplicaEsteMes: false,
         periodoInicio: primeraCuota?.periodo || null,
         periodoFin: ultimaCuota?.periodo || null,
@@ -529,6 +533,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
         montoOriginal: montoUSD,
         tipoCambio: esUSD ? tcConfigGlobal : Number(g.tipoCambio),
         fechaGasto: g.fechaGasto.toISOString(),
+        fechaRegistro: g.createdAt.toISOString(),
         periodoPago: g.periodoPago,
         categoria: gCatNombre,
         categoriaId: g.categoriaId || null,
@@ -586,6 +591,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
         montoOriginal: montoUSD,
         tipoCambio: esUSD ? tcConfigGlobal : Number(g.tipoCambio),
         fechaGasto: g.fechaGasto.toISOString(),
+        fechaRegistro: g.createdAt.toISOString(),
         periodoPago: g.periodoPago,
         categoria: gCatNombre,
         categoriaId: g.categoriaId || null,
@@ -652,6 +658,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
       montoOriginal: montoUSD,
       tipoCambio: esUSD ? tcConfigGlobal : Number(g.tipoCambio),
       fechaGasto: g.fechaGasto.toISOString(),
+      fechaRegistro: g.createdAt.toISOString(),
       periodoPago: g.periodoPago,
       metodoPago: g.metodoPago,
       categoria: gdCatNombre,
@@ -815,6 +822,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
       diaVencimiento: cf.diaVencimiento,
       estado: cf.estado,
       fechaPagoReal: cf.fechaPagoReal,
+      fechaRegistro: cf.fechaRegistro,
       periodoPago: periodo,
       metodoPago: cf.metodoPago,
       tarjetaId: cf.tarjetaId,
@@ -860,6 +868,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
       diaVencimiento: p.diaPago,
       estado: p.estado,
       fechaPagoReal: p.fechaPagoReal,
+      fechaRegistro: p.fechaRegistro,
       periodoPago: periodo,
       cuotaActual: p.cuotaActual,
       totalCuotas: p.cuotasTotales,
@@ -905,6 +914,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
         estado: g.estado,
         fechaPagoReal: g.fechaPagoReal,
         fechaGasto: g.fechaGasto,
+        fechaRegistro: g.fechaRegistro,
         periodoPago: g.periodoPago || periodo,
         metodoPago: MetodoPago.TARJETA_CREDITO,
         tarjetaId: t.id,
@@ -953,6 +963,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
       estado: g.estado,
       fechaPagoReal: g.fechaPagoReal,
       fechaGasto: g.fechaGasto,
+      fechaRegistro: g.fechaRegistro,
       periodoPago: g.periodoPago || periodo,
       metodoPago: g.metodoPago,
       notas: g.notas,
@@ -963,16 +974,45 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     });
   }
 
-  // Ordenar egresos consolidados: si tienen orden personalizado (> 0), respetarlo en orden ascendente; de lo contrario por día de vencimiento
+  // Ordenar egresos consolidados por fecha de registro descendente (más recientes primero)
   egresosConsolidados.sort((a, b) => {
-    const ordenA = (a.orden !== undefined && a.orden !== null && a.orden > 0) ? a.orden : 999999;
-    const ordenB = (b.orden !== undefined && b.orden !== null && b.orden > 0) ? b.orden : 999999;
-    if (ordenA !== ordenB) {
-      return ordenA - ordenB;
+    const regA = a.fechaRegistro ? new Date(a.fechaRegistro).getTime() : 0;
+    const regB = b.fechaRegistro ? new Date(b.fechaRegistro).getTime() : 0;
+    if (regA !== regB) {
+      return regB - regA;
     }
-    const diaA = a.diaVencimiento ?? 31;
-    const diaB = b.diaVencimiento ?? 31;
-    return diaA - diaB;
+    const gastoA = a.fechaGasto ? new Date(a.fechaGasto).getTime() : 0;
+    const gastoB = b.fechaGasto ? new Date(b.fechaGasto).getTime() : 0;
+    return gastoB - gastoA;
+  });
+
+  // Lista unificada de gastos del mes (tarjetas + directos) ordenada en backend por fecha de registro descendente
+  const gastosMesOrdenados = [
+    ...tarjetasCredito.flatMap((t) =>
+      t.gastosPeriodo.map((g) => ({
+        ...g,
+        metodoPago: MetodoPago.TARJETA_CREDITO,
+        tarjetaId: t.id,
+        tarjetaNombre: t.nombre,
+        tarjetaColor: t.color,
+        tipoOrigen: 'tarjeta' as const,
+      }))
+    ),
+    ...gastosDirectos.map((g) => ({
+      ...g,
+      tarjetaNombre: null,
+      tarjetaColor: null,
+      tipoOrigen: 'directo' as const,
+    })),
+  ].sort((a, b) => {
+    const regA = a.fechaRegistro ? new Date(a.fechaRegistro).getTime() : 0;
+    const regB = b.fechaRegistro ? new Date(b.fechaRegistro).getTime() : 0;
+    if (regA !== regB) {
+      return regB - regA;
+    }
+    const gastoA = a.fechaGasto ? new Date(a.fechaGasto).getTime() : 0;
+    const gastoB = b.fechaGasto ? new Date(b.fechaGasto).getTime() : 0;
+    return gastoB - gastoA;
   });
 
   // Calcular métricas exactas por Clasificación
@@ -1162,6 +1202,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     totalTarjetas,
     gastosDirectos,
     totalGastosDirectos,
+    gastosMesOrdenados,
     totalEgresos,
     totalPagado,
     totalAdelantado,

@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { limpiarConceptoCuota } from '@/lib/utils';
-import { Wallet } from 'lucide-react';
+import { formatFechaRegistro, formatFechaRegistroCompleta, limpiarConceptoCuota } from '@/lib/utils';
+import { CalendarDays, Wallet } from 'lucide-react';
 import { SelectorIngresoPill } from './SelectorIngresoPill';
 
 interface SeccionEgresoDetalleCellProps {
@@ -34,6 +34,8 @@ export function SeccionEgresoDetalleCell({
   const subtextoFiltrado = subtextoLimpio
     ? subtextoLimpio.replace(/·?\s*Fin de mes/i, '').replace(/^[·\s]+|[·\s]+$/g, '').trim()
     : null;
+  const fechaRegCorta = formatFechaRegistro(item.fechaRegistro);
+  const fechaRegCompleta = formatFechaRegistroCompleta(item.fechaRegistro);
 
   return (
     <td className="py-2.5 px-3 min-w-0">
@@ -77,6 +79,19 @@ export function SeccionEgresoDetalleCell({
                   <span className="truncate">{subtextoFiltrado}</span>
                 </>
               )}
+
+            {fechaRegCorta && (
+              <>
+                <span className="text-muted-foreground/30">•</span>
+                <span
+                  className="inline-flex items-center gap-1 text-muted-foreground/80 shrink-0 tabular-nums"
+                  title={fechaRegCompleta ? `Registrado el ${fechaRegCompleta}` : undefined}
+                >
+                  <CalendarDays className="w-3 h-3 text-muted-foreground/60 shrink-0" />
+                  <span>Reg. {fechaRegCorta}</span>
+                </span>
+              </>
+            )}
 
             {ingresosMes && ingresosMes.length > 1 ? (
               <>

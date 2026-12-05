@@ -81,6 +81,7 @@ export function useGastosManager() {
     montoOriginal: g.montoOriginal,
     tipoCambio: g.tipoCambio,
     fechaGasto: g.fechaGasto,
+    fechaRegistro: g.fechaRegistro || null,
     periodoPago: g.periodoPago || periodo,
     estado: g.estado,
     cuotaActual: g.cuotaActual,
@@ -98,27 +99,31 @@ export function useGastosManager() {
 
   const listaGastos = useMemo(() => {
     if (!resumen) return [];
-    const todos: Array<any> = [];
 
-    for (const t of resumen.tarjetasCredito) {
-      for (const g of t.gastosPeriodo) {
-        todos.push({
-          ...g,
-          metodoPago: 'TARJETA_CREDITO',
-          tarjetaNombre: t.nombre,
-          tarjetaColor: t.color,
-          tipoOrigen: 'tarjeta',
+    // Usar la lista unificada ya ordenada por fecha de registro descendente desde el backend
+    const todos: Array<any> = Array.isArray(resumen.gastosMesOrdenados)
+      ? resumen.gastosMesOrdenados
+      : [
+          ...resumen.tarjetasCredito.flatMap((t) =>
+            t.gastosPeriodo.map((g) => ({
+              ...g,
+              metodoPago: 'TARJETA_CREDITO',
+              tarjetaNombre: t.nombre,
+              tarjetaColor: t.color,
+              tipoOrigen: 'tarjeta',
+            }))
+          ),
+          ...resumen.gastosDirectos.map((g) => ({
+            ...g,
+            tarjetaNombre: null,
+            tipoOrigen: 'directo',
+          })),
+        ].sort((a, b) => {
+          const regA = a.fechaRegistro ? new Date(a.fechaRegistro).getTime() : 0;
+          const regB = b.fechaRegistro ? new Date(b.fechaRegistro).getTime() : 0;
+          if (regA !== regB) return regB - regA;
+          return new Date(b.fechaGasto).getTime() - new Date(a.fechaGasto).getTime();
         });
-      }
-    }
-
-    for (const g of resumen.gastosDirectos) {
-      todos.push({
-        ...g,
-        tarjetaNombre: null,
-        tipoOrigen: 'directo',
-      });
-    }
 
     return todos.filter((item) => {
       if (filtroEstado !== 'TODOS' && item.estado !== filtroEstado) return false;
