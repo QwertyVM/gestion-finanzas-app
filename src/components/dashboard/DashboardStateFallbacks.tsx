@@ -1,7 +1,6 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
+import React, { useState } from 'react';
 import { AlertCircle, RefreshCw, LogIn } from 'lucide-react';
 
 interface DashboardStateFallbacksProps {
@@ -15,6 +14,21 @@ export function DashboardStateFallbacks({
   mensajeError,
   onReintentar,
 }: DashboardStateFallbacksProps) {
+  const [saliendo, setSaliendo] = useState(false);
+
+  const handleIrALogin = async () => {
+    setSaliendo(true);
+    try {
+      await fetch('/api/usuarios/logout', { method: 'POST' });
+    } catch {
+      // continuar a login de todas formas
+    }
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('finanzapp_usuario_id');
+      window.location.href = '/login';
+    }
+  };
+
   if (tipo === 'NO_AUTH') {
     return (
       <div className="p-8 text-center bg-card border border-border/80 rounded-2xl space-y-4 max-w-md mx-auto my-12 shadow-sm animate-in fade-in">
@@ -24,15 +38,17 @@ export function DashboardStateFallbacks({
         <div className="space-y-1">
           <h2 className="text-base font-bold text-foreground">Sesión no iniciada</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Debes iniciar sesión con tu cuenta de Google para acceder a tu información financiera.
+            Debes iniciar sesión con tu cuenta para acceder a tu información financiera.
           </p>
         </div>
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background text-xs font-bold hover:opacity-90 active:scale-98 transition shadow-xs cursor-pointer"
+        <button
+          type="button"
+          disabled={saliendo}
+          onClick={handleIrALogin}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background text-xs font-bold hover:opacity-90 active:scale-98 disabled:opacity-60 transition shadow-xs cursor-pointer"
         >
-          <span>Ir a Iniciar Sesión</span>
-        </Link>
+          <span>{saliendo ? 'Limpiando sesión...' : 'Ir a Iniciar Sesión'}</span>
+        </button>
       </div>
     );
   }

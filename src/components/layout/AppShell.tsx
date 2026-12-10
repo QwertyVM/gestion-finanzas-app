@@ -28,7 +28,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Contenedor Principal con padding lateral para compensar el Sidebar fijo en Desktop */}
       <div className="md:pl-60 flex flex-col min-h-screen transition-all min-w-0">
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 pb-24 md:pb-32 min-w-0">
+        <main
+          className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 pb-24 md:pb-32 min-w-0 ${
+            pathname === '/planilla' ? 'max-w-[1600px]' : 'max-w-7xl'
+          }`}
+        >
           {children}
         </main>
       </div>

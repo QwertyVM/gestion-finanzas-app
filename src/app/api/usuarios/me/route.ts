@@ -6,10 +6,31 @@ export async function GET(request: NextRequest) {
     const usuario = await getAuthenticatedUser(request);
 
     if (!usuario) {
-      return NextResponse.json(
+      const response = NextResponse.json(
         { authenticated: false, usuario: null, message: 'No hay sesión activa' },
         { status: 401 }
       );
+      // Limpiar cookie huérfana/inválida si existía para evitar bucle con middleware en /login
+      if (request.cookies.get(SESSION_COOKIE_NAME)?.value) {
+        response.cookies.set({
+          name: SESSION_COOKIE_NAME,
+          value: '',
+          path: '/',
+          maxAge: 0,
+          httpOnly: true,
+          sameSite: 'lax',
+        });
+      }
+      if (request.cookies.get('finanzapp_usuario_id')?.value) {
+        response.cookies.set({
+          name: 'finanzapp_usuario_id',
+          value: '',
+          path: '/',
+          maxAge: 0,
+          sameSite: 'lax',
+        });
+      }
+      return response;
     }
 
     const response = NextResponse.json({

@@ -2,13 +2,19 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { ChevronDown, Gauge, CalendarDays, Calculator } from 'lucide-react';
+import { ChevronDown, Gauge, CalendarDays, Calculator, Table2 } from 'lucide-react';
 
 interface TopNavDropdownProps {
   pathname: string;
 }
 
 const planificacionLinks = [
+  {
+    href: '/planilla',
+    label: 'Hoja de Control',
+    desc: 'Matriz tipo hoja de cálculo multi-mes',
+    icon: Table2,
+  },
   {
     href: '/presupuesto-operativo',
     label: 'Dinero para Vivir',

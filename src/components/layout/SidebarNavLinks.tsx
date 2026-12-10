@@ -12,6 +12,7 @@ import {
   Settings,
   UserCheck,
   Gauge,
+  Table2,
 } from 'lucide-react';
 
 interface SidebarNavLinksProps {
@@ -32,6 +33,11 @@ const navSections = [
         href: '/finanzas-mes',
         label: 'Finanzas del Mes',
         icon: Receipt,
+      },
+      {
+        href: '/planilla',
+        label: 'Hoja de Control',
+        icon: Table2,
       },
       {
         href: '/gastos',
