@@ -6,6 +6,7 @@ import { useFinanzas } from '@/context/FinanzasContext';
 import { getCurrentPeriodo } from '@/lib/utils';
 import type {
   AgrupacionPlanilla,
+  FiltroEstadoPlanilla,
   PlanillaCelda,
   PlanillaColumna,
   PlanillaResponse,
@@ -27,6 +28,7 @@ export function usePlanillaFinanciera() {
   const [inicio, setInicio] = useState<string>(() => shiftPeriodoClient(realCurrent, -1));
   const [meses, setMeses] = useState<3 | 6 | 12>(3);
   const [agruparPor, setAgruparPor] = useState<AgrupacionPlanilla>('CLASIFICACION');
+  const [filtroEstado, setFiltroEstado] = useState<FiltroEstadoPlanilla>('TODOS');
   const [busqueda, setBusqueda] = useState('');
   const [filtroMedio, setFiltroMedio] = useState<string>('TODOS');
   const [colapsadas, setColapsadas] = useState<Record<string, boolean>>({});
@@ -50,6 +52,7 @@ export function usePlanillaFinanciera() {
         inicio,
         meses: String(meses),
         agruparPor,
+        estado: filtroEstado,
       });
       const res = await fetch(`/api/finanzas/planilla?${qs.toString()}`, {
         cache: 'no-store',
@@ -65,7 +68,7 @@ export function usePlanillaFinanciera() {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [inicio, meses, agruparPor]);
+  }, [inicio, meses, agruparPor, filtroEstado]);
 
   useEffect(() => {
     if (usuarioActual) {
@@ -112,6 +115,28 @@ export function usePlanillaFinanciera() {
       })
       .filter((sec) => sec.filas.length > 0);
   }, [data, busqueda, filtroMedio]);
+
+  const hayFiltrosActivos =
+    filtroEstado !== 'TODOS' || filtroMedio !== 'TODOS' || busqueda.trim().length > 0;
+
+  const limpiarFiltros = useCallback(() => {
+    setFiltroEstado('TODOS');
+    setFiltroMedio('TODOS');
+    setBusqueda('');
+  }, []);
+
+  const totalesFiltradosPorColumna = useMemo(() => {
+    const map: Record<string, number> = {};
+    if (!data) return map;
+    for (const col of data.columnas) {
+      let sum = 0;
+      for (const sec of seccionesFiltradas) {
+        sum += sec.subtotalesPorColumna[col.id] || 0;
+      }
+      map[col.id] = Number(sum.toFixed(2));
+    }
+    return map;
+  }, [data, seccionesFiltradas]);
 
   const navegarVentana = useCallback((delta: number) => {
     setActivePopover(null);
@@ -178,6 +203,12 @@ export function usePlanillaFinanciera() {
       setMutating(false);
     }
   }, [fetchPlanilla, refreshContext]);
+
+  const togglePagoRapido = useCallback(async (celda: PlanillaCelda) => {
+    const siguienteEstado: 'PENDIENTE' | 'PAGADO' =
+      celda.estado === 'PAGADO' ? 'PENDIENTE' : 'PAGADO';
+    await actualizarCeldaEstado(celda, siguienteEstado);
+  }, [actualizarCeldaEstado]);
 
   const actualizarCeldaMonto = useCallback(async (
     celda: PlanillaCelda,
@@ -267,8 +298,11 @@ export function usePlanillaFinanciera() {
   const handleEditarColumnaIngreso = useCallback((col: PlanillaColumna) => {
     if (col.esVirtual || !col.ingresoId) {
       openRecordModal('INGRESO', {
-        concepto: 'Sueldo Mensual Planilla',
+        concepto: 'Sueldo Mensual',
         monto: col.ingresoMonto || data?.sueldoBaseMensual || '',
+        periodo: col.periodo,
+        tipoIngreso: col.tipoIngreso,
+        fechaEsperada: col.fechaEsperada,
       });
       return;
     }
@@ -451,6 +485,8 @@ export function usePlanillaFinanciera() {
     setMeses,
     agruparPor,
     setAgruparPor,
+    filtroEstado,
+    setFiltroEstado,
     busqueda,
     setBusqueda,
     filtroMedio,
@@ -460,6 +496,9 @@ export function usePlanillaFinanciera() {
     estanTodasColapsadas,
     toggleColapsarTodas,
     seccionesFiltradas,
+    hayFiltrosActivos,
+    limpiarFiltros,
+    totalesFiltradosPorColumna,
     navegarVentana,
     irAHoy,
     fetchPlanilla,
@@ -467,6 +506,7 @@ export function usePlanillaFinanciera() {
     activePopover,
     setActivePopover,
     actualizarCeldaEstado,
+    togglePagoRapido,
     actualizarCeldaMonto,
     reasignarCeldaIngreso,
     detalleItem,

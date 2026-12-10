@@ -5,8 +5,10 @@ import { clasificarItemBackend, obtenerColorCategoriaBackend } from './clasifica
 import { autoEnsureSchema } from './cache';
 import type {
   AgrupacionPlanilla,
+  FiltroEstadoPlanilla,
   PlanillaCelda,
   PlanillaColumna,
+  PlanillaConteoEstados,
   PlanillaFila,
   PlanillaIngresoPeriodo,
   PlanillaResponse,
@@ -134,6 +136,7 @@ export async function getPlanillaFinanciera(params: {
   inicio?: string | null;
   meses?: number;
   agruparPor?: AgrupacionPlanilla;
+  estado?: FiltroEstadoPlanilla;
 }): Promise<PlanillaResponse> {
   await autoEnsureSchema();
 
@@ -143,6 +146,10 @@ export async function getPlanillaFinanciera(params: {
   const meses = params.meses === 6 || params.meses === 12 ? params.meses : 3;
   const agruparPor: AgrupacionPlanilla =
     params.agruparPor === 'CATEGORIA' ? 'CATEGORIA' : 'CLASIFICACION';
+  const estadoFiltro: FiltroEstadoPlanilla =
+    params.estado === 'PENDIENTE' || params.estado === 'PAGADO' || params.estado === 'ADELANTADO'
+      ? params.estado
+      : 'TODOS';
 
   const inicio =
     params.inicio && /^\d{4}-\d{2}$/.test(params.inicio)
@@ -272,10 +279,12 @@ export async function getPlanillaFinanciera(params: {
         esPeriodoActual: p === currentPeriodo && ing.tipo === 'SUELDO',
         ingresoMonto: Number(ing.monto),
         totalEgresos: 0,
+        egresoEfectivo: 0,
         totalPagado: 0,
         totalPendiente: 0,
         totalAdelantado: 0,
         resto: Number(ing.monto),
+        porcentajeLibre: Number(ing.monto) > 0 ? 100 : 0,
       };
       colsMes.push(col);
       colPorIngresoId.set(ing.id, col);
@@ -303,10 +312,12 @@ export async function getPlanillaFinanciera(params: {
         esPeriodoActual: p === currentPeriodo,
         ingresoMonto: montoVirtual,
         totalEgresos: 0,
+        egresoEfectivo: 0,
         totalPagado: 0,
         totalPendiente: 0,
         totalAdelantado: 0,
         resto: montoVirtual,
+        porcentajeLibre: montoVirtual > 0 ? 100 : 0,
       });
     }
 
@@ -565,9 +576,9 @@ export async function getPlanillaFinanciera(params: {
       rowKey: `prestamo:${p.id}`,
       tipo: 'PRESTAMO',
       clasificacion: 'PRESTAMO',
-      medioPagoLabel: 'EFECTIVO',
-      medioPagoSublabel: p.banco,
-      medioPagoColor: null,
+      medioPagoLabel: (p.banco || 'PRÉSTAMO').trim().toUpperCase(),
+      medioPagoSublabel: `Préstamo bancario · ${p.banco}`,
+      medioPagoColor: '#7c3aed',
       esTarjeta: false,
       concepto: p.cuotasTotales > 1 ? `${p.concepto} (${p.cuotasTotales} cuotas)` : p.concepto,
       subtexto: p.banco,
@@ -719,25 +730,57 @@ export async function getPlanillaFinanciera(params: {
     });
   }
 
-  // 3. Calcular totales y Resto por columna (Regla: ADELANTADO no resta al Resto)
+  // 3. Calcular totales, conteos por estado y Resto por columna (Regla: ADELANTADO no resta al Resto)
+  const conteoPorEstado: PlanillaConteoEstados = {
+    todos: 0,
+    pendiente: 0,
+    pagado: 0,
+    adelantado: 0,
+  };
+
   for (const fila of filas) {
     for (const [colId, celda] of Object.entries(fila.celdas)) {
       const col = colMap.get(colId);
       if (!col) continue;
+      conteoPorEstado.todos++;
       col.totalEgresos = Number((col.totalEgresos + celda.monto).toFixed(2));
       if (celda.estado === 'PAGADO') {
+        conteoPorEstado.pagado++;
         col.totalPagado = Number((col.totalPagado + celda.monto).toFixed(2));
       } else if (celda.estado === 'ADELANTADO') {
+        conteoPorEstado.adelantado++;
         col.totalAdelantado = Number((col.totalAdelantado + celda.monto).toFixed(2));
       } else {
+        conteoPorEstado.pendiente++;
         col.totalPendiente = Number((col.totalPendiente + celda.monto).toFixed(2));
       }
     }
   }
 
+  // Filtrar celdas y filas según estadoFiltro (conservando los totales reales de columna)
+  const filasVisibles: PlanillaFila[] =
+    estadoFiltro === 'TODOS'
+      ? filas
+      : filas
+          .map((fila) => {
+            const celdasFiltradas: Record<string, PlanillaCelda> = {};
+            for (const [colId, celda] of Object.entries(fila.celdas)) {
+              if (celda.estado === estadoFiltro) {
+                celdasFiltradas[colId] = celda;
+              }
+            }
+            return { ...fila, celdas: celdasFiltradas };
+          })
+          .filter((fila) => Object.keys(fila.celdas).length > 0);
+
   for (const col of columnas) {
-    const egresoEfectivo = Math.max(0, col.totalEgresos - col.totalAdelantado);
+    const egresoEfectivo = Number(Math.max(0, col.totalEgresos - col.totalAdelantado).toFixed(2));
+    col.egresoEfectivo = egresoEfectivo;
     col.resto = Number((col.ingresoMonto - egresoEfectivo).toFixed(2));
+    col.porcentajeLibre =
+      col.ingresoMonto > 0
+        ? Number(((col.resto / col.ingresoMonto) * 100).toFixed(1))
+        : 0;
 
     if (col.ingresoId && ingresosPorPeriodo[col.periodo]) {
       const ingRef = ingresosPorPeriodo[col.periodo].find((i) => i.id === col.ingresoId);
@@ -765,7 +808,7 @@ export async function getPlanillaFinanciera(params: {
 
   if (agruparPor === 'CLASIFICACION') {
     for (const def of ORDEN_CLASIFICACIONES) {
-      const filasGrupo = filas.filter((f) => f.clasificacion === def.id);
+      const filasGrupo = filasVisibles.filter((f) => f.clasificacion === def.id);
       if (filasGrupo.length === 0) continue;
       secciones.push({
         id: def.id,
@@ -778,7 +821,7 @@ export async function getPlanillaFinanciera(params: {
     }
   } else {
     const gruposMap = new Map<string, PlanillaFila[]>();
-    for (const fila of filas) {
+    for (const fila of filasVisibles) {
       const key = (fila.tag || fila.categoria || 'General').trim();
       const arr = gruposMap.get(key) || [];
       arr.push(fila);
@@ -807,13 +850,20 @@ export async function getPlanillaFinanciera(params: {
 
   const totalIngresos = Number(columnas.reduce((s, c) => s + c.ingresoMonto, 0).toFixed(2));
   const totalEgresos = Number(columnas.reduce((s, c) => s + c.totalEgresos, 0).toFixed(2));
+  const totalEgresoEfectivo = Number(columnas.reduce((s, c) => s + c.egresoEfectivo, 0).toFixed(2));
+  const totalPagado = Number(columnas.reduce((s, c) => s + c.totalPagado, 0).toFixed(2));
+  const totalPendiente = Number(columnas.reduce((s, c) => s + c.totalPendiente, 0).toFixed(2));
   const totalAdelantado = Number(columnas.reduce((s, c) => s + c.totalAdelantado, 0).toFixed(2));
   const totalResto = Number(columnas.reduce((s, c) => s + c.resto, 0).toFixed(2));
+  const porcentajeAhorro =
+    totalIngresos > 0 ? Number(((totalResto / totalIngresos) * 100).toFixed(1)) : 0;
 
   return {
     inicio,
     meses,
     agruparPor,
+    estadoFiltro,
+    conteoPorEstado,
     periodoActual: currentPeriodo,
     minPeriodo,
     moneda: usuario.monedaSimbolo || 'S/',
@@ -835,9 +885,13 @@ export async function getPlanillaFinanciera(params: {
     resumenVentana: {
       totalIngresos,
       totalEgresos,
+      totalEgresoEfectivo,
+      totalPagado,
+      totalPendiente,
       totalAdelantado,
       totalResto,
-      totalFilas: filas.length,
+      porcentajeAhorro,
+      totalFilas: filasVisibles.length,
     },
   };
 }

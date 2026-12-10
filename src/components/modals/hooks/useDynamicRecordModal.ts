@@ -109,6 +109,12 @@ export function useDynamicRecordModal() {
         if (recordModalOptions.tag) {
           setTag(recordModalOptions.tag);
         }
+        if (recordModalOptions.tipoIngreso) {
+          setTipoIngreso(recordModalOptions.tipoIngreso);
+        }
+        if (recordModalOptions.fechaEsperada) {
+          setFecha(recordModalOptions.fechaEsperada.split('T')[0]);
+        }
       }
 
       setTimeout(() => {
@@ -233,11 +239,12 @@ export function useDynamicRecordModal() {
         if (!res.ok) throw new Error('Error al registrar gasto');
         toast.success(`Gasto "${concepto}" guardado (S/ ${montoSoles.toFixed(2)})`);
       } else if (tipoActivo === 'INGRESO') {
+        const periodoObjetivo = recordModalOptions?.periodo || periodo;
         const res = await fetch('/api/ingresos', {
           method: 'POST',
           headers,
           body: JSON.stringify({
-            periodo,
+            periodo: periodoObjetivo,
             tipo: tipoIngreso,
             concepto: concepto.trim(),
             monto: montoSoles,

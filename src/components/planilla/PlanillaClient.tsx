@@ -7,6 +7,8 @@ import { ModalDetalleGasto } from '@/components/modals/ModalDetalleGasto';
 import { ModalEditarIngreso } from '@/components/modals/ModalEditarIngreso';
 import { usePlanillaFinanciera } from './hooks/usePlanillaFinanciera';
 import { PlanillaHeaderToolbar } from './PlanillaHeaderToolbar';
+import { PlanillaKpiStrip } from './PlanillaKpiStrip';
+import { PlanillaFiltrosBar } from './PlanillaFiltrosBar';
 import { PlanillaTabla } from './PlanillaTabla';
 import { PlanillaCellEditorPopover } from './PlanillaCellEditorPopover';
 import { PlanillaLeyendaFooter } from './PlanillaLeyendaFooter';
@@ -49,15 +51,32 @@ export function PlanillaClient() {
     : [];
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div className="space-y-3.5">
       <PlanillaHeaderToolbar
         inicio={p.inicio}
         meses={p.meses}
         onChangeMeses={p.setMeses}
         onNavegar={p.navegarVentana}
         onIrHoy={p.irAHoy}
+        onExportCsv={p.handleExportCsv}
+      />
+
+      <PlanillaKpiStrip
+        moneda={p.data.moneda}
+        totalIngresos={p.data.resumenVentana.totalIngresos}
+        totalEgresoEfectivo={p.data.resumenVentana.totalEgresoEfectivo}
+        totalPendiente={p.data.resumenVentana.totalPendiente}
+        totalAdelantado={p.data.resumenVentana.totalAdelantado}
+        totalResto={p.data.resumenVentana.totalResto}
+        porcentajeAhorro={p.data.resumenVentana.porcentajeAhorro}
+      />
+
+      <PlanillaFiltrosBar
         agruparPor={p.agruparPor}
         onChangeAgruparPor={p.setAgruparPor}
+        filtroEstado={p.filtroEstado}
+        onChangeFiltroEstado={p.setFiltroEstado}
+        conteoEstados={p.data.conteoPorEstado}
         busqueda={p.busqueda}
         onChangeBusqueda={p.setBusqueda}
         filtroMedio={p.filtroMedio}
@@ -65,14 +84,19 @@ export function PlanillaClient() {
         mediosDisponibles={p.data.mediosPagoDisponibles}
         estanTodasColapsadas={p.estanTodasColapsadas}
         onToggleColapsarTodas={p.toggleColapsarTodas}
-        onExportCsv={p.handleExportCsv}
-        onNuevoRegistro={() => p.openRecordModal('GASTO')}
+        hayFiltrosActivos={p.hayFiltrosActivos}
+        onLimpiarFiltros={p.limpiarFiltros}
       />
 
       <PlanillaTabla
         columnas={p.data.columnas}
         secciones={p.seccionesFiltradas}
         moneda={p.data.moneda}
+        filtroEstado={p.filtroEstado}
+        filtroMedio={p.filtroMedio}
+        busqueda={p.busqueda}
+        hayFiltrosActivos={p.hayFiltrosActivos}
+        totalesFiltradosPorColumna={p.totalesFiltradosPorColumna}
         colapsadas={p.colapsadas}
         onToggleColapsar={p.toggleSeccion}
         selectedCellKey={selectedCellKey}
@@ -89,16 +113,14 @@ export function PlanillaClient() {
             },
           })
         }
+        onTogglePagoRapido={p.togglePagoRapido}
         onEditarIngresoColumna={p.handleEditarColumnaIngreso}
+        onScrollTabla={() => p.setActivePopover(null)}
       />
 
       <PlanillaLeyendaFooter
         moneda={p.data.moneda}
         tipoCambioUSD={p.data.tipoCambioUSD}
-        totalIngresos={p.data.resumenVentana.totalIngresos}
-        totalEgresos={p.data.resumenVentana.totalEgresos}
-        totalAdelantado={p.data.resumenVentana.totalAdelantado}
-        totalResto={p.data.resumenVentana.totalResto}
       />
 
       <PlanillaCellEditorPopover

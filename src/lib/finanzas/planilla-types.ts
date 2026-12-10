@@ -2,6 +2,14 @@ import type { DetalleItemData } from '@/components/modals/detalle/types';
 import type { ClasificacionEgreso } from '@/lib/utils';
 
 export type AgrupacionPlanilla = 'CLASIFICACION' | 'CATEGORIA';
+export type FiltroEstadoPlanilla = 'TODOS' | 'PENDIENTE' | 'PAGADO' | 'ADELANTADO';
+
+export interface PlanillaConteoEstados {
+  todos: number;
+  pendiente: number;
+  pagado: number;
+  adelantado: number;
+}
 
 export interface PlanillaColumna {
   id: string;
@@ -17,10 +25,12 @@ export interface PlanillaColumna {
   esPeriodoActual: boolean;
   ingresoMonto: number;
   totalEgresos: number;
+  egresoEfectivo: number;
   totalPagado: number;
   totalPendiente: number;
   totalAdelantado: number;
   resto: number;
+  porcentajeLibre: number;
 }
 
 export interface PlanillaCelda {
@@ -97,6 +107,8 @@ export interface PlanillaResponse {
   inicio: string;
   meses: number;
   agruparPor: AgrupacionPlanilla;
+  estadoFiltro: FiltroEstadoPlanilla;
+  conteoPorEstado: PlanillaConteoEstados;
   periodoActual: string;
   minPeriodo: string;
   moneda: string;
@@ -110,8 +122,12 @@ export interface PlanillaResponse {
   resumenVentana: {
     totalIngresos: number;
     totalEgresos: number;
+    totalEgresoEfectivo: number;
+    totalPagado: number;
+    totalPendiente: number;
     totalAdelantado: number;
     totalResto: number;
+    porcentajeAhorro: number;
     totalFilas: number;
   };
 }

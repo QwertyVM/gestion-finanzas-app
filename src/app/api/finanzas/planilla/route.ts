@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getPlanillaFinanciera } from '@/lib/finanzas/planilla-service';
-import type { AgrupacionPlanilla } from '@/lib/finanzas/planilla-types';
+import type { AgrupacionPlanilla, FiltroEstadoPlanilla } from '@/lib/finanzas/planilla-types';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -23,12 +23,18 @@ export async function GET(request: NextRequest) {
     const agruparRaw = searchParams.get('agruparPor');
     const agruparPor: AgrupacionPlanilla =
       agruparRaw === 'CATEGORIA' ? 'CATEGORIA' : 'CLASIFICACION';
+    const estadoRaw = searchParams.get('estado');
+    const estado: FiltroEstadoPlanilla =
+      estadoRaw === 'PENDIENTE' || estadoRaw === 'PAGADO' || estadoRaw === 'ADELANTADO'
+        ? estadoRaw
+        : 'TODOS';
 
     const data = await getPlanillaFinanciera({
       usuario: user,
       inicio,
       meses,
       agruparPor,
+      estado,
     });
 
     return NextResponse.json(data);

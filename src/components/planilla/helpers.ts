@@ -41,48 +41,36 @@ export function formatUsdBadge(amount: number | null): string {
 }
 
 export function getSeccionPastelStyle(seccionId: string): {
-  rowBg: string;
-  stickyBg: string;
   accentBar: string;
   countBadge: string;
 } {
   if (seccionId === 'FIJO') {
     return {
-      rowBg: 'bg-sky-50/55 dark:bg-sky-950/20',
-      stickyBg: 'bg-[#f4faff] dark:bg-[#0f1722]',
-      accentBar: 'bg-sky-400 dark:bg-sky-500',
-      countBadge: 'bg-sky-100/80 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300',
+      accentBar: 'bg-sky-400 dark:bg-sky-400',
+      countBadge: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/50',
     };
   }
   if (seccionId === 'PRESTAMO') {
     return {
-      rowBg: 'bg-violet-50/55 dark:bg-violet-950/20',
-      stickyBg: 'bg-[#f7f4ff] dark:bg-[#161224]',
-      accentBar: 'bg-violet-400 dark:bg-violet-500',
-      countBadge: 'bg-violet-100/80 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
+      accentBar: 'bg-violet-400 dark:bg-violet-400',
+      countBadge: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/50',
     };
   }
   if (seccionId === 'CUOTA') {
     return {
-      rowBg: 'bg-indigo-50/55 dark:bg-indigo-950/20',
-      stickyBg: 'bg-[#f4f5ff] dark:bg-[#121426]',
-      accentBar: 'bg-indigo-400 dark:bg-indigo-500',
-      countBadge: 'bg-indigo-100/80 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300',
+      accentBar: 'bg-indigo-400 dark:bg-indigo-400',
+      countBadge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50',
     };
   }
   if (seccionId === 'VARIABLE') {
     return {
-      rowBg: 'bg-teal-50/55 dark:bg-teal-950/20',
-      stickyBg: 'bg-[#f2fbf9] dark:bg-[#0f1c1b]',
-      accentBar: 'bg-teal-400 dark:bg-teal-500',
-      countBadge: 'bg-teal-100/80 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300',
+      accentBar: 'bg-teal-400 dark:bg-teal-400',
+      countBadge: 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/50',
     };
   }
   return {
-    rowBg: 'bg-muted/50 dark:bg-zinc-900/70',
-    stickyBg: 'bg-[#f6f6f7] dark:bg-[#16161a]',
-    accentBar: 'bg-slate-400 dark:bg-zinc-500',
-    countBadge: 'bg-muted text-muted-foreground',
+    accentBar: 'bg-zinc-400 dark:bg-zinc-500',
+    countBadge: 'bg-muted text-muted-foreground border border-border/60',
   };
 }
 
@@ -103,8 +91,10 @@ export function exportPlanillaToCsv(params: {
 
   const rows: string[] = [];
   rows.push(['Medio', 'Concepto', 'USD', ...columnas.map((c) => c.label)].map(escapeCsv).join(','));
-  rows.push(['', 'Resto', '', ...columnas.map((c) => c.resto.toFixed(2))].map(escapeCsv).join(','));
   rows.push(['', 'Ingreso', '', ...columnas.map((c) => c.ingresoMonto.toFixed(2))].map(escapeCsv).join(','));
+  rows.push(['', 'Egresos Efectivos', '', ...columnas.map((c) => c.egresoEfectivo.toFixed(2))].map(escapeCsv).join(','));
+  rows.push(['', 'Por Pagar', '', ...columnas.map((c) => c.totalPendiente.toFixed(2))].map(escapeCsv).join(','));
+  rows.push(['', 'Resto Libre', '', ...columnas.map((c) => c.resto.toFixed(2))].map(escapeCsv).join(','));
 
   for (const sec of secciones) {
     rows.push(

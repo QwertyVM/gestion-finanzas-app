@@ -12,6 +12,9 @@ export interface RecordModalOptions {
   monto?: number | string;
   concepto?: string;
   tag?: string;
+  periodo?: string;
+  tipoIngreso?: 'SUELDO' | 'GRATIFICACION' | 'UTILIDADES' | 'EXTRA';
+  fechaEsperada?: string;
 }
 
 export interface CacheEntry {
