@@ -97,6 +97,8 @@ export function PlanillaClient() {
         busqueda={p.busqueda}
         hayFiltrosActivos={p.hayFiltrosActivos}
         totalesFiltradosPorColumna={p.totalesFiltradosPorColumna}
+        totalDeudaPendiente={p.data.resumenVentana.totalDeudaPendiente}
+        totalDeudaFiltrada={p.totalDeudaFiltrada}
         colapsadas={p.colapsadas}
         onToggleColapsar={p.toggleSeccion}
         selectedCellKey={selectedCellKey}

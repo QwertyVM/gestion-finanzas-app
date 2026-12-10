@@ -14,11 +14,14 @@ interface PlanillaEstadoResumenRowProps {
   busqueda: string;
   hayFiltrosActivos: boolean;
   totalesFiltradosPorColumna: Record<string, number>;
+  totalDeudaFiltrada: number;
   columnas: PlanillaColumna[];
   moneda: string;
 }
 
-const STICKY_RIGHT_SHADOW =
+const SHADOW_SM =
+  'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)] md:shadow-none md:dark:shadow-none';
+const SHADOW_MD =
   'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)]';
 
 export function PlanillaEstadoResumenRow({
@@ -27,6 +30,7 @@ export function PlanillaEstadoResumenRow({
   busqueda,
   hayFiltrosActivos,
   totalesFiltradosPorColumna,
+  totalDeudaFiltrada,
   columnas,
   moneda,
 }: PlanillaEstadoResumenRowProps) {
@@ -84,13 +88,25 @@ export function PlanillaEstadoResumenRow({
         className={`hidden sm:table-cell sticky left-0 z-30 ${config.stickyBg} border-r border-b-2 border-b-border/80 border-r-border/60 px-3 py-2`}
       />
       <th
-        className={`sticky left-0 sm:left-[108px] z-30 ${config.stickyBg} border-r border-b-2 border-b-border/80 border-r-border/60 px-3 py-2 ${STICKY_RIGHT_SHADOW}`}
+        className={`sticky left-0 sm:left-[108px] z-30 ${config.stickyBg} border-r border-b-2 border-b-border/80 border-r-border/60 px-3 py-2 ${SHADOW_SM}`}
         title={label}
       >
         <div className="flex items-center gap-1.5 text-xs font-semibold min-w-0">
           <Icon className={`w-3.5 h-3.5 shrink-0 ${config.iconClass}`} />
           <span className="text-foreground truncate">{label}</span>
         </div>
+      </th>
+      <th
+        className={`hidden md:table-cell sticky left-[344px] z-30 ${config.cellBg} border-r border-b-2 border-b-border/80 border-r-border/60 px-2.5 py-2 text-right text-xs font-bold tabular-nums whitespace-nowrap ${SHADOW_MD}`}
+      >
+        {totalDeudaFiltrada > 0 ? (
+          <>
+            <span className="text-[10px] font-medium opacity-75 mr-1">{moneda}</span>
+            <span>{formatSheetNumber(totalDeudaFiltrada)}</span>
+          </>
+        ) : (
+          <span className="opacity-35 font-normal">—</span>
+        )}
       </th>
       {columnas.map((col) => {
         const val = totalesFiltradosPorColumna[col.id] || 0;

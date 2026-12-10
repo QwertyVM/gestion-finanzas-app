@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { PlanillaCelda, PlanillaColumna, PlanillaFila } from '@/lib/finanzas/planilla-types';
-import { formatUsdBadge } from './helpers';
+import { formatSheetNumber, formatUsdBadge } from './helpers';
 import { PlanillaCeldaMonto } from './PlanillaCeldaMonto';
 
 interface PlanillaFilaItemProps {
@@ -14,7 +14,9 @@ interface PlanillaFilaItemProps {
   onTogglePagoRapido: (celda: PlanillaCelda) => void;
 }
 
-const STICKY_RIGHT_SHADOW =
+const SHADOW_SM =
+  'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)] md:shadow-none md:dark:shadow-none';
+const SHADOW_MD =
   'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)]';
 
 export function PlanillaFilaItem({
@@ -27,6 +29,7 @@ export function PlanillaFilaItem({
 }: PlanillaFilaItemProps) {
   const usdTexto = formatUsdBadge(fila.montoUsdReferencia);
   const tieneDotColor = Boolean(fila.medioPagoColor);
+  const deuda = fila.deudaRestante;
 
   return (
     <tr className="group hover:bg-zinc-50 dark:hover:bg-zinc-900/60 transition-colors">
@@ -46,9 +49,9 @@ export function PlanillaFilaItem({
         </span>
       </td>
 
-      {/* Col B: Concepto + badge USD inline (y medio de pago compacto en móvil) */}
+      {/* Col B: Concepto + badge USD inline (y medio/deuda compacta en < md) */}
       <td
-        className={`sticky left-0 sm:left-[108px] z-10 w-[156px] min-w-[156px] sm:w-[248px] sm:min-w-[248px] bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/45 px-3 py-2 text-sm text-foreground align-middle transition-colors ${STICKY_RIGHT_SHADOW}`}
+        className={`sticky left-0 sm:left-[108px] z-10 w-[156px] min-w-[156px] sm:w-[236px] sm:min-w-[236px] bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/45 px-3 py-2 text-sm text-foreground align-middle transition-colors ${SHADOW_SM}`}
         title={fila.subtexto ? `${fila.concepto} · ${fila.subtexto}` : fila.concepto}
       >
         <div className="flex items-center justify-between gap-2 min-w-0">
@@ -61,16 +64,55 @@ export function PlanillaFilaItem({
             </span>
           )}
         </div>
-        {/* Micro-etiqueta de medio de pago visible solo en móvil (< sm) */}
-        <div className="sm:hidden flex items-center gap-1 mt-0.5 text-[10px] text-muted-foreground truncate">
-          {tieneDotColor && (
-            <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: fila.medioPagoColor || '#6366f1' }}
-            />
+        {/* Micro-línea móvil/tablet (< md): medio de pago (< sm) + deuda restante (< md) */}
+        <div className="md:hidden flex items-center gap-1.5 mt-0.5 text-[10px] text-muted-foreground truncate tabular-nums">
+          <span className="sm:hidden inline-flex items-center gap-1 truncate">
+            {tieneDotColor && (
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: fila.medioPagoColor || '#6366f1' }}
+              />
+            )}
+            <span className="truncate">{fila.medioPagoLabel}</span>
+          </span>
+          {deuda && (
+            <span className="shrink-0 text-amber-700 dark:text-amber-300 font-medium">
+              {deuda.montoRestante > 0
+                ? `Resta ${moneda} ${formatSheetNumber(deuda.montoRestante)} (${deuda.cuotasPendientes}/${deuda.cuotasTotales})`
+                : 'Liquidado'}
+            </span>
           )}
-          <span className="truncate">{fila.medioPagoLabel}</span>
         </div>
+      </td>
+
+      {/* Col C: Por cancelar (Sticky junto a Concepto en >= md) */}
+      <td
+        className={`hidden md:table-cell sticky left-[344px] z-10 w-[118px] min-w-[118px] bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/55 px-2.5 py-1.5 text-right align-middle transition-colors ${SHADOW_MD}`}
+        title={
+          deuda
+            ? deuda.montoRestante > 0
+              ? `Faltan ${deuda.cuotasPendientes} de ${deuda.cuotasTotales} cuotas por pagar`
+              : `Todas las ${deuda.cuotasTotales} cuotas han sido canceladas`
+            : undefined
+        }
+      >
+        {deuda ? (
+          deuda.montoRestante > 0 ? (
+            <div className="tabular-nums leading-tight">
+              <div className="text-[12.5px] font-semibold text-foreground whitespace-nowrap">
+                <span className="text-[10px] font-normal text-muted-foreground/75 mr-1">{moneda}</span>
+                {formatSheetNumber(deuda.montoRestante)}
+              </div>
+              <div className="text-[10px] font-medium text-muted-foreground mt-0.5">
+                {deuda.cuotasPendientes}/{deuda.cuotasTotales}
+              </div>
+            </div>
+          ) : (
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+              Liquidado
+            </span>
+          )
+        ) : null}
       </td>
 
       {/* Columnas de periodos / ingresos */}

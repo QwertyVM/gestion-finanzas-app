@@ -19,6 +19,8 @@ interface PlanillaTablaProps {
   busqueda: string;
   hayFiltrosActivos: boolean;
   totalesFiltradosPorColumna: Record<string, number>;
+  totalDeudaPendiente: number;
+  totalDeudaFiltrada: number;
   colapsadas: Record<string, boolean>;
   onToggleColapsar: (id: string) => void;
   selectedCellKey: string | null;
@@ -37,6 +39,8 @@ export function PlanillaTabla({
   busqueda,
   hayFiltrosActivos,
   totalesFiltradosPorColumna,
+  totalDeudaPendiente,
+  totalDeudaFiltrada,
   colapsadas,
   onToggleColapsar,
   selectedCellKey,
@@ -60,6 +64,8 @@ export function PlanillaTabla({
             busqueda={busqueda}
             hayFiltrosActivos={hayFiltrosActivos}
             totalesFiltradosPorColumna={totalesFiltradosPorColumna}
+            totalDeudaPendiente={totalDeudaPendiente}
+            totalDeudaFiltrada={totalDeudaFiltrada}
             onEditarIngresoColumna={onEditarIngresoColumna}
           />
 
@@ -67,7 +73,7 @@ export function PlanillaTabla({
             {secciones.length === 0 ? (
               <tr>
                 <td
-                  colSpan={2 + columnas.length}
+                  colSpan={3 + columnas.length}
                   className="py-12 text-center text-sm text-muted-foreground"
                 >
                   No hay movimientos que coincidan con el rango o filtro seleccionado.

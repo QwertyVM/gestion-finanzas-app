@@ -17,7 +17,9 @@ interface PlanillaSeccionGrupoProps {
   onTogglePagoRapido: (celda: PlanillaCelda) => void;
 }
 
-const STICKY_RIGHT_SHADOW =
+const SHADOW_SM =
+  'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)] md:shadow-none md:dark:shadow-none';
+const SHADOW_MD =
   'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)]';
 
 export function PlanillaSeccionGrupo({
@@ -57,7 +59,7 @@ export function PlanillaSeccionGrupo({
         </td>
 
         <td
-          className={`sticky left-0 sm:left-[108px] z-10 w-[156px] min-w-[156px] sm:w-[248px] sm:min-w-[248px] bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-3 py-2 ${STICKY_RIGHT_SHADOW}`}
+          className={`sticky left-0 sm:left-[108px] z-10 w-[156px] min-w-[156px] sm:w-[236px] sm:min-w-[236px] bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-3 py-2 ${SHADOW_SM}`}
         >
           <button
             type="button"
@@ -79,6 +81,23 @@ export function PlanillaSeccionGrupo({
               {seccion.filas.length}
             </span>
           </button>
+        </td>
+
+        {/* Subtotal de deuda pendiente de esta sección */}
+        <td
+          title={
+            seccion.deudaRestanteTotal > 0
+              ? `Saldo total pendiente por cancelar en ${seccion.titulo}`
+              : undefined
+          }
+          className={`hidden md:table-cell sticky left-[344px] z-10 w-[118px] min-w-[118px] bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-2.5 py-2 text-right text-xs font-semibold tabular-nums whitespace-nowrap ${SHADOW_MD}`}
+        >
+          {seccion.deudaRestanteTotal > 0 ? (
+            <span className="inline-flex items-baseline text-foreground/90">
+              <span className="text-[10px] font-normal text-muted-foreground mr-1">{moneda}</span>
+              <span>{formatSheetNumber(seccion.deudaRestanteTotal)}</span>
+            </span>
+          ) : null}
         </td>
 
         {columnas.map((col) => {

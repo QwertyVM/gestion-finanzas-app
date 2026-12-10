@@ -111,7 +111,11 @@ export function usePlanillaFinanciera() {
           subtotalesPorColumna[col.id] = Number(sum.toFixed(2));
         }
 
-        return { ...sec, filas, subtotalesPorColumna };
+        const deudaRestanteTotal = Number(
+          filas.reduce((acc, f) => acc + (f.deudaRestante?.montoRestante || 0), 0).toFixed(2)
+        );
+
+        return { ...sec, filas, subtotalesPorColumna, deudaRestanteTotal };
       })
       .filter((sec) => sec.filas.length > 0);
   }, [data, busqueda, filtroMedio]);
@@ -137,6 +141,12 @@ export function usePlanillaFinanciera() {
     }
     return map;
   }, [data, seccionesFiltradas]);
+
+  const totalDeudaFiltrada = useMemo(() => {
+    return Number(
+      seccionesFiltradas.reduce((acc, s) => acc + (s.deudaRestanteTotal || 0), 0).toFixed(2)
+    );
+  }, [seccionesFiltradas]);
 
   const navegarVentana = useCallback((delta: number) => {
     setActivePopover(null);
@@ -499,6 +509,7 @@ export function usePlanillaFinanciera() {
     hayFiltrosActivos,
     limpiarFiltros,
     totalesFiltradosPorColumna,
+    totalDeudaFiltrada,
     navegarVentana,
     irAHoy,
     fetchPlanilla,

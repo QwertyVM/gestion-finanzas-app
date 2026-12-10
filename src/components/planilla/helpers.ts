@@ -90,25 +90,36 @@ export function exportPlanillaToCsv(params: {
   };
 
   const rows: string[] = [];
-  rows.push(['Medio', 'Concepto', 'USD', ...columnas.map((c) => c.label)].map(escapeCsv).join(','));
-  rows.push(['', 'Ingreso', '', ...columnas.map((c) => c.ingresoMonto.toFixed(2))].map(escapeCsv).join(','));
-  rows.push(['', 'Egresos Efectivos', '', ...columnas.map((c) => c.egresoEfectivo.toFixed(2))].map(escapeCsv).join(','));
-  rows.push(['', 'Por Pagar', '', ...columnas.map((c) => c.totalPendiente.toFixed(2))].map(escapeCsv).join(','));
-  rows.push(['', 'Resto Libre', '', ...columnas.map((c) => c.resto.toFixed(2))].map(escapeCsv).join(','));
+  rows.push(['Medio', 'Concepto', 'USD', 'Por cancelar', 'Cuotas pend.', ...columnas.map((c) => c.label)].map(escapeCsv).join(','));
+  rows.push(['', 'Ingreso', '', '', '', ...columnas.map((c) => c.ingresoMonto.toFixed(2))].map(escapeCsv).join(','));
+  rows.push(['', 'Egresos Efectivos', '', '', '', ...columnas.map((c) => c.egresoEfectivo.toFixed(2))].map(escapeCsv).join(','));
+  rows.push(['', 'Por Pagar', '', '', '', ...columnas.map((c) => c.totalPendiente.toFixed(2))].map(escapeCsv).join(','));
+  rows.push(['', 'Resto Libre', '', '', '', ...columnas.map((c) => c.resto.toFixed(2))].map(escapeCsv).join(','));
 
   for (const sec of secciones) {
     rows.push(
-      ['', sec.titulo.toUpperCase(), '', ...columnas.map((c) => (sec.subtotalesPorColumna[c.id] || 0).toFixed(2))]
+      [
+        '',
+        sec.titulo.toUpperCase(),
+        '',
+        sec.deudaRestanteTotal > 0 ? sec.deudaRestanteTotal.toFixed(2) : '',
+        '',
+        ...columnas.map((c) => (sec.subtotalesPorColumna[c.id] || 0).toFixed(2)),
+      ]
         .map(escapeCsv)
         .join(',')
     );
     for (const f of sec.filas) {
       const usd = f.montoUsdReferencia ? `$${f.montoUsdReferencia.toFixed(2)}` : '';
+      const deuda = f.deudaRestante ? f.deudaRestante.montoRestante.toFixed(2) : '';
+      const cuotasPend = f.deudaRestante
+        ? `${f.deudaRestante.cuotasPendientes}/${f.deudaRestante.cuotasTotales}`
+        : '';
       const vals = columnas.map((c) => {
         const celda = f.celdas[c.id];
         return celda ? celda.monto.toFixed(2) : '';
       });
-      rows.push([f.medioPagoLabel, f.concepto, usd, ...vals].map(escapeCsv).join(','));
+      rows.push([f.medioPagoLabel, f.concepto, usd, deuda, cuotasPend, ...vals].map(escapeCsv).join(','));
     }
   }
 

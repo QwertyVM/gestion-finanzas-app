@@ -9,6 +9,7 @@ import type {
   PlanillaCelda,
   PlanillaColumna,
   PlanillaConteoEstados,
+  PlanillaDeudaRestante,
   PlanillaFila,
   PlanillaIngresoPeriodo,
   PlanillaResponse,
@@ -203,7 +204,6 @@ export async function getPlanillaFinanciera(params: {
       where: { activo: true, usuarioId: uId },
       include: {
         cuotas: {
-          where: { periodo: { in: periodos } },
           include: {
             ingreso: { select: { id: true, concepto: true, tipo: true } },
           },
@@ -486,22 +486,51 @@ export async function getPlanillaFinanciera(params: {
         tag: cf.tag || null,
         monedaOriginal: monedaRow,
         montoUsdReferencia: montoUsdRef,
+        deudaRestante: null,
         orden: cf.orden ?? 0,
         celdas,
       });
     }
   }
 
-  // 2B. Préstamos Bancarios
+  // 2B. Préstamos Bancarios (calculando deuda restante real sobre todas sus cuotas pendientes)
+  const periodosSet = new Set(periodos);
+
   for (const p of prestamosDb) {
-    if (p.cuotas.length === 0) continue;
+    const cuotasVentana = p.cuotas.filter((c) => periodosSet.has(c.periodo));
+    if (cuotasVentana.length === 0) continue;
+
     const celdas: Record<string, PlanillaCelda> = {};
     let montoUsdRef: number | null = null;
     let monedaRow: 'PEN' | 'USD' = 'PEN';
     const catNombre = 'Préstamos & Deudas';
     const catMeta = obtenerColorCategoriaBackend('20% Ahorro & Deuda');
 
-    for (const c of p.cuotas) {
+    // Calcular deuda pendiente total sobre toda la vida del préstamo
+    let deudaPrestamoMonto = 0;
+    let deudaPrestamoCuotasPendientes = 0;
+    for (const cAll of p.cuotas) {
+      if (cAll.estado !== EstadoPago.PENDIENTE) continue;
+      const tcAll = cAll.tipoCambio ? Number(cAll.tipoCambio) : p.tipoCambio ? Number(p.tipoCambio) : tcGlobal;
+      const { moneda: monAll, montoUSD: usdAll } = parseUsdFallback(
+        cAll.monedaOriginal || p.monedaOriginal,
+        cAll.montoOriginal !== null && cAll.montoOriginal !== undefined
+          ? Number(cAll.montoOriginal)
+          : p.montoOriginal !== null && p.montoOriginal !== undefined
+          ? Number(p.montoOriginal)
+          : null,
+        null,
+        p.concepto
+      );
+      const montoAll =
+        monAll === 'USD' && usdAll && usdAll > 0
+          ? Number((usdAll * tcAll).toFixed(2))
+          : Number(cAll.monto);
+      deudaPrestamoMonto += montoAll;
+      deudaPrestamoCuotasPendientes++;
+    }
+
+    for (const c of cuotasVentana) {
       const tc = c.tipoCambio ? Number(c.tipoCambio) : p.tipoCambio ? Number(p.tipoCambio) : tcGlobal;
       const { moneda, montoUSD } = parseUsdFallback(
         c.monedaOriginal || p.monedaOriginal,
@@ -587,12 +616,84 @@ export async function getPlanillaFinanciera(params: {
       tag: 'Préstamos',
       monedaOriginal: monedaRow,
       montoUsdReferencia: montoUsdRef,
+      deudaRestante: {
+        montoRestante: Number(deudaPrestamoMonto.toFixed(2)),
+        cuotasPendientes: deudaPrestamoCuotasPendientes,
+        cuotasTotales: Math.max(p.cuotasTotales, p.cuotas.length),
+      },
       orden: p.orden ?? 0,
       celdas,
     });
   }
 
   // 2C. Gastos (Tarjetas, Cuotas y Directos)
+  // Precargar deuda pendiente real de todas las series en cuotas presentes en la ventana
+  const seriePadreIds = Array.from(
+    new Set(
+      gastosDb
+        .filter((g) => (g.totalCuotas || 1) > 1 || Boolean(g.gastoPadreId))
+        .map((g) => g.gastoPadreId || g.id)
+    )
+  );
+  const deudaSerieMap = new Map<string, PlanillaDeudaRestante>();
+
+  if (seriePadreIds.length > 0) {
+    const todasCuotasSeries = await prisma.gasto.findMany({
+      where: {
+        usuarioId: uId,
+        OR: [
+          { id: { in: seriePadreIds } },
+          { gastoPadreId: { in: seriePadreIds } },
+        ],
+      },
+      select: {
+        id: true,
+        gastoPadreId: true,
+        monto: true,
+        monedaOriginal: true,
+        montoOriginal: true,
+        tipoCambio: true,
+        estado: true,
+        totalCuotas: true,
+      },
+    });
+
+    const agrupadasSerie = new Map<string, typeof todasCuotasSeries>();
+    for (const c of todasCuotasSeries) {
+      const rootId = c.gastoPadreId || c.id;
+      const arr = agrupadasSerie.get(rootId) || [];
+      arr.push(c);
+      agrupadasSerie.set(rootId, arr);
+    }
+
+    for (const [rootId, cuotasSerie] of agrupadasSerie.entries()) {
+      let montoRestante = 0;
+      let cuotasPendientes = 0;
+      let maxTotalCuotas = cuotasSerie.length;
+      for (const c of cuotasSerie) {
+        if ((c.totalCuotas || 1) > maxTotalCuotas) {
+          maxTotalCuotas = c.totalCuotas;
+        }
+        if (c.estado !== EstadoPago.PENDIENTE) continue;
+        const esUsdC = c.monedaOriginal === 'USD';
+        const usdC = esUsdC
+          ? c.montoOriginal
+            ? Number(c.montoOriginal)
+            : Number(c.monto) / (Number(c.tipoCambio) || tcGlobal)
+          : null;
+        const montoC =
+          esUsdC && usdC != null ? Number((usdC * tcGlobal).toFixed(2)) : Number(c.monto);
+        montoRestante += montoC;
+        cuotasPendientes++;
+      }
+      deudaSerieMap.set(rootId, {
+        montoRestante: Number(montoRestante.toFixed(2)),
+        cuotasPendientes,
+        cuotasTotales: maxTotalCuotas,
+      });
+    }
+  }
+
   const filasCuotasMap = new Map<string, PlanillaFila>();
 
   for (const g of gastosDb) {
@@ -686,6 +787,7 @@ export async function getPlanillaFinanciera(params: {
         continue;
       }
       if (!filaExistente) {
+        const rootId = g.gastoPadreId || g.id;
         const nuevaFila: PlanillaFila = {
           rowKey: serieKey,
           tipo: esTarjeta ? 'TARJETA' : 'DIRECTO',
@@ -701,6 +803,7 @@ export async function getPlanillaFinanciera(params: {
           tag: g.tag || null,
           monedaOriginal: esUSD ? 'USD' : 'PEN',
           montoUsdReferencia: montoUSD ? Number(montoUSD.toFixed(2)) : null,
+          deudaRestante: deudaSerieMap.get(rootId) || null,
           orden: g.orden ?? 0,
           celdas: { [colId]: celda },
         };
@@ -725,6 +828,7 @@ export async function getPlanillaFinanciera(params: {
       tag: g.tag || null,
       monedaOriginal: esUSD ? 'USD' : 'PEN',
       montoUsdReferencia: montoUSD ? Number(montoUSD.toFixed(2)) : null,
+      deudaRestante: null,
       orden: g.orden ?? 0,
       celdas: { [colId]: celda },
     });
@@ -806,6 +910,11 @@ export async function getPlanillaFinanciera(params: {
     return subtotales;
   };
 
+  const calcularDeudaSeccion = (filasGrupo: PlanillaFila[]): number => {
+    const sum = filasGrupo.reduce((acc, f) => acc + (f.deudaRestante?.montoRestante || 0), 0);
+    return Number(sum.toFixed(2));
+  };
+
   if (agruparPor === 'CLASIFICACION') {
     for (const def of ORDEN_CLASIFICACIONES) {
       const filasGrupo = filasVisibles.filter((f) => f.clasificacion === def.id);
@@ -817,6 +926,7 @@ export async function getPlanillaFinanciera(params: {
         colorHex: def.colorHex,
         filas: filasGrupo,
         subtotalesPorColumna: calcularSubtotales(filasGrupo),
+        deudaRestanteTotal: calcularDeudaSeccion(filasGrupo),
       });
     }
   } else {
@@ -839,6 +949,7 @@ export async function getPlanillaFinanciera(params: {
         colorHex: meta.color,
         filas: filasGrupo,
         subtotalesPorColumna: calcularSubtotales(filasGrupo),
+        deudaRestanteTotal: calcularDeudaSeccion(filasGrupo),
       });
     }
   }
@@ -857,6 +968,9 @@ export async function getPlanillaFinanciera(params: {
   const totalResto = Number(columnas.reduce((s, c) => s + c.resto, 0).toFixed(2));
   const porcentajeAhorro =
     totalIngresos > 0 ? Number(((totalResto / totalIngresos) * 100).toFixed(1)) : 0;
+  const totalDeudaPendiente = Number(
+    filas.reduce((acc, f) => acc + (f.deudaRestante?.montoRestante || 0), 0).toFixed(2)
+  );
 
   return {
     inicio,
@@ -891,6 +1005,7 @@ export async function getPlanillaFinanciera(params: {
       totalAdelantado,
       totalResto,
       porcentajeAhorro,
+      totalDeudaPendiente,
       totalFilas: filasVisibles.length,
     },
   };

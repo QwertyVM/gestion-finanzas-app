@@ -51,6 +51,12 @@ export interface PlanillaCelda {
   detallePayload: DetalleItemData;
 }
 
+export interface PlanillaDeudaRestante {
+  montoRestante: number;
+  cuotasPendientes: number;
+  cuotasTotales: number;
+}
+
 export interface PlanillaFila {
   rowKey: string;
   tipo: 'FIJO' | 'PRESTAMO' | 'TARJETA' | 'DIRECTO';
@@ -66,6 +72,7 @@ export interface PlanillaFila {
   tag: string | null;
   monedaOriginal: 'PEN' | 'USD';
   montoUsdReferencia: number | null;
+  deudaRestante: PlanillaDeudaRestante | null;
   orden: number;
   celdas: Record<string, PlanillaCelda>;
 }
@@ -77,6 +84,7 @@ export interface PlanillaSeccion {
   colorHex: string;
   filas: PlanillaFila[];
   subtotalesPorColumna: Record<string, number>;
+  deudaRestanteTotal: number;
 }
 
 export interface PlanillaIngresoPeriodo {
@@ -128,6 +136,7 @@ export interface PlanillaResponse {
     totalAdelantado: number;
     totalResto: number;
     porcentajeAhorro: number;
+    totalDeudaPendiente: number;
     totalFilas: number;
   };
 }
