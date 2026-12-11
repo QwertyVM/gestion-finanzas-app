@@ -51,7 +51,7 @@ export function PlanillaClient() {
     : [];
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3">
       <PlanillaHeaderToolbar
         inicio={p.inicio}
         meses={p.meses}
@@ -59,16 +59,18 @@ export function PlanillaClient() {
         onNavegar={p.navegarVentana}
         onIrHoy={p.irAHoy}
         onExportCsv={p.handleExportCsv}
+        onNuevoRegistro={() => p.openRecordModal('GASTO')}
       />
 
       <PlanillaKpiStrip
         moneda={p.data.moneda}
         totalIngresos={p.data.resumenVentana.totalIngresos}
-        totalEgresoEfectivo={p.data.resumenVentana.totalEgresoEfectivo}
         totalPendiente={p.data.resumenVentana.totalPendiente}
         totalAdelantado={p.data.resumenVentana.totalAdelantado}
         totalResto={p.data.resumenVentana.totalResto}
         porcentajeAhorro={p.data.resumenVentana.porcentajeAhorro}
+        totalDeudaGlobal={p.data.resumenVentana.totalDeudaGlobal}
+        totalDeudaVentana={p.data.resumenVentana.totalDeudaPendiente}
       />
 
       <PlanillaFiltrosBar
@@ -84,24 +86,25 @@ export function PlanillaClient() {
         mediosDisponibles={p.data.mediosPagoDisponibles}
         estanTodasColapsadas={p.estanTodasColapsadas}
         onToggleColapsarTodas={p.toggleColapsarTodas}
-        hayFiltrosActivos={p.hayFiltrosActivos}
+        hayFiltrosActivos={p.data.hayFiltrosActivos}
         onLimpiarFiltros={p.limpiarFiltros}
       />
 
       <PlanillaTabla
         columnas={p.data.columnas}
-        secciones={p.seccionesFiltradas}
+        secciones={p.data.secciones}
         moneda={p.data.moneda}
         filtroEstado={p.filtroEstado}
         filtroMedio={p.filtroMedio}
-        busqueda={p.busqueda}
-        hayFiltrosActivos={p.hayFiltrosActivos}
-        totalesFiltradosPorColumna={p.totalesFiltradosPorColumna}
-        totalDeudaPendiente={p.data.resumenVentana.totalDeudaPendiente}
-        totalDeudaFiltrada={p.totalDeudaFiltrada}
+        busqueda={p.data.busquedaFiltro}
+        hayFiltrosActivos={p.data.hayFiltrosActivos}
+        totalesFiltradosPorColumna={p.data.totalesFiltradosPorColumna}
+        totalDeudaVentana={p.data.resumenVentana.totalDeudaPendiente}
+        totalDeudaFiltrada={p.data.totalDeudaFiltrada}
         colapsadas={p.colapsadas}
         onToggleColapsar={p.toggleSeccion}
         selectedCellKey={selectedCellKey}
+        mutatingCellKey={p.mutatingCellKey}
         onSelectCelda={(celda, concepto, rect) =>
           p.setActivePopover({
             celda,
@@ -131,11 +134,12 @@ export function PlanillaClient() {
         tipoCambioGlobal={p.data.tipoCambioUSD}
         ingresosPeriodo={ingresosPopoverPeriodo}
         mutating={p.mutating}
+        loadingDetalle={p.loadingDetalle}
         onClose={() => p.setActivePopover(null)}
         onGuardarMonto={p.actualizarCeldaMonto}
         onCambiarEstado={p.actualizarCeldaEstado}
         onReasignarIngreso={p.reasignarCeldaIngreso}
-        onAbrirDetalle={(celda) => p.setDetalleItem(celda.detallePayload)}
+        onAbrirDetalle={p.abrirDetalleCelda}
       />
 
       <ModalDetalleGasto

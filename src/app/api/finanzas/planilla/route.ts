@@ -28,6 +28,8 @@ export async function GET(request: NextRequest) {
       estadoRaw === 'PENDIENTE' || estadoRaw === 'PAGADO' || estadoRaw === 'ADELANTADO'
         ? estadoRaw
         : 'TODOS';
+    const medio = searchParams.get('medio') || 'TODOS';
+    const busqueda = searchParams.get('q') || '';
 
     const data = await getPlanillaFinanciera({
       usuario: user,
@@ -35,6 +37,8 @@ export async function GET(request: NextRequest) {
       meses,
       agruparPor,
       estado,
+      medio,
+      busqueda,
     });
 
     return NextResponse.json(data);

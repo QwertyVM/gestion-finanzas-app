@@ -1,4 +1,3 @@
-import type { DetalleItemData } from '@/components/modals/detalle/types';
 import type { ClasificacionEgreso } from '@/lib/utils';
 
 export type AgrupacionPlanilla = 'CLASIFICACION' | 'CATEGORIA';
@@ -40,6 +39,7 @@ export interface PlanillaCelda {
   periodo: string;
   columnaId: string;
   ingresoId: string | null;
+  categoria: string;
   monto: number;
   monedaOriginal: 'PEN' | 'USD';
   montoOriginal: number | null;
@@ -48,7 +48,6 @@ export interface PlanillaCelda {
   cuotaActual: number | null;
   totalCuotas: number | null;
   notas: string | null;
-  detallePayload: DetalleItemData;
 }
 
 export interface PlanillaDeudaRestante {
@@ -80,7 +79,6 @@ export interface PlanillaFila {
 export interface PlanillaSeccion {
   id: string;
   titulo: string;
-  subtitulo: string;
   colorHex: string;
   filas: PlanillaFila[];
   subtotalesPorColumna: Record<string, number>;
@@ -116,14 +114,18 @@ export interface PlanillaResponse {
   meses: number;
   agruparPor: AgrupacionPlanilla;
   estadoFiltro: FiltroEstadoPlanilla;
+  medioFiltro: string;
+  busquedaFiltro: string;
+  hayFiltrosActivos: boolean;
   conteoPorEstado: PlanillaConteoEstados;
   periodoActual: string;
-  minPeriodo: string;
   moneda: string;
   tipoCambioUSD: number;
   sueldoBaseMensual: number;
   columnas: PlanillaColumna[];
   secciones: PlanillaSeccion[];
+  totalesFiltradosPorColumna: Record<string, number>;
+  totalDeudaFiltrada: number;
   ingresosPorPeriodo: Record<string, PlanillaIngresoPeriodo[]>;
   tarjetas: PlanillaTarjetaResumen[];
   mediosPagoDisponibles: string[];
@@ -137,6 +139,7 @@ export interface PlanillaResponse {
     totalResto: number;
     porcentajeAhorro: number;
     totalDeudaPendiente: number;
+    totalDeudaGlobal: number;
     totalFilas: number;
   };
 }

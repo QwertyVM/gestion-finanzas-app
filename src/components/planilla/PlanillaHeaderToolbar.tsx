@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react';
 import { formatRangoPeriodosLabel } from './helpers';
 
 interface PlanillaHeaderToolbarProps {
@@ -11,6 +11,7 @@ interface PlanillaHeaderToolbarProps {
   onNavegar: (delta: number) => void;
   onIrHoy: () => void;
   onExportCsv: () => void;
+  onNuevoRegistro: () => void;
 }
 
 export function PlanillaHeaderToolbar({
@@ -20,11 +21,12 @@ export function PlanillaHeaderToolbar({
   onNavegar,
   onIrHoy,
   onExportCsv,
+  onNuevoRegistro,
 }: PlanillaHeaderToolbarProps) {
   const rangoLabel = formatRangoPeriodosLabel(inicio, meses);
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-foreground leading-tight">
           Hoja de Control
@@ -92,6 +94,16 @@ export function PlanillaHeaderToolbar({
         >
           <Download className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">CSV</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onNuevoRegistro}
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 transition cursor-pointer shadow-sm"
+          title="Registrar nuevo gasto, ingreso o compromiso"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>Nuevo</span>
         </button>
       </div>
     </div>

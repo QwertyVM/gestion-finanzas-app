@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Check, Zap } from 'lucide-react';
+import { Check, Loader2, Zap } from 'lucide-react';
 import type { PlanillaCelda, PlanillaColumna } from '@/lib/finanzas/planilla-types';
 import { formatSheetNumber } from './helpers';
 
@@ -10,6 +10,7 @@ interface PlanillaCeldaMontoProps {
   columna: PlanillaColumna;
   moneda: string;
   isSelected: boolean;
+  isMutating: boolean;
   onSelectCelda: (celda: PlanillaCelda, rect: DOMRect) => void;
   onTogglePagoRapido: (celda: PlanillaCelda) => void;
 }
@@ -19,6 +20,7 @@ export function PlanillaCeldaMonto({
   columna,
   moneda,
   isSelected,
+  isMutating,
   onSelectCelda,
   onTogglePagoRapido,
 }: PlanillaCeldaMontoProps) {
@@ -75,7 +77,7 @@ export function PlanillaCeldaMonto({
             : 'hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'
         }`}
       >
-        {/* Micro-botón 1-clic para marcar/desmarcar pagado */}
+        {/* Micro-botón 1-clic visible en táctiles y con estado loading por celda */}
         {esAdelantado ? (
           <span
             className="pl-1.5 py-1 inline-flex items-center shrink-0"
@@ -86,19 +88,24 @@ export function PlanillaCeldaMonto({
         ) : (
           <button
             type="button"
+            disabled={isMutating}
             onClick={(e) => {
               e.stopPropagation();
               onTogglePagoRapido(celda);
             }}
             title={esPagado ? 'Marcar como pendiente' : 'Marcar como pagado en 1 clic'}
             aria-label={esPagado ? 'Marcar como pendiente' : 'Marcar como pagado'}
-            className={`ml-1 w-4 h-4 rounded flex items-center justify-center shrink-0 transition cursor-pointer ${
+            className={`ml-1 w-4 h-4 rounded flex items-center justify-center shrink-0 transition cursor-pointer disabled:cursor-wait ${
               esPagado
                 ? 'bg-emerald-600/15 dark:bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600/25'
-                : 'border border-border/70 text-transparent opacity-0 group-hover/cell:opacity-100 focus:opacity-100 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400'
+                : 'border border-border/75 text-muted-foreground/35 opacity-60 sm:opacity-35 sm:group-hover/cell:opacity-100 focus:opacity-100 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400'
             }`}
           >
-            <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+            {isMutating ? (
+              <Loader2 className="w-2.5 h-2.5 animate-spin text-muted-foreground" />
+            ) : (
+              <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+            )}
           </button>
         )}
 
@@ -106,8 +113,9 @@ export function PlanillaCeldaMonto({
         <button
           type="button"
           title={tooltip}
+          disabled={isMutating}
           onClick={(e) => onSelectCelda(celda, e.currentTarget.getBoundingClientRect())}
-          className="flex-1 px-1.5 py-1 flex items-center justify-end gap-1.5 text-sm tabular-nums cursor-pointer min-w-0"
+          className="flex-1 px-1.5 py-1 flex items-center justify-end gap-1.5 text-sm tabular-nums cursor-pointer min-w-0 disabled:opacity-70"
         >
           {cuotaTexto && (
             <span className="text-[10px] font-medium text-muted-foreground/80 bg-muted/70 px-1 py-0.5 leading-none rounded shrink-0">

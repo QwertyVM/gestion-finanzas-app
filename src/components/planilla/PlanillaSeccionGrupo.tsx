@@ -3,7 +3,7 @@
 import React from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { PlanillaCelda, PlanillaColumna, PlanillaSeccion } from '@/lib/finanzas/planilla-types';
-import { formatSheetNumber, getSeccionPastelStyle } from './helpers';
+import { formatSheetNumber, getSeccionPastelStyle, PLANILLA_STICKY_COLS } from './helpers';
 import { PlanillaFilaItem } from './PlanillaFilaItem';
 
 interface PlanillaSeccionGrupoProps {
@@ -13,14 +13,10 @@ interface PlanillaSeccionGrupoProps {
   colapsada: boolean;
   onToggleColapsar: (id: string) => void;
   selectedCellKey: string | null;
+  mutatingCellKey: string | null;
   onSelectCelda: (celda: PlanillaCelda, concepto: string, rect: DOMRect) => void;
   onTogglePagoRapido: (celda: PlanillaCelda) => void;
 }
-
-const SHADOW_SM =
-  'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)] md:shadow-none md:dark:shadow-none';
-const SHADOW_MD =
-  'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)]';
 
 export function PlanillaSeccionGrupo({
   seccion,
@@ -29,16 +25,17 @@ export function PlanillaSeccionGrupo({
   colapsada,
   onToggleColapsar,
   selectedCellKey,
+  mutatingCellKey,
   onSelectCelda,
   onTogglePagoRapido,
 }: PlanillaSeccionGrupoProps) {
-  const palette = getSeccionPastelStyle(seccion.id);
+  const palette = getSeccionPastelStyle(seccion.id, seccion.colorHex);
 
   return (
     <>
-      {/* Fila separadora de sección neutra con acento pastel minimalista */}
+      {/* Fila separadora de sección neutra con acento pastel (respeta colorHex por categoría) */}
       <tr className="bg-zinc-50 dark:bg-zinc-900 text-foreground">
-        <td className="hidden sm:table-cell sticky left-0 z-10 w-[108px] min-w-[108px] bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-3 py-2">
+        <td className={`${PLANILLA_STICKY_COLS.medioBase} z-10 bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-3 py-2`}>
           <button
             type="button"
             onClick={() => onToggleColapsar(seccion.id)}
@@ -59,7 +56,7 @@ export function PlanillaSeccionGrupo({
         </td>
 
         <td
-          className={`sticky left-0 sm:left-[108px] z-10 w-[156px] min-w-[156px] sm:w-[236px] sm:min-w-[236px] bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-3 py-2 ${SHADOW_SM}`}
+          className={`${PLANILLA_STICKY_COLS.conceptoBase} z-10 bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-3 py-2`}
         >
           <button
             type="button"
@@ -67,13 +64,12 @@ export function PlanillaSeccionGrupo({
             className="flex items-center gap-2 text-left w-full cursor-pointer"
           >
             <span className="sm:hidden shrink-0 text-muted-foreground">
-              {colapsada ? (
-                <ChevronRight className="w-3.5 h-3.5" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5" />
-              )}
+              {colapsada ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </span>
-            <span className={`w-1 h-4 rounded-full shrink-0 ${palette.accentBar}`} />
+            <span
+              className={`w-1 h-4 rounded-full shrink-0 ${palette.accentBar}`}
+              style={palette.accentStyle}
+            />
             <span className="text-xs font-semibold uppercase tracking-wider text-foreground/90 truncate">
               {seccion.titulo}
             </span>
@@ -87,10 +83,10 @@ export function PlanillaSeccionGrupo({
         <td
           title={
             seccion.deudaRestanteTotal > 0
-              ? `Saldo total pendiente por cancelar en ${seccion.titulo}`
+              ? `Saldo pendiente por cancelar en ${seccion.titulo}`
               : undefined
           }
-          className={`hidden md:table-cell sticky left-[344px] z-10 w-[118px] min-w-[118px] bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-2.5 py-2 text-right text-xs font-semibold tabular-nums whitespace-nowrap ${SHADOW_MD}`}
+          className={`${PLANILLA_STICKY_COLS.deudaBase} z-10 bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-2.5 py-2 text-right text-xs font-semibold tabular-nums whitespace-nowrap`}
         >
           {seccion.deudaRestanteTotal > 0 ? (
             <span className="inline-flex items-baseline text-foreground/90">
@@ -131,6 +127,7 @@ export function PlanillaSeccionGrupo({
             columnas={columnas}
             moneda={moneda}
             selectedCellKey={selectedCellKey}
+            mutatingCellKey={mutatingCellKey}
             onSelectCelda={onSelectCelda}
             onTogglePagoRapido={onTogglePagoRapido}
           />

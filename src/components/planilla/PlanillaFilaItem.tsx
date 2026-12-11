@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { PlanillaCelda, PlanillaColumna, PlanillaFila } from '@/lib/finanzas/planilla-types';
-import { formatSheetNumber, formatUsdBadge } from './helpers';
+import { formatSheetNumber, formatUsdBadge, PLANILLA_STICKY_COLS } from './helpers';
 import { PlanillaCeldaMonto } from './PlanillaCeldaMonto';
 
 interface PlanillaFilaItemProps {
@@ -10,20 +10,17 @@ interface PlanillaFilaItemProps {
   columnas: PlanillaColumna[];
   moneda: string;
   selectedCellKey: string | null;
+  mutatingCellKey: string | null;
   onSelectCelda: (celda: PlanillaCelda, concepto: string, rect: DOMRect) => void;
   onTogglePagoRapido: (celda: PlanillaCelda) => void;
 }
-
-const SHADOW_SM =
-  'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)] md:shadow-none md:dark:shadow-none';
-const SHADOW_MD =
-  'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)]';
 
 export function PlanillaFilaItem({
   fila,
   columnas,
   moneda,
   selectedCellKey,
+  mutatingCellKey,
   onSelectCelda,
   onTogglePagoRapido,
 }: PlanillaFilaItemProps) {
@@ -33,9 +30,9 @@ export function PlanillaFilaItem({
 
   return (
     <tr className="group hover:bg-zinc-50 dark:hover:bg-zinc-900/60 transition-colors">
-      {/* Col A: Medio de Pago (Sticky solo en >= sm, fondo 100% opaco en hover) */}
+      {/* Col A: Medio de Pago (Sticky en >= sm) */}
       <td
-        className="hidden sm:table-cell sticky left-0 z-10 w-[108px] min-w-[108px] bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/40 px-3 py-2 align-middle transition-colors"
+        className={`${PLANILLA_STICKY_COLS.medioBase} z-10 bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/40 px-3 py-2 align-middle transition-colors`}
         title={fila.medioPagoSublabel || fila.medioPagoLabel}
       >
         <span className="inline-flex items-center gap-1.5 max-w-full px-2 py-0.5 rounded-md text-[11px] font-medium tracking-wide bg-zinc-100/80 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border border-border/60">
@@ -49,9 +46,9 @@ export function PlanillaFilaItem({
         </span>
       </td>
 
-      {/* Col B: Concepto + badge USD inline (y medio/deuda compacta en < md) */}
+      {/* Col B: Concepto + badge USD inline (y medio/deuda compacta en < lg) */}
       <td
-        className={`sticky left-0 sm:left-[108px] z-10 w-[156px] min-w-[156px] sm:w-[236px] sm:min-w-[236px] bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/45 px-3 py-2 text-sm text-foreground align-middle transition-colors ${SHADOW_SM}`}
+        className={`${PLANILLA_STICKY_COLS.conceptoBase} z-10 bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/45 px-3 py-2 text-sm text-foreground align-middle transition-colors`}
         title={fila.subtexto ? `${fila.concepto} · ${fila.subtexto}` : fila.concepto}
       >
         <div className="flex items-center justify-between gap-2 min-w-0">
@@ -64,8 +61,8 @@ export function PlanillaFilaItem({
             </span>
           )}
         </div>
-        {/* Micro-línea móvil/tablet (< md): medio de pago (< sm) + deuda restante (< md) */}
-        <div className="md:hidden flex items-center gap-1.5 mt-0.5 text-[10px] text-muted-foreground truncate tabular-nums">
+        {/* Micro-línea responsive (< lg): medio de pago (< sm) + deuda restante (< lg) */}
+        <div className="lg:hidden flex items-center gap-1.5 mt-0.5 text-[10px] text-muted-foreground truncate tabular-nums">
           <span className="sm:hidden inline-flex items-center gap-1 truncate">
             {tieneDotColor && (
               <span
@@ -85,9 +82,9 @@ export function PlanillaFilaItem({
         </div>
       </td>
 
-      {/* Col C: Por cancelar (Sticky junto a Concepto en >= md) */}
+      {/* Col C: Por cancelar (Sticky en >= lg para no asfixiar pantallas md) */}
       <td
-        className={`hidden md:table-cell sticky left-[344px] z-10 w-[118px] min-w-[118px] bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/55 px-2.5 py-1.5 text-right align-middle transition-colors ${SHADOW_MD}`}
+        className={`${PLANILLA_STICKY_COLS.deudaBase} z-10 bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/55 px-2.5 py-1.5 text-right align-middle transition-colors`}
         title={
           deuda
             ? deuda.montoRestante > 0
@@ -126,6 +123,7 @@ export function PlanillaFilaItem({
             columna={col}
             moneda={moneda}
             isSelected={Boolean(cellKey && selectedCellKey === cellKey)}
+            isMutating={Boolean(cellKey && mutatingCellKey === cellKey)}
             onSelectCelda={(c, rect) => onSelectCelda(c, fila.concepto, rect)}
             onTogglePagoRapido={onTogglePagoRapido}
           />

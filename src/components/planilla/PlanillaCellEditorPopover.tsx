@@ -13,11 +13,12 @@ interface PlanillaCellEditorPopoverProps {
   tipoCambioGlobal: number;
   ingresosPeriodo: PlanillaIngresoPeriodo[];
   mutating: boolean;
+  loadingDetalle: boolean;
   onClose: () => void;
   onGuardarMonto: (celda: PlanillaCelda, nuevoMontoPEN: number, monedaInfo?: MonedaDetalleInfo) => Promise<void>;
   onCambiarEstado: (celda: PlanillaCelda, estado: 'PENDIENTE' | 'PAGADO' | 'ADELANTADO') => Promise<void>;
   onReasignarIngreso: (celda: PlanillaCelda, ingresoId: string | null) => Promise<void>;
-  onAbrirDetalle: (celda: PlanillaCelda) => void;
+  onAbrirDetalle: (celda: PlanillaCelda) => Promise<void>;
 }
 
 export function PlanillaCellEditorPopover({
@@ -26,6 +27,7 @@ export function PlanillaCellEditorPopover({
   tipoCambioGlobal,
   ingresosPeriodo,
   mutating,
+  loadingDetalle,
   onClose,
   onGuardarMonto,
   onCambiarEstado,
@@ -54,10 +56,15 @@ export function PlanillaCellEditorPopover({
     const onDown = (e: MouseEvent) => {
       if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) onClose();
     };
+    const onViewportChange = () => onClose();
     window.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onViewportChange, { passive: true });
+    window.addEventListener('resize', onViewportChange);
     document.addEventListener('mousedown', onDown);
     return () => {
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onViewportChange);
+      window.removeEventListener('resize', onViewportChange);
       document.removeEventListener('mousedown', onDown);
     };
   }, [active, onClose]);
@@ -97,7 +104,7 @@ export function PlanillaCellEditorPopover({
           <p className="text-xs font-semibold text-foreground truncate">{concepto}</p>
           <p className="text-[11px] text-muted-foreground truncate">
             {celda.periodo}
-            {celda.detallePayload.categoria ? ` · ${celda.detallePayload.categoria}` : ''}
+            {celda.categoria ? ` · ${celda.categoria}` : ''}
             {celda.cuotaActual && celda.totalCuotas ? ` · ${celda.cuotaActual}/${celda.totalCuotas}` : ''}
           </p>
         </div>
@@ -151,14 +158,19 @@ export function PlanillaCellEditorPopover({
 
       <button
         type="button"
-        onClick={() => {
+        disabled={loadingDetalle}
+        onClick={async () => {
+          await onAbrirDetalle(celda);
           onClose();
-          onAbrirDetalle(celda);
         }}
-        className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-border/70 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition cursor-pointer"
+        className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-border/70 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-60 transition cursor-pointer"
       >
-        <ExternalLink className="w-3.5 h-3.5" />
-        Abrir detalle completo
+        {loadingDetalle ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : (
+          <ExternalLink className="w-3.5 h-3.5" />
+        )}
+        {loadingDetalle ? 'Cargando detalle...' : 'Abrir detalle completo'}
       </button>
     </div>
   );

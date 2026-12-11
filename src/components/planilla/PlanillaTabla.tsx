@@ -19,11 +19,12 @@ interface PlanillaTablaProps {
   busqueda: string;
   hayFiltrosActivos: boolean;
   totalesFiltradosPorColumna: Record<string, number>;
-  totalDeudaPendiente: number;
+  totalDeudaVentana: number;
   totalDeudaFiltrada: number;
   colapsadas: Record<string, boolean>;
   onToggleColapsar: (id: string) => void;
   selectedCellKey: string | null;
+  mutatingCellKey: string | null;
   onSelectCelda: (celda: PlanillaCelda, concepto: string, rect: DOMRect) => void;
   onTogglePagoRapido: (celda: PlanillaCelda) => void;
   onEditarIngresoColumna: (col: PlanillaColumna) => void;
@@ -39,11 +40,12 @@ export function PlanillaTabla({
   busqueda,
   hayFiltrosActivos,
   totalesFiltradosPorColumna,
-  totalDeudaPendiente,
+  totalDeudaVentana,
   totalDeudaFiltrada,
   colapsadas,
   onToggleColapsar,
   selectedCellKey,
+  mutatingCellKey,
   onSelectCelda,
   onTogglePagoRapido,
   onEditarIngresoColumna,
@@ -53,7 +55,7 @@ export function PlanillaTabla({
     <div className="bg-card border border-border/75 rounded-2xl shadow-sm overflow-hidden">
       <div
         onScroll={onScrollTabla}
-        className="overflow-x-auto max-h-[72vh] overflow-y-auto"
+        className="overflow-x-auto max-h-[calc(100vh-260px)] min-h-[380px] overflow-y-auto"
       >
         <table className="w-full border-collapse text-left">
           <PlanillaTablaHeader
@@ -64,7 +66,7 @@ export function PlanillaTabla({
             busqueda={busqueda}
             hayFiltrosActivos={hayFiltrosActivos}
             totalesFiltradosPorColumna={totalesFiltradosPorColumna}
-            totalDeudaPendiente={totalDeudaPendiente}
+            totalDeudaVentana={totalDeudaVentana}
             totalDeudaFiltrada={totalDeudaFiltrada}
             onEditarIngresoColumna={onEditarIngresoColumna}
           />
@@ -73,10 +75,12 @@ export function PlanillaTabla({
             {secciones.length === 0 ? (
               <tr>
                 <td
-                  colSpan={3 + columnas.length}
-                  className="py-12 text-center text-sm text-muted-foreground"
+                  colSpan={columnas.length + 3}
+                  className="py-12 px-4 text-center text-sm text-muted-foreground"
                 >
-                  No hay movimientos que coincidan con el rango o filtro seleccionado.
+                  <div className="sticky left-0 inline-block">
+                    No hay movimientos que coincidan con el rango o filtro seleccionado.
+                  </div>
                 </td>
               </tr>
             ) : (
@@ -89,6 +93,7 @@ export function PlanillaTabla({
                   colapsada={Boolean(colapsadas[sec.id])}
                   onToggleColapsar={onToggleColapsar}
                   selectedCellKey={selectedCellKey}
+                  mutatingCellKey={mutatingCellKey}
                   onSelectCelda={onSelectCelda}
                   onTogglePagoRapido={onTogglePagoRapido}
                 />
