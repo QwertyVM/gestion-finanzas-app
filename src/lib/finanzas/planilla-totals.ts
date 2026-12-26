@@ -15,6 +15,17 @@ import type {
 // Días iniciales del mes siguiente considerados todavía "a plazo" para liquidar el mes anterior
 const DIAS_GRACIA_MES_SIGUIENTE = 5;
 
+function esFechaEsperadaAnteriorAHoy(fechaIso: string, fechaHoy: FechaHoyParts): boolean {
+  const d = new Date(fechaIso);
+  if (Number.isNaN(d.getTime())) return false;
+  const y = d.getUTCFullYear();
+  const m = d.getUTCMonth() + 1;
+  const day = d.getUTCDate();
+  if (y !== fechaHoy.year) return y < fechaHoy.year;
+  if (m !== fechaHoy.month) return m < fechaHoy.month;
+  return day < fechaHoy.day;
+}
+
 function evaluarEstadoPagoColumna(
   col: PlanillaColumna,
   fechaHoy: FechaHoyParts
@@ -81,6 +92,7 @@ const ORDEN_CLASIFICACIONES: Array<{
 ];
 
 export interface TotalesYSeccionesResult {
+  columnas: PlanillaColumna[];
   conteoPorEstado: PlanillaConteoEstados;
   secciones: PlanillaSeccion[];
   totalesFiltradosPorColumna: Record<string, number>;
@@ -113,6 +125,7 @@ export function calcularTotalesYSecciones(params: {
   busquedaFiltro: string;
   totalDeudaGlobal: number;
   fechaHoy: FechaHoyParts;
+  inicio: string;
 }): TotalesYSeccionesResult {
   const {
     filas,
@@ -125,32 +138,22 @@ export function calcularTotalesYSecciones(params: {
     busquedaFiltro,
     totalDeudaGlobal,
     fechaHoy,
+    inicio,
   } = params;
-
-  const conteoPorEstado: PlanillaConteoEstados = {
-    todos: 0,
-    pendiente: 0,
-    pagado: 0,
-    adelantado: 0,
-  };
 
   for (const fila of filas) {
     for (const [colId, celda] of Object.entries(fila.celdas)) {
       const col = colMap.get(colId);
       if (!col) continue;
-      conteoPorEstado.todos++;
       col.itemsTotal++;
       col.totalEgresos = Number((col.totalEgresos + celda.monto).toFixed(2));
       if (celda.estado === 'PAGADO') {
-        conteoPorEstado.pagado++;
         col.itemsPagados++;
         col.totalPagado = Number((col.totalPagado + celda.monto).toFixed(2));
       } else if (celda.estado === 'ADELANTADO') {
-        conteoPorEstado.adelantado++;
         col.itemsPagados++;
         col.totalAdelantado = Number((col.totalAdelantado + celda.monto).toFixed(2));
       } else {
-        conteoPorEstado.pendiente++;
         col.itemsPendientes++;
         col.totalPendiente = Number((col.totalPendiente + celda.monto).toFixed(2));
       }
@@ -179,9 +182,68 @@ export function calcularTotalesYSecciones(params: {
     }
   }
 
-  // Medios de pago disponibles sobre la ventana completa (sin filtrar por medio)
+  // Si la ventana arranca en el mes actual, omitir columnas extraordinarias anteriores a hoy
+  // que ya están liquidadas (sin pendientes) para que el foco inicial sea el periodo actual (ej. DIC 26 tras pagar GRATI del 15).
+  // Al navegar hacia atrás (mes anterior), esas columnas siguen visibles en su posición cronológica.
+  const columnasOmitidasIds = new Set<string>();
+  if (inicio === fechaHoy.periodo) {
+    const colsMesActual = columnas.filter((c) => c.periodo === fechaHoy.periodo);
+    if (colsMesActual.length > 1) {
+      let restantesEnMesActual = colsMesActual.length;
+      for (const col of colsMesActual) {
+        if (restantesEnMesActual <= 1) break;
+        const esExtraPasadaYSinPendientes =
+          col.tipoIngreso !== 'SUELDO' &&
+          col.itemsPendientes === 0 &&
+          esFechaEsperadaAnteriorAHoy(col.fechaEsperada, fechaHoy);
+        if (esExtraPasadaYSinPendientes) {
+          columnasOmitidasIds.add(col.id);
+          restantesEnMesActual--;
+        } else {
+          break;
+        }
+      }
+    }
+  }
+
+  const columnasActivas =
+    columnasOmitidasIds.size > 0
+      ? columnas.filter((c) => !columnasOmitidasIds.has(c.id))
+      : columnas;
+
+  const filasActivas: PlanillaFila[] =
+    columnasOmitidasIds.size > 0
+      ? filas
+          .map((fila) => {
+            const celdasRestantes: Record<string, PlanillaCelda> = {};
+            for (const [colId, celda] of Object.entries(fila.celdas)) {
+              if (!columnasOmitidasIds.has(colId)) {
+                celdasRestantes[colId] = celda;
+              }
+            }
+            return { ...fila, celdas: celdasRestantes };
+          })
+          .filter((fila) => Object.keys(fila.celdas).length > 0)
+      : filas;
+
+  const conteoPorEstado: PlanillaConteoEstados = {
+    todos: 0,
+    pendiente: 0,
+    pagado: 0,
+    adelantado: 0,
+  };
+  for (const fila of filasActivas) {
+    for (const celda of Object.values(fila.celdas)) {
+      conteoPorEstado.todos++;
+      if (celda.estado === 'PAGADO') conteoPorEstado.pagado++;
+      else if (celda.estado === 'ADELANTADO') conteoPorEstado.adelantado++;
+      else conteoPorEstado.pendiente++;
+    }
+  }
+
+  // Medios de pago disponibles sobre la ventana activa (sin filtrar por medio)
   const mediosSet = new Set<string>();
-  for (const f of filas) mediosSet.add(f.medioPagoLabel);
+  for (const f of filasActivas) mediosSet.add(f.medioPagoLabel);
   const mediosPagoDisponibles = Array.from(mediosSet).sort();
 
   // Aplicar filtros en backend (estado + medio + búsqueda)
@@ -189,7 +251,7 @@ export function calcularTotalesYSecciones(params: {
   const hayFiltrosActivos =
     estadoFiltro !== 'TODOS' || medioFiltro !== 'TODOS' || q.length > 0;
 
-  const filasVisibles: PlanillaFila[] = filas
+  const filasVisibles: PlanillaFila[] = filasActivas
     .filter((f) => {
       if (medioFiltro !== 'TODOS' && f.medioPagoLabel !== medioFiltro) return false;
       if (q) {
@@ -216,7 +278,7 @@ export function calcularTotalesYSecciones(params: {
 
   const calcularSubtotales = (filasGrupo: PlanillaFila[]): Record<string, number> => {
     const subtotales: Record<string, number> = {};
-    for (const col of columnas) {
+    for (const col of columnasActivas) {
       let sum = 0;
       for (const f of filasGrupo) {
         if (f.celdas[col.id]) sum += f.celdas[col.id].monto;
@@ -271,7 +333,7 @@ export function calcularTotalesYSecciones(params: {
   }
 
   const totalesFiltradosPorColumna: Record<string, number> = {};
-  for (const col of columnas) {
+  for (const col of columnasActivas) {
     let sum = 0;
     for (const sec of secciones) {
       sum += sec.subtotalesPorColumna[col.id] || 0;
@@ -283,20 +345,21 @@ export function calcularTotalesYSecciones(params: {
     secciones.reduce((acc, s) => acc + (s.deudaRestanteTotal || 0), 0).toFixed(2)
   );
 
-  const totalIngresos = Number(columnas.reduce((s, c) => s + c.ingresoMonto, 0).toFixed(2));
-  const totalEgresos = Number(columnas.reduce((s, c) => s + c.totalEgresos, 0).toFixed(2));
-  const totalEgresoEfectivo = Number(columnas.reduce((s, c) => s + c.egresoEfectivo, 0).toFixed(2));
-  const totalPagado = Number(columnas.reduce((s, c) => s + c.totalPagado, 0).toFixed(2));
-  const totalPendiente = Number(columnas.reduce((s, c) => s + c.totalPendiente, 0).toFixed(2));
-  const totalAdelantado = Number(columnas.reduce((s, c) => s + c.totalAdelantado, 0).toFixed(2));
-  const totalResto = Number(columnas.reduce((s, c) => s + c.resto, 0).toFixed(2));
+  const totalIngresos = Number(columnasActivas.reduce((s, c) => s + c.ingresoMonto, 0).toFixed(2));
+  const totalEgresos = Number(columnasActivas.reduce((s, c) => s + c.totalEgresos, 0).toFixed(2));
+  const totalEgresoEfectivo = Number(columnasActivas.reduce((s, c) => s + c.egresoEfectivo, 0).toFixed(2));
+  const totalPagado = Number(columnasActivas.reduce((s, c) => s + c.totalPagado, 0).toFixed(2));
+  const totalPendiente = Number(columnasActivas.reduce((s, c) => s + c.totalPendiente, 0).toFixed(2));
+  const totalAdelantado = Number(columnasActivas.reduce((s, c) => s + c.totalAdelantado, 0).toFixed(2));
+  const totalResto = Number(columnasActivas.reduce((s, c) => s + c.resto, 0).toFixed(2));
   const porcentajeAhorro =
     totalIngresos > 0 ? Number(((totalResto / totalIngresos) * 100).toFixed(1)) : 0;
   const totalDeudaPendiente = Number(
-    filas.reduce((acc, f) => acc + (f.deudaRestante?.montoRestante || 0), 0).toFixed(2)
+    filasActivas.reduce((acc, f) => acc + (f.deudaRestante?.montoRestante || 0), 0).toFixed(2)
   );
 
   return {
+    columnas: columnasActivas,
     conteoPorEstado,
     secciones,
     totalesFiltradosPorColumna,

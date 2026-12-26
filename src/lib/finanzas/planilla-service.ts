@@ -139,6 +139,7 @@ export async function getPlanillaFinanciera(params: {
     busquedaFiltro,
     totalDeudaGlobal,
     fechaHoy,
+    inicio,
   });
 
   return {
@@ -154,7 +155,7 @@ export async function getPlanillaFinanciera(params: {
     moneda: usuario.monedaSimbolo || 'S/',
     tipoCambioUSD: tcGlobal,
     sueldoBaseMensual: sueldoBase,
-    columnas,
+    columnas: calculos.columnas,
     secciones: calculos.secciones,
     totalesFiltradosPorColumna: calculos.totalesFiltradosPorColumna,
     totalDeudaFiltrada: calculos.totalDeudaFiltrada,
