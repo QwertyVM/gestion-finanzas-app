@@ -134,7 +134,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     }),
     prisma.registroCostoFijoMes.findMany({
       where: { periodo: { in: periodos12 }, costoFijo: { usuarioId: uId } },
-      select: { periodo: true, monto: true, estado: true },
+      select: { costoFijoId: true, periodo: true, monto: true, estado: true, excluido: true },
     }),
     prisma.cuotaPrestamo.findMany({
       where: { periodo: { in: periodos12 }, prestamo: { usuarioId: uId } },
@@ -749,17 +749,31 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
       totalIng += sueldoBaseNum;
     }
 
-    // Costos fijos
+    // Costos fijos (consolidando fijos vigentes por mesInicio/mesFin + overrides y exclusiones)
     const fijosReg = registrosFijosMulti.filter((r) => r.periodo === p);
-    let totalFij = fijosReg.reduce((acc, r) => acc + Number(r.monto), 0);
-    const adelantoFij = fijosReg.filter((r) => r.estado === EstadoPago.ADELANTADO).reduce((acc, r) => acc + Number(r.monto), 0);
-    if (totalFij === 0) {
-      const vigentes = costosFijosBase.filter((f) => {
-        const inicioOk = !f.mesInicio || f.mesInicio <= p;
-        const finOk = !f.mesFin || f.mesFin >= p;
-        return inicioOk && finOk;
-      });
-      totalFij = vigentes.reduce((acc, f) => acc + Number(f.monto), 0);
+    const fijosMap = new Map<string, { monto: number; estado: EstadoPago }>();
+    for (const f of costosFijosBase) {
+      const inicioOk = !f.mesInicio || f.mesInicio <= p;
+      const finOk = !f.mesFin || f.mesFin >= p;
+      if (inicioOk && finOk) {
+        fijosMap.set(f.id, { monto: Number(f.monto), estado: EstadoPago.PENDIENTE });
+      }
+    }
+    for (const r of fijosReg) {
+      if (!fijosMap.has(r.costoFijoId)) continue;
+      if (r.excluido) {
+        fijosMap.delete(r.costoFijoId);
+        continue;
+      }
+      fijosMap.set(r.costoFijoId, { monto: Number(r.monto), estado: r.estado });
+    }
+    let totalFij = 0;
+    let adelantoFij = 0;
+    for (const item of fijosMap.values()) {
+      totalFij += item.monto;
+      if (item.estado === EstadoPago.ADELANTADO) {
+        adelantoFij += item.monto;
+      }
     }
 
     // Préstamos

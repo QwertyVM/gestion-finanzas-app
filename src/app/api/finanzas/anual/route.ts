@@ -168,30 +168,45 @@ export async function GET(request: NextRequest) {
       // Costos fijos
       const fijosMes = registrosFijosYear.filter((r) => r.periodo === periodo);
       let totalFijosMes = 0;
+      let adelantoFijos = 0;
 
       if (tipoMes === 'HISTORICO') {
-        // En meses pasados cerrados, solo lo efectivamente registrado
-        totalFijosMes = fijosMes.reduce((acc, r) => acc + Number(r.monto), 0);
+        // En meses pasados cerrados, solo lo efectivamente registrado y no excluido
+        const fijosValidos = fijosMes.filter((r) => !r.excluido);
+        totalFijosMes = fijosValidos.reduce((acc, r) => acc + Number(r.monto), 0);
+        adelantoFijos = fijosValidos
+          .filter((r) => r.estado === 'ADELANTADO')
+          .reduce((acc, r) => acc + Number(r.monto), 0);
       } else {
         // En mes actual y meses futuros proyectados:
-        // Consolidar fijos activos vigentes según fecha inicio/fin + registros específicos
-        const fijosMap = new Map<string, number>();
+        // Consolidar fijos activos vigentes según fecha inicio/fin + registros específicos (respetando exclusiones)
+        const fijosMap = new Map<string, { monto: number; estado: string }>();
         costosFijosActivos.forEach((cf) => {
           const inicioValido = !cf.mesInicio || cf.mesInicio <= periodo;
           const finValido = !cf.mesFin || cf.mesFin >= periodo;
           if (inicioValido && finValido) {
-            fijosMap.set(cf.id, Number(cf.monto));
+            fijosMap.set(cf.id, { monto: Number(cf.monto), estado: 'PENDIENTE' });
           }
         });
-        // Si hay registros específicos para ese mes (ej: variaciones o confirmados), prevalece el registro
+        // Si hay registros específicos para ese mes (variaciones, confirmados o exclusiones),
+        // solo aplican si el costo fijo sigue vigente en este periodo
         fijosMes.forEach((r) => {
-          fijosMap.set(r.costoFijoId, Number(r.monto));
+          if (!fijosMap.has(r.costoFijoId)) return;
+          if (r.excluido) {
+            fijosMap.delete(r.costoFijoId);
+            return;
+          }
+          fijosMap.set(r.costoFijoId, { monto: Number(r.monto), estado: r.estado });
         });
-        totalFijosMes = Array.from(fijosMap.values()).reduce((a, b) => a + b, 0);
+        for (const item of fijosMap.values()) {
+          totalFijosMes += item.monto;
+          if (item.estado === 'ADELANTADO') {
+            adelantoFijos += item.monto;
+          }
+        }
       }
 
       // Considerar pagos adelantados
-      const adelantoFijos = fijosMes.filter((r) => r.estado === 'ADELANTADO').reduce((acc, r) => acc + Number(r.monto), 0);
       const adelantoCuotas = cuotasMes.filter((c) => c.estado === 'ADELANTADO').reduce((acc, c) => acc + Number(c.monto), 0);
       const adelantoGastos = gastosMes.filter((g) => g.estado === 'ADELANTADO').reduce((acc, g) => acc + Number(g.monto), 0);
       const totalAdelantado = adelantoFijos + adelantoCuotas + adelantoGastos;

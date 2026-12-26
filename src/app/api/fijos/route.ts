@@ -263,7 +263,19 @@ export async function PUT(request: NextRequest) {
       },
     });
 
-    // 2. Aplicar a registros futuros PENDIENTES (no retroactivo)
+    // 2. Si se definió un mesFin, excluir registros futuros PENDIENTES posteriores a mesFin
+    if (mesFin) {
+      await prisma.registroCostoFijoMes.updateMany({
+        where: {
+          costoFijoId: id,
+          periodo: { gt: mesFin },
+          estado: EstadoPago.PENDIENTE,
+        },
+        data: { excluido: true },
+      });
+    }
+
+    // 3. Aplicar a registros futuros PENDIENTES (no retroactivo)
     if (mesDesde && (monto !== undefined || metodoPago !== undefined || monedaOriginal !== undefined)) {
       const updateDataFuture: any = {};
       if (monto !== undefined) updateDataFuture.monto = montoNum;
