@@ -2,6 +2,7 @@ import type { ClasificacionEgreso } from '@/lib/utils';
 
 export type AgrupacionPlanilla = 'CLASIFICACION' | 'CATEGORIA';
 export type FiltroEstadoPlanilla = 'TODOS' | 'PENDIENTE' | 'PAGADO' | 'ADELANTADO';
+export type EstadoPagoColumna = 'PAGADO' | 'EN_PLAZO' | 'ATRASADO' | 'PROXIMO';
 
 export interface PlanillaConteoEstados {
   todos: number;
@@ -22,6 +23,12 @@ export interface PlanillaColumna {
   fechaEsperada: string;
   recibido: boolean;
   esPeriodoActual: boolean;
+  estadoPago: EstadoPagoColumna;
+  estadoPagoLabel: string;
+  estadoPagoDetalle: string;
+  itemsTotal: number;
+  itemsPagados: number;
+  itemsPendientes: number;
   ingresoMonto: number;
   totalEgresos: number;
   egresoEfectivo: number;

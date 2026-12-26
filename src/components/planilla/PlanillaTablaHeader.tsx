@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { ArrowDownRight, Pencil, Sparkles, TrendingUp, Wallet } from 'lucide-react';
+import { ArrowDownRight, Pencil, TrendingUp, Wallet } from 'lucide-react';
 import type { FiltroEstadoPlanilla, PlanillaColumna } from '@/lib/finanzas/planilla-types';
 import { formatSheetMoney, formatSheetNumber, PLANILLA_STICKY_COLS } from './helpers';
+import { PlanillaColumnaHeaderCell } from './PlanillaColumnaHeaderCell';
 import { PlanillaEstadoResumenRow } from './PlanillaEstadoResumenRow';
 
 interface PlanillaTablaHeaderProps {
@@ -47,26 +48,9 @@ export function PlanillaTablaHeader({
         >
           Por cancelar
         </th>
-        {columnas.map((col) => {
-          const esExtra = col.tipoIngreso !== 'SUELDO';
-          const headerAccent = esExtra
-            ? 'bg-[var(--sheet-extra-bg)] text-amber-900 dark:text-amber-200 border-t-2 border-t-amber-400'
-            : col.esPeriodoActual
-            ? 'bg-[var(--sheet-current-bg)] text-sky-900 dark:text-sky-200 border-t-2 border-t-sky-500'
-            : 'bg-zinc-100 dark:bg-zinc-900 text-foreground';
-          return (
-            <th key={col.id} className={`min-w-[126px] border-r border-b border-border/50 px-2.5 py-1.5 text-center align-middle ${headerAccent}`}>
-              <div className="flex items-center justify-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                {esExtra && <Sparkles className="w-3 h-3 text-amber-500 dark:text-amber-400 shrink-0" />}
-                {col.esPeriodoActual && <span className="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0" />}
-                <span>{col.label}</span>
-              </div>
-              <div className="text-[10px] font-normal text-muted-foreground leading-tight">
-                {col.sublabel}{col.esVirtual ? ' · Proy.' : ''}
-              </div>
-            </th>
-          );
-        })}
+        {columnas.map((col) => (
+          <PlanillaColumnaHeaderCell key={col.id} col={col} />
+        ))}
       </tr>
 
       {/* Fila 2: INGRESO (compacta, editable al clic) */}

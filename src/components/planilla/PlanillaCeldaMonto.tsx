@@ -25,11 +25,14 @@ export function PlanillaCeldaMonto({
   onTogglePagoRapido,
 }: PlanillaCeldaMontoProps) {
   const esColExtra = columna.tipoIngreso !== 'SUELDO';
-  const colTint = esColExtra
-    ? 'bg-amber-50/20 dark:bg-amber-950/10'
-    : columna.esPeriodoActual
-    ? 'bg-sky-50/20 dark:bg-sky-950/10'
-    : '';
+  const colTint =
+    columna.estadoPago === 'PROXIMO'
+      ? 'bg-zinc-50/45 dark:bg-zinc-900/25'
+      : esColExtra
+      ? 'bg-amber-50/20 dark:bg-amber-950/10'
+      : columna.esPeriodoActual
+      ? 'bg-sky-50/15 dark:bg-sky-950/10'
+      : '';
 
   if (!celda) {
     return (
@@ -42,17 +45,22 @@ export function PlanillaCeldaMonto({
 
   const esPagado = celda.estado === 'PAGADO';
   const esAdelantado = celda.estado === 'ADELANTADO';
+  const esPendienteAtrasado = !esPagado && !esAdelantado && columna.estadoPago === 'ATRASADO';
 
   const cellStateBg = esAdelantado
     ? 'bg-violet-50/75 dark:bg-violet-950/35'
     : esPagado
     ? 'bg-emerald-50/60 dark:bg-emerald-950/25'
+    : esPendienteAtrasado
+    ? 'bg-rose-50/45 dark:bg-rose-950/20'
     : colTint;
 
   const textClass = esAdelantado
     ? 'text-violet-700 dark:text-violet-300 line-through decoration-violet-400/70'
     : esPagado
     ? 'text-emerald-800 dark:text-emerald-300'
+    : esPendienteAtrasado
+    ? 'text-rose-800 dark:text-rose-300'
     : 'text-foreground';
 
   const cuotaTexto =

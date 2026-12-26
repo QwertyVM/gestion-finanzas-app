@@ -1,6 +1,8 @@
+import type { FechaHoyParts } from '@/lib/utils';
 import { obtenerColorCategoriaBackend } from './clasificacion';
 import type {
   AgrupacionPlanilla,
+  EstadoPagoColumna,
   FiltroEstadoPlanilla,
   PlanillaCelda,
   PlanillaColumna,
@@ -9,6 +11,63 @@ import type {
   PlanillaIngresoPeriodo,
   PlanillaSeccion,
 } from './planilla-types';
+
+// Días iniciales del mes siguiente considerados todavía "a plazo" para liquidar el mes anterior
+const DIAS_GRACIA_MES_SIGUIENTE = 5;
+
+function evaluarEstadoPagoColumna(
+  col: PlanillaColumna,
+  fechaHoy: FechaHoyParts
+): { estadoPago: EstadoPagoColumna; estadoPagoLabel: string; estadoPagoDetalle: string } {
+  if (col.itemsTotal > 0 && col.itemsPendientes === 0) {
+    return {
+      estadoPago: 'PAGADO',
+      estadoPagoLabel: 'Pagado',
+      estadoPagoDetalle: `Mes liquidado (${col.itemsPagados}/${col.itemsTotal} compromisos cubiertos)`,
+    };
+  }
+
+  if (col.itemsTotal === 0) {
+    return {
+      estadoPago: 'PROXIMO',
+      estadoPagoLabel: 'Sin cuotas',
+      estadoPagoDetalle: 'Sin compromisos registrados en esta columna',
+    };
+  }
+
+  const [colYear, colMonth] = col.periodo.split('-').map(Number);
+  const mesesDiferencia = (fechaHoy.year - colYear) * 12 + (fechaHoy.month - colMonth);
+
+  if (mesesDiferencia < 0) {
+    return {
+      estadoPago: 'PROXIMO',
+      estadoPagoLabel: 'Próximo',
+      estadoPagoDetalle: `Aún no corresponde pagar este mes (${col.itemsPendientes} pendientes programados)`,
+    };
+  }
+
+  if (mesesDiferencia === 0) {
+    return {
+      estadoPago: 'EN_PLAZO',
+      estadoPagoLabel: 'En plazo',
+      estadoPagoDetalle: `Mes en curso · ${col.itemsPendientes} de ${col.itemsTotal} pendientes (plazo hasta el día ${DIAS_GRACIA_MES_SIGUIENTE} del mes próximo)`,
+    };
+  }
+
+  if (mesesDiferencia === 1 && fechaHoy.day <= DIAS_GRACIA_MES_SIGUIENTE) {
+    return {
+      estadoPago: 'EN_PLAZO',
+      estadoPagoLabel: 'En plazo',
+      estadoPagoDetalle: `En plazo de pago (hasta el día ${DIAS_GRACIA_MES_SIGUIENTE}) · ${col.itemsPendientes} de ${col.itemsTotal} pendientes`,
+    };
+  }
+
+  return {
+    estadoPago: 'ATRASADO',
+    estadoPagoLabel: 'Atrasado',
+    estadoPagoDetalle: `Plazo vencido · ${col.itemsPendientes} de ${col.itemsTotal} compromisos aún pendientes`,
+  };
+}
 
 const ORDEN_CLASIFICACIONES: Array<{
   id: 'FIJO' | 'PRESTAMO' | 'CUOTA' | 'VARIABLE';
@@ -53,6 +112,7 @@ export function calcularTotalesYSecciones(params: {
   medioFiltro: string;
   busquedaFiltro: string;
   totalDeudaGlobal: number;
+  fechaHoy: FechaHoyParts;
 }): TotalesYSeccionesResult {
   const {
     filas,
@@ -64,6 +124,7 @@ export function calcularTotalesYSecciones(params: {
     medioFiltro,
     busquedaFiltro,
     totalDeudaGlobal,
+    fechaHoy,
   } = params;
 
   const conteoPorEstado: PlanillaConteoEstados = {
@@ -78,15 +139,19 @@ export function calcularTotalesYSecciones(params: {
       const col = colMap.get(colId);
       if (!col) continue;
       conteoPorEstado.todos++;
+      col.itemsTotal++;
       col.totalEgresos = Number((col.totalEgresos + celda.monto).toFixed(2));
       if (celda.estado === 'PAGADO') {
         conteoPorEstado.pagado++;
+        col.itemsPagados++;
         col.totalPagado = Number((col.totalPagado + celda.monto).toFixed(2));
       } else if (celda.estado === 'ADELANTADO') {
         conteoPorEstado.adelantado++;
+        col.itemsPagados++;
         col.totalAdelantado = Number((col.totalAdelantado + celda.monto).toFixed(2));
       } else {
         conteoPorEstado.pendiente++;
+        col.itemsPendientes++;
         col.totalPendiente = Number((col.totalPendiente + celda.monto).toFixed(2));
       }
     }
@@ -99,6 +164,11 @@ export function calcularTotalesYSecciones(params: {
     col.resto = Number((col.ingresoMonto - egresoEfectivo).toFixed(2));
     col.porcentajeLibre =
       col.ingresoMonto > 0 ? Number(((col.resto / col.ingresoMonto) * 100).toFixed(1)) : 0;
+
+    const estadoEval = evaluarEstadoPagoColumna(col, fechaHoy);
+    col.estadoPago = estadoEval.estadoPago;
+    col.estadoPagoLabel = estadoEval.estadoPagoLabel;
+    col.estadoPagoDetalle = estadoEval.estadoPagoDetalle;
 
     if (col.ingresoId && ingresosPorPeriodo[col.periodo]) {
       const ingRef = ingresosPorPeriodo[col.periodo].find((i) => i.id === col.ingresoId);

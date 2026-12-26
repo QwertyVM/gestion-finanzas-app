@@ -1,6 +1,6 @@
 import prisma from '@/lib/prisma';
 import { TipoIngreso } from '@prisma/client';
-import { getCurrentPeriodo } from '@/lib/utils';
+import { getFechaHoyLima } from '@/lib/utils';
 import { autoEnsureSchema } from './cache';
 import { buildColumnasPlanilla, buildPeriodosVentana, shiftPeriodo } from './planilla-columns';
 import {
@@ -31,7 +31,8 @@ export async function getPlanillaFinanciera(params: {
 
   const { usuario } = params;
   const uId: string = usuario.id;
-  const currentPeriodo = getCurrentPeriodo();
+  const fechaHoy = getFechaHoyLima();
+  const currentPeriodo = fechaHoy.periodo;
   const meses = params.meses === 6 || params.meses === 12 ? params.meses : 3;
   const agruparPor: AgrupacionPlanilla =
     params.agruparPor === 'CATEGORIA' ? 'CATEGORIA' : 'CLASIFICACION';
@@ -45,7 +46,7 @@ export async function getPlanillaFinanciera(params: {
   const inicio =
     params.inicio && /^\d{4}-\d{2}$/.test(params.inicio)
       ? params.inicio
-      : shiftPeriodo(currentPeriodo, -1);
+      : currentPeriodo;
 
   const periodos = buildPeriodosVentana(inicio, meses);
   const tcGlobal = Number(usuario.tipoCambioUSD || 4.0);
@@ -137,6 +138,7 @@ export async function getPlanillaFinanciera(params: {
     medioFiltro,
     busquedaFiltro,
     totalDeudaGlobal,
+    fechaHoy,
   });
 
   return {

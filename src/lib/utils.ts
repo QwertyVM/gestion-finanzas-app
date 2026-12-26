@@ -25,11 +25,51 @@ export function formatPeriodoLabel(periodo?: string | null): string {
   return `${mesNombre} ${yearStr}`;
 }
 
-export function getCurrentPeriodo(): string {
-  const now = new Date();
+export interface FechaHoyParts {
+  year: number;
+  month: number; // 1-12
+  day: number;   // 1-31
+  periodo: string; // YYYY-MM
+}
+
+export function getFechaHoyLima(now: Date = new Date()): FechaHoyParts {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Lima",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(now);
+
+    const year = parseInt(parts.find((p) => p.type === "year")?.value || "", 10);
+    const month = parseInt(parts.find((p) => p.type === "month")?.value || "", 10);
+    const day = parseInt(parts.find((p) => p.type === "day")?.value || "", 10);
+
+    if (Number.isFinite(year) && Number.isFinite(month) && Number.isFinite(day)) {
+      return {
+        year,
+        month,
+        day,
+        periodo: `${year}-${String(month).padStart(2, "0")}`,
+      };
+    }
+  } catch {
+    // Fallback a fecha local del entorno si Intl/timeZone no está disponible
+  }
+
   const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  return `${year}-${month}`;
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  return {
+    year,
+    month,
+    day,
+    periodo: `${year}-${String(month).padStart(2, "0")}`,
+  };
+}
+
+export function getCurrentPeriodo(): string {
+  return getFechaHoyLima().periodo;
 }
 
 export function limpiarConceptoCuota(concepto: string | null | undefined): string {

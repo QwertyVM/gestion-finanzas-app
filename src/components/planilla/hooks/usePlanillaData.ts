@@ -14,7 +14,7 @@ export function usePlanillaData() {
   const { usuarioActual, openRecordModal, isRecordModalOpen } = useFinanzas();
   const realCurrent = getCurrentPeriodo();
 
-  const [inicio, setInicio] = useState<string>(() => shiftPeriodoClient(realCurrent, -1));
+  const [inicio, setInicio] = useState<string>(() => realCurrent);
   const [meses, setMeses] = useState<3 | 6 | 12>(3);
   const [agruparPor, setAgruparPor] = useState<AgrupacionPlanilla>('CLASIFICACION');
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstadoPlanilla>('TODOS');
@@ -108,7 +108,7 @@ export function usePlanillaData() {
   }, []);
 
   const irAHoy = useCallback(() => {
-    setInicio(shiftPeriodoClient(getCurrentPeriodo(), -1));
+    setInicio(getCurrentPeriodo());
   }, []);
 
   const toggleSeccion = useCallback((id: string) => {

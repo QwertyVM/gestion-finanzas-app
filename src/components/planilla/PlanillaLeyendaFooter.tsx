@@ -31,6 +31,23 @@ export function PlanillaLeyendaFooter({
           </span>
           Adelantado (no descuenta del Resto)
         </span>
+        <span className="hidden md:inline text-border">|</span>
+        <span className="inline-flex items-center gap-1.5" title="Todos los compromisos del mes están pagados">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+          Mes pagado
+        </span>
+        <span className="inline-flex items-center gap-1.5" title="Mes actual o primeros 5 días del mes próximo">
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+          En plazo
+        </span>
+        <span className="inline-flex items-center gap-1.5" title="Plazo vencido con pagos pendientes">
+          <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+          Atrasado
+        </span>
+        <span className="inline-flex items-center gap-1.5" title="Mes futuro que aún no corresponde pagar">
+          <span className="w-2.5 h-2.5 rounded-full bg-zinc-400 dark:bg-zinc-600" />
+          Próximo
+        </span>
       </div>
 
       <div className="flex items-center gap-3">

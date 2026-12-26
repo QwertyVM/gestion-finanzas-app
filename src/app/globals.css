@@ -25,6 +25,10 @@
   /* Tokens opacos para superficies sticky de Hoja de Control */
   --sheet-extra-bg: #fffbeb;
   --sheet-current-bg: #f0f9ff;
+  --sheet-status-pagado-bg: #ecfdf5;
+  --sheet-status-plazo-bg: #fffbeb;
+  --sheet-status-atrasado-bg: #fff1f2;
+  --sheet-status-proximo-bg: #f4f4f5;
   --sheet-deficit-bg: #fff1f2;
   --sheet-surplus-bg: #ecfdf5;
   --sheet-filter-pagado-bg: #ecfdf5;
@@ -55,6 +59,10 @@
   /* Tokens opacos modo oscuro para superficies sticky de Hoja de Control */
   --sheet-extra-bg: #231d11;
   --sheet-current-bg: #101c28;
+  --sheet-status-pagado-bg: #0e211a;
+  --sheet-status-plazo-bg: #231b0e;
+  --sheet-status-atrasado-bg: #2a1218;
+  --sheet-status-proximo-bg: #18181b;
   --sheet-deficit-bg: #2a1218;
   --sheet-surplus-bg: #0e211a;
   --sheet-filter-pagado-bg: #0d1f19;
