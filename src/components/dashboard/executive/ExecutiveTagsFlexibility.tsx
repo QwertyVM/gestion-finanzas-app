@@ -37,7 +37,7 @@ export function ExecutiveTagsFlexibility({
       <div className="space-y-2 pt-1">
         <div className="w-full h-4 rounded-xl bg-muted overflow-hidden flex shadow-inner">
           <div
-            className="h-full bg-linear-to-r from-sky-500 to-indigo-600 transition-all"
+            className="h-full bg-gradient-to-r from-sky-400 to-indigo-400 transition-all"
             style={{ width: `${metricasMacro.porcentajeComprometido}%` }}
             title={`Comprometido: ${metricasMacro.porcentajeComprometido}%`}
           />

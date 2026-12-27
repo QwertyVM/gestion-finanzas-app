@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { FloatingSumBar } from '@/components/common/FloatingSumBar';
 import { IngresosMesTabla } from './IngresosMesTabla';
 import { DashboardEgresosSection } from './DashboardEgresosSection';
 import { DashboardModals } from './DashboardModals';
@@ -43,8 +42,6 @@ export function FinanzasMesClient() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      <FloatingSumBar />
-
       {/* 1. CABECERA LIMPIA: NAVEGACIÓN DE MES Y ACCIONES DE REGISTRO (SIN KPIS NI INDICADORES) */}
       <FinanzasMesHeader
         periodo={d.periodo}

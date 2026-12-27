@@ -9,6 +9,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+      },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
@@ -18,6 +21,8 @@ const config: Config = {
         "popover-foreground": "var(--popover-foreground)",
         primary: "var(--primary)",
         "primary-foreground": "var(--primary-foreground)",
+        "primary-soft": "var(--primary-soft)",
+        "primary-soft-foreground": "var(--primary-soft-foreground)",
         secondary: "var(--secondary)",
         "secondary-foreground": "var(--secondary-foreground)",
         muted: "var(--muted)",
@@ -33,6 +38,16 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      boxShadow: {
+        "2xs": "0 1px 1px 0 rgb(15 23 42 / 0.03)",
+        xs: "0 1px 2px 0 rgb(15 23 42 / 0.05)",
+      },
+      backdropBlur: {
+        xs: "2px",
+      },
+      scale: {
+        98: "0.98",
       },
     },
   },

@@ -3,72 +3,136 @@
 @tailwind utilities;
 
 :root {
-  --background: #fafafa;
-  --foreground: #09090b;
+  /* Lienzo neutro limpio con ligero tono frío alabastro */
+  --background: #f8f9fc;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #27272a;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #09090b;
-  --destructive: #ef4444;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #18181b;
+  --popover-foreground: #0f172a;
+
+  /* Acento primario Índigo / Periwinkle pastel equilibrado */
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eef2ff;
+  --primary-soft-foreground: #4338ca;
+
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eef2ff;
+  --accent-foreground: #3730a3;
+  --destructive: #e11d48;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #818cf8;
   --radius: 0.75rem;
+
+  /* Paleta semántica pastel (estados, badges, métricas y gráficos) */
+  --pastel-indigo-bg: #eef2ff;
+  --pastel-indigo-fg: #4338ca;
+  --pastel-indigo-border: #c7d2fe;
+
+  --pastel-mint-bg: #ecfdf5;
+  --pastel-mint-fg: #047857;
+  --pastel-mint-border: #a7f3d0;
+
+  --pastel-amber-bg: #fffbeb;
+  --pastel-amber-fg: #b45309;
+  --pastel-amber-border: #fde68a;
+
+  --pastel-rose-bg: #fff1f2;
+  --pastel-rose-fg: #be123c;
+  --pastel-rose-border: #fecdd3;
+
+  --pastel-lavender-bg: #f5f3ff;
+  --pastel-lavender-fg: #6d28d9;
+  --pastel-lavender-border: #ddd6fe;
+
+  --pastel-sky-bg: #f0f9ff;
+  --pastel-sky-fg: #0369a1;
+  --pastel-sky-border: #bae6fd;
+
   /* Tokens opacos para superficies sticky de Hoja de Control */
   --sheet-extra-bg: #fffbeb;
-  --sheet-current-bg: #f0f9ff;
+  --sheet-current-bg: #eef2ff;
   --sheet-status-pagado-bg: #ecfdf5;
   --sheet-status-plazo-bg: #fffbeb;
   --sheet-status-atrasado-bg: #fff1f2;
-  --sheet-status-proximo-bg: #f4f4f5;
+  --sheet-status-proximo-bg: #f1f5f9;
   --sheet-deficit-bg: #fff1f2;
   --sheet-surplus-bg: #ecfdf5;
   --sheet-filter-pagado-bg: #ecfdf5;
   --sheet-filter-adelanto-bg: #f5f3ff;
   --sheet-filter-pendiente-bg: #fffbeb;
-  --sheet-filter-default-bg: #f0f9ff;
+  --sheet-filter-default-bg: #eef2ff;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #121215;
-  --card-foreground: #fafafa;
-  --popover: #121215;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #09090b;
-  --secondary: #18181b;
-  --secondary-foreground: #fafafa;
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --accent: #1e1e24;
-  --accent-foreground: #fafafa;
-  --destructive: #f87171;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #d4d4d8;
+  /* Modo oscuro profundo obsidian-slate de bajo contraste visual */
+  --background: #0b0d12;
+  --foreground: #f1f5f9;
+  --card: #12151e;
+  --card-foreground: #f1f5f9;
+  --popover: #161a26;
+  --popover-foreground: #f1f5f9;
+
+  /* Periwinkle pastel suave en modo oscuro */
+  --primary: #818cf8;
+  --primary-foreground: #0b0d12;
+  --primary-soft: rgba(129, 140, 248, 0.14);
+  --primary-soft-foreground: #c7d2fe;
+
+  --secondary: #1a1f2c;
+  --secondary-foreground: #e2e8f0;
+  --muted: #161b26;
+  --muted-foreground: #94a3b8;
+  --accent: rgba(129, 140, 248, 0.12);
+  --accent-foreground: #e0e7ff;
+  --destructive: #fb7185;
+  --border: #232938;
+  --input: #232938;
+  --ring: #818cf8;
+
+  /* Paleta semántica pastel oscura */
+  --pastel-indigo-bg: rgba(129, 140, 248, 0.14);
+  --pastel-indigo-fg: #c7d2fe;
+  --pastel-indigo-border: rgba(129, 140, 248, 0.28);
+
+  --pastel-mint-bg: rgba(52, 211, 153, 0.12);
+  --pastel-mint-fg: #6ee7b7;
+  --pastel-mint-border: rgba(52, 211, 153, 0.25);
+
+  --pastel-amber-bg: rgba(251, 191, 36, 0.12);
+  --pastel-amber-fg: #fcd34d;
+  --pastel-amber-border: rgba(251, 191, 36, 0.25);
+
+  --pastel-rose-bg: rgba(251, 113, 133, 0.12);
+  --pastel-rose-fg: #fda4af;
+  --pastel-rose-border: rgba(251, 113, 133, 0.26);
+
+  --pastel-lavender-bg: rgba(167, 139, 250, 0.13);
+  --pastel-lavender-fg: #ddd6fe;
+  --pastel-lavender-border: rgba(167, 139, 250, 0.26);
+
+  --pastel-sky-bg: rgba(56, 189, 248, 0.12);
+  --pastel-sky-fg: #7dd3fc;
+  --pastel-sky-border: rgba(56, 189, 248, 0.25);
+
   /* Tokens opacos modo oscuro para superficies sticky de Hoja de Control */
-  --sheet-extra-bg: #231d11;
-  --sheet-current-bg: #101c28;
-  --sheet-status-pagado-bg: #0e211a;
-  --sheet-status-plazo-bg: #231b0e;
-  --sheet-status-atrasado-bg: #2a1218;
-  --sheet-status-proximo-bg: #18181b;
-  --sheet-deficit-bg: #2a1218;
-  --sheet-surplus-bg: #0e211a;
-  --sheet-filter-pagado-bg: #0d1f19;
-  --sheet-filter-adelanto-bg: #191326;
-  --sheet-filter-pendiente-bg: #211a0f;
-  --sheet-filter-default-bg: #101c28;
+  --sheet-extra-bg: #221d12;
+  --sheet-current-bg: #151a2e;
+  --sheet-status-pagado-bg: #0f221c;
+  --sheet-status-plazo-bg: #231c10;
+  --sheet-status-atrasado-bg: #29131a;
+  --sheet-status-proximo-bg: #161b26;
+  --sheet-deficit-bg: #29131a;
+  --sheet-surplus-bg: #0f221c;
+  --sheet-filter-pagado-bg: #0e201a;
+  --sheet-filter-adelanto-bg: #1a152b;
+  --sheet-filter-pendiente-bg: #221b10;
+  --sheet-filter-default-bg: #151a2e;
 }
 
 body {
@@ -79,18 +143,30 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@layer utilities {
+  /* Compatibilidad con utilidades focus:outline-hidden en Tailwind v3 */
+  .outline-hidden {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
+  .surface-card {
+    @apply bg-card border border-border/80 rounded-2xl shadow-xs;
+  }
+}
+
 /* Minimalist refined scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.25);
+  background: rgba(148, 163, 184, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(161, 161, 170, 0.45);
+  background: rgba(148, 163, 184, 0.48);
 }

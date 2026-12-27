@@ -5,13 +5,33 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useFinanzas } from '@/context/FinanzasContext';
 import { useTheme } from 'next-themes';
-import { Wallet, Sun, Moon, X, Plus, LogOut } from 'lucide-react';
-import { UserMenu } from './UserMenu';
+import {
+  Wallet,
+  X,
+  Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import { SidebarNavLinks } from './SidebarNavLinks';
 import { SidebarPeriodSelector } from './SidebarPeriodSelector';
 import { SidebarMobileHeader } from './SidebarMobileHeader';
+import { SidebarFooter } from './SidebarFooter';
 
-export function Sidebar() {
+interface SidebarProps {
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+  autoCollapsePlanilla: boolean;
+  onToggleAutoCollapsePlanilla: () => void;
+  isPlanillaRoute: boolean;
+}
+
+export function Sidebar({
+  collapsed,
+  onToggleCollapse,
+  autoCollapsePlanilla,
+  onToggleAutoCollapsePlanilla,
+  isPlanillaRoute,
+}: SidebarProps) {
   const pathname = usePathname();
   const {
     periodo,
@@ -29,62 +49,92 @@ export function Sidebar() {
 
   const mesActual = parseInt(periodo.split('-')[1], 10);
   const esMesEspecial = mesActual === 7 || mesActual === 12 || mesActual === 3;
-  let labelEspecial = '';
-  if (mesActual === 7) labelEspecial = 'Gratificación';
-  if (mesActual === 12) labelEspecial = 'Gratificación';
-  if (mesActual === 3) labelEspecial = 'Utilidades';
+  const labelEspecial =
+    mesActual === 7 || mesActual === 12
+      ? 'Gratificación'
+      : mesActual === 3
+        ? 'Utilidades'
+        : '';
 
   const handleLinkClick = () => setMobileOpen(false);
+  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full justify-between p-4">
-      <div className="space-y-5">
-        {/* Brand */}
-        <div className="flex items-center justify-between px-2 pt-1">
-          <Link href="/" onClick={handleLinkClick} className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-foreground text-background flex items-center justify-center font-bold text-sm tracking-tight transition-transform group-hover:scale-105">
+  const renderContent = (isCompact: boolean) => (
+    <div
+      className={`flex flex-col h-full justify-between overflow-y-auto ${
+        isCompact ? 'px-2.5 py-4' : 'p-4'
+      }`}
+    >
+      <div className="space-y-4">
+        <div
+          className={`flex items-center pt-0.5 ${
+            isCompact ? 'flex-col gap-2.5' : 'justify-between px-1.5'
+          }`}
+        >
+          <Link
+            href="/"
+            onClick={handleLinkClick}
+            className="flex items-center gap-2.5 group"
+            title="FinanzApp — Inicio"
+          >
+            <div className="w-8 h-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs transition-transform group-hover:scale-105 shrink-0">
               <Wallet className="w-4 h-4" />
             </div>
-            <div>
-              <span className="font-semibold text-sm tracking-tight text-foreground block leading-none">
-                Finanzas
-              </span>
-              <span className="text-[11px] text-muted-foreground font-normal">
-                Control Personal
-              </span>
-            </div>
+            {!isCompact && (
+              <div>
+                <span className="font-semibold text-sm tracking-tight text-foreground block leading-none">
+                  Finanzas
+                </span>
+                <span className="text-[11px] text-muted-foreground font-normal">
+                  Control Personal
+                </span>
+              </div>
+            )}
           </Link>
 
           <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="hidden md:inline-flex p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+            title={isCompact ? 'Expandir barra lateral ([)' : 'Colapsar barra lateral ([)'}
+            aria-label={isCompact ? 'Expandir barra lateral' : 'Colapsar barra lateral'}
+          >
+            {isCompact ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setMobileOpen(false)}
-            className="md:hidden p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+            className="md:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
             aria-label="Cerrar menú"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Botón de Registro Rápido */}
         <button
           type="button"
           onClick={() => {
             setMobileOpen(false);
             openRecordModal('GASTO');
           }}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-foreground text-background font-semibold text-xs shadow-sm hover:opacity-90 active:scale-98 transition group cursor-pointer"
+          title="Nuevo Registro (atajo: N)"
+          aria-label="Nuevo Registro"
+          className={`flex items-center rounded-xl bg-primary text-primary-foreground font-semibold text-xs shadow-xs hover:opacity-95 active:scale-98 transition cursor-pointer ${
+            isCompact ? 'w-10 h-10 mx-auto justify-center' : 'w-full justify-between px-3 py-2.5'
+          }`}
         >
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded-md bg-background/20 text-background flex items-center justify-center">
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            </div>
-            <span>Nuevo Registro</span>
+            <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
+            {!isCompact && <span>Nuevo Registro</span>}
           </div>
-          <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] bg-background/20 rounded font-mono font-normal">
-            N
-          </kbd>
+          {!isCompact && (
+            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] bg-white/20 dark:bg-black/20 rounded-md font-mono font-medium">
+              N
+            </kbd>
+          )}
         </button>
 
-        {/* Selector de Periodo */}
         <SidebarPeriodSelector
           periodo={periodo}
           puedeIrMesAnterior={puedeIrMesAnterior}
@@ -94,39 +144,19 @@ export function Sidebar() {
           prefetchMesSiguiente={prefetchMesSiguiente}
           esMesEspecial={esMesEspecial}
           labelEspecial={labelEspecial}
+          collapsed={isCompact}
         />
 
-        {/* Navegación por Secciones */}
-        <SidebarNavLinks pathname={pathname} onLinkClick={handleLinkClick} />
+        <SidebarNavLinks pathname={pathname} onLinkClick={handleLinkClick} collapsed={isCompact} />
       </div>
 
-      {/* Pie: Perfil & Toggle Tema */}
-      <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-1.5 px-1">
-        <UserMenu />
-
-        <div className="flex items-center gap-1">
-          {usuarioActual && (
-            <button
-              onClick={cerrarSesion}
-              className="p-1.5 rounded-lg text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 transition shrink-0 cursor-pointer"
-              title="Cerrar sesión"
-              aria-label="Cerrar sesión"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          )}
-
-          <button
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition shrink-0 cursor-pointer"
-            title="Cambiar tema"
-            aria-label="Cambiar tema"
-          >
-            <Sun className="w-4 h-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="w-4 h-4 absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          </button>
-        </div>
-      </div>
+      <SidebarFooter
+        compact={isCompact}
+        isPlanillaRoute={isPlanillaRoute}
+        autoCollapsePlanilla={autoCollapsePlanilla}
+        onToggleAutoCollapsePlanilla={onToggleAutoCollapsePlanilla}
+        onToggleTheme={toggleTheme}
+      />
     </div>
   );
 
@@ -134,27 +164,28 @@ export function Sidebar() {
     <>
       <SidebarMobileHeader
         onOpenMenu={() => setMobileOpen(true)}
-        openRecordModal={openRecordModal}
         usuarioActual={usuarioActual}
         cerrarSesion={cerrarSesion}
         theme={theme}
         setTheme={setTheme}
       />
 
-      {/* Sidebar Desktop */}
-      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:flex md:w-60 md:flex-col border-r border-border/60 bg-background/95 backdrop-blur-md z-30">
-        <SidebarContent />
+      <aside
+        className={`hidden md:fixed md:inset-y-0 md:left-0 md:flex md:flex-col border-r border-border/75 bg-card/90 backdrop-blur-md z-30 transition-[width] duration-200 ease-out ${
+          collapsed ? 'md:w-[72px]' : 'md:w-60'
+        }`}
+      >
+        {renderContent(collapsed)}
       </aside>
 
-      {/* Drawer Móvil */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative flex flex-col w-64 max-w-[80vw] bg-background border-r border-border h-full shadow-lg z-10 animate-in slide-in-from-left duration-200">
-            <SidebarContent />
+          <aside className="relative flex flex-col w-64 max-w-[82vw] bg-card border-r border-border h-full shadow-xl z-10 animate-in slide-in-from-left duration-200">
+            {renderContent(false)}
           </aside>
         </div>
       )}
