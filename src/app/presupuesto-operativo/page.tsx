@@ -6,7 +6,9 @@ import { PresupuestoOperativoHeader } from '@/components/presupuesto-operativo/P
 import { BridgeCashFlowCard } from '@/components/presupuesto-operativo/BridgeCashFlowCard';
 import { RunwayVelocimetroCard } from '@/components/presupuesto-operativo/RunwayVelocimetroCard';
 import { SobresGastosGrid } from '@/components/presupuesto-operativo/SobresGastosGrid';
-import { Loader2 } from 'lucide-react';
+import { DashboardSkeleton } from '@/components/common/Skeleton';
+import { EmptyState } from '@/components/common/EmptyState';
+import { Gauge } from 'lucide-react';
 
 export default function PresupuestoOperativoPage() {
   const {
@@ -34,32 +36,26 @@ export default function PresupuestoOperativoPage() {
   } = usePresupuestoOperativo();
 
   if (loading && !data) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        <p className="text-xs text-muted-foreground">Calculando puente y distribución de gastos...</p>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (!data) {
     return (
-      <div className="p-8 text-center text-xs text-muted-foreground bg-card border border-border/80 rounded-xl space-y-2">
-        <p>No se pudo calcular el presupuesto operativo para este periodo.</p>
-        <button
-          type="button"
-          onClick={recargar}
-          className="px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-medium cursor-pointer"
-        >
-          Reintentar
-        </button>
-      </div>
+      <EmptyState
+        icon={<Gauge className="w-5 h-5" />}
+        title="No se pudo calcular el presupuesto operativo"
+        description="No encontramos datos suficientes para construir el puente de cierre en este periodo."
+        action={
+          <button type="button" onClick={recargar} className="btn-primary px-4 py-2">
+            Reintentar
+          </button>
+        }
+      />
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5 pb-10">
-      {/* Header con Periodo Origen y Destino */}
+    <div className="max-w-6xl mx-auto space-y-6 pb-10">
       <PresupuestoOperativoHeader
         nombreMesOrigen={data.nombreMesOrigen}
         nombreMesDestino={data.nombreMesDestino}
@@ -69,7 +65,6 @@ export default function PresupuestoOperativoPage() {
         onRecargar={recargar}
       />
 
-      {/* BLOQUE 1: Saldo Disponible (Ingresos - Egresos = Dinero para Vivir) */}
       <section aria-label="Saldo Disponible">
         <BridgeCashFlowCard
           nombreMesOrigen={data.nombreMesOrigen}
@@ -82,36 +77,34 @@ export default function PresupuestoOperativoPage() {
         />
       </section>
 
-      {/* BLOQUE 2: Tus Sobres de Gasto Personalizados */}
       <section aria-label="Tus Sobres de Gasto" className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <div>
-              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                Tus Sobres de Gasto
-              </h2>
-                <p className="text-xs text-muted-foreground">
-                  Asigna el 100% de tu dinero disponible a tus categorías personalizadas.
-                </p>
-              </div>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
+              Tus Sobres de Gasto
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Asigna el 100% de tu dinero disponible a tus categorías personalizadas.
+            </p>
           </div>
+        </div>
 
-          <SobresGastosGrid
-            sobres={sobresLocales}
-            moneda={moneda}
-            sumaPorcentajes={sumaPorcentajes}
-            sumaMontos={sumaMontos}
-            capitalTotal={data.capitalOperativoParaVivir}
-            descuadrePorcentaje={descuadrePorcentaje}
-            onActualizarPorcentaje={actualizarPorcentajeSobre}
-            onActualizarMonto={actualizarMontoSobre}
-            onAutoCuadrar={autoCuadrar100}
-            onGuardarSobre={guardarSobre}
-            onEliminarSobre={eliminarSobre}
-            onToggleBloqueo={toggleBloqueo}
-          />
+        <SobresGastosGrid
+          sobres={sobresLocales}
+          moneda={moneda}
+          sumaPorcentajes={sumaPorcentajes}
+          sumaMontos={sumaMontos}
+          capitalTotal={data.capitalOperativoParaVivir}
+          descuadrePorcentaje={descuadrePorcentaje}
+          onActualizarPorcentaje={actualizarPorcentajeSobre}
+          onActualizarMonto={actualizarMontoSobre}
+          onAutoCuadrar={autoCuadrar100}
+          onGuardarSobre={guardarSobre}
+          onEliminarSobre={eliminarSobre}
+          onToggleBloqueo={toggleBloqueo}
+        />
       </section>
 
-      {/* BLOQUE 3: Runway de Ocio & Semanas hasta el Próximo Cobro */}
       <section aria-label="Runway de Ocio Personal">
         <RunwayVelocimetroCard
           nombreMesDestino={data.nombreMesDestino}

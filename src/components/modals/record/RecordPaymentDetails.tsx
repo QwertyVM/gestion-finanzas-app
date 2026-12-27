@@ -70,11 +70,11 @@ export function RecordPaymentDetails({
             <button
               key={t.id}
               type="button"
-              onClick={() => setTipoIngreso(t.id as any)}
-              className={`py-1.5 px-1 rounded-xl text-xs font-medium border transition text-center truncate cursor-pointer ${
+              onClick={() => setTipoIngreso(t.id as 'SUELDO' | 'GRATIFICACION' | 'UTILIDADES' | 'EXTRA')}
+              className={`py-1.5 px-1 rounded-xl text-xs border transition text-center truncate cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 tipoIngreso === t.id
-                  ? 'bg-foreground text-background border-foreground font-semibold shadow-xs'
-                  : 'bg-background text-muted-foreground border-border/80 hover:text-foreground'
+                  ? 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border font-semibold shadow-2xs'
+                  : 'bg-card text-muted-foreground border-border hover:text-foreground font-medium'
               }`}
             >
               {t.label}
@@ -119,16 +119,16 @@ export function RecordPaymentDetails({
       </div>
 
       {/* Selector de Método Segmentado */}
-      <div className="grid grid-cols-3 gap-1.5 p-1 bg-muted/40 rounded-xl border border-border/70">
+      <div className="grid grid-cols-3 gap-1.5 p-1 bg-surface-subtle rounded-xl border border-border/70">
         {paymentButtons.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setMetodoPago(id)}
-            className={`py-1.5 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer ${
+            className={`py-1.5 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               metodoPago === id
-                ? 'bg-background text-foreground border border-border/60 font-semibold shadow-2xs'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'bg-card text-foreground border border-border font-semibold shadow-2xs'
+                : 'text-muted-foreground hover:text-foreground border border-transparent'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />

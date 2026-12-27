@@ -58,7 +58,7 @@ export function ExecutiveDashboardClient() {
   } = data;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6">
       <ExecutiveDashboardHeader
         periodo={periodo}
         irMesAnterior={irMesAnterior}

@@ -41,7 +41,7 @@ export function FinanzasMesClient() {
   const isAllSelected = d.selectedGastoIds.length === conteoEgresosFiltrados && conteoEgresosFiltrados > 0;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6">
       {/* 1. CABECERA LIMPIA: NAVEGACIÓN DE MES Y ACCIONES DE REGISTRO (SIN KPIS NI INDICADORES) */}
       <FinanzasMesHeader
         periodo={d.periodo}

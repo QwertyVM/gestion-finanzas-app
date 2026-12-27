@@ -45,10 +45,10 @@ export function DetallePropiedadesTarjeta({
 
   return (
     <div className="space-y-2.5 text-xs">
-      <div className="p-3 rounded-xl bg-card border border-border/70 space-y-2">
-        <div className="flex items-center justify-between">
+      <div className="p-3 rounded-xl bg-card border border-border/80 space-y-2">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="font-semibold text-foreground flex items-center gap-1.5">
-            <CreditCard className="w-3.5 h-3.5 text-indigo-500" />
+            <CreditCard className="w-3.5 h-3.5 text-pastel-indigo-fg" />
             <span>{tarjetaNombre || 'Tarjeta de Crédito'} {tarjetaBanco ? `(${tarjetaBanco})` : ''}</span>
           </span>
           <span className="text-[11px] text-muted-foreground">
@@ -56,18 +56,20 @@ export function DetallePropiedadesTarjeta({
           </span>
         </div>
 
-        <div className="p-2.5 rounded-lg bg-muted/40 border border-border/50 text-[11px] text-muted-foreground leading-relaxed">
+        <div className="p-2.5 rounded-lg bg-surface-subtle border border-border/70 text-[11px] text-muted-foreground leading-relaxed">
           <div className="flex items-center gap-1.5 font-medium text-foreground mb-1">
-            <Sparkles className="w-3 h-3 text-sky-500" />
+            <Sparkles className="w-3 h-3 text-pastel-sky-fg" />
             <span>Facturación de tarjeta</span>
           </div>
           {esAntesDeCorte ? (
             <p>
-              Consumo registrado el <strong className="text-foreground">{fechaFormatted || `día ${diaConsumo}`}</strong> (hasta el corte). Se liquida a <span className="text-emerald-600 dark:text-emerald-400 font-semibold">finales de este mismo mes</span>.
+              Consumo registrado el <strong className="text-foreground">{fechaFormatted || `día ${diaConsumo}`}</strong> (hasta el corte). Se liquida a{' '}
+              <span className="text-pastel-mint-fg font-semibold">finales de este mismo mes</span>.
             </p>
           ) : (
             <p>
-              Consumo registrado después del corte. Se difiere a <span className="text-sky-600 dark:text-sky-400 font-semibold">finales del próximo mes</span>.
+              Consumo registrado después del corte. Se difiere a{' '}
+              <span className="text-pastel-sky-fg font-semibold">finales del próximo mes</span>.
             </p>
           )}
         </div>

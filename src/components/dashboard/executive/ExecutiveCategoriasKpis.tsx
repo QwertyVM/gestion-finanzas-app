@@ -3,6 +3,9 @@
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
 import type { MetricasMacroCategorias } from '@/lib/finanzas-service';
+import { Layers, Lock, Sparkles, Tag } from 'lucide-react';
+import { KpiCard } from '@/components/common/KpiCard';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { renderExecutiveIcon } from './ExecutiveIconHelper';
 
 interface ExecutiveCategoriasKpisProps {
@@ -11,69 +14,60 @@ interface ExecutiveCategoriasKpisProps {
 }
 
 export function ExecutiveCategoriasKpis({ metricasMacro, moneda }: ExecutiveCategoriasKpisProps) {
+  const mayor = metricasMacro?.categoriaMayorGasto;
+
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div className="bg-card border border-border/80 rounded-xl p-4 shadow-xs space-y-1">
-        <span className="text-xs text-muted-foreground font-medium block">
-          Categoría Mayor Gasto
-        </span>
-        <div className="flex items-center gap-2 mt-1">
-          {metricasMacro?.categoriaMayorGasto && (
-            <span
-              className="p-1.5 rounded-lg shrink-0 text-white"
-              style={{ backgroundColor: metricasMacro.categoriaMayorGasto.color }}
-            >
-              {renderExecutiveIcon(metricasMacro.categoriaMayorGasto.icono, 'w-4 h-4')}
-            </span>
-          )}
-          <div className="truncate">
-            <div className="text-base font-bold text-foreground truncate">
-              {metricasMacro?.categoriaMayorGasto?.nombre || 'Sin datos'}
-            </div>
-            <div className="text-xs font-mono font-semibold text-muted-foreground">
-              {metricasMacro?.categoriaMayorGasto
-                ? `${formatMoney(metricasMacro.categoriaMayorGasto.monto, moneda)} (${metricasMacro.categoriaMayorGasto.porcentaje}%)`
-                : '0%'}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <KpiCard
+        label="Categoría Mayor Gasto"
+        tone="indigo"
+        icon={
+          mayor
+            ? renderExecutiveIcon(mayor.icono, 'w-3.5 h-3.5')
+            : <Tag className="w-3.5 h-3.5" />
+        }
+        value={
+          <span className="text-base sm:text-lg font-bold truncate block">
+            {mayor?.nombre || 'Sin datos'}
+          </span>
+        }
+        badge={
+          mayor ? (
+            <StatusBadge tone="indigo" size="xs">
+              {mayor.porcentaje}%
+            </StatusBadge>
+          ) : undefined
+        }
+        subtitle={mayor ? `${formatMoney(mayor.monto, moneda)} del periodo` : '0%'}
+      />
 
-      <div className="bg-card border border-border/80 rounded-xl p-4 shadow-xs space-y-1">
-        <span className="text-xs text-muted-foreground font-medium block">
-          Categorías Activas
-        </span>
-        <div className="text-2xl font-semibold tracking-tight text-foreground font-mono">
-          {metricasMacro?.totalCategoriasActivas || 0}
-        </div>
-        <span className="text-[11px] text-muted-foreground block">
-          Promedio: {formatMoney(metricasMacro?.promedioGastoPorCategoria || 0, moneda)}/cat
-        </span>
-      </div>
+      <KpiCard
+        label="Categorías Activas"
+        tone="sky"
+        icon={<Layers className="w-3.5 h-3.5" />}
+        value={metricasMacro?.totalCategoriasActivas || 0}
+        subtitle={`Promedio: ${formatMoney(metricasMacro?.promedioGastoPorCategoria || 0, moneda)}/cat`}
+      />
 
-      <div className="bg-card border border-border/80 rounded-xl p-4 shadow-xs space-y-1">
-        <span className="text-xs text-muted-foreground font-medium block">
-          Gasto Comprometido
-        </span>
-        <div className="text-2xl font-semibold tracking-tight text-foreground font-mono">
-          {formatMoney(metricasMacro?.totalGastoComprometido || 0, moneda)}
-        </div>
-        <span className="text-[11px] text-muted-foreground block">
-          {metricasMacro?.porcentajeComprometido || 0}% (Fijos + Préstamos)
-        </span>
-      </div>
+      <KpiCard
+        label="Gasto Comprometido"
+        tone="lavender"
+        icon={<Lock className="w-3.5 h-3.5" />}
+        value={formatMoney(metricasMacro?.totalGastoComprometido || 0, moneda)}
+        subtitle={`${metricasMacro?.porcentajeComprometido || 0}% (Fijos + Préstamos)`}
+      />
 
-      <div className="bg-card border border-border/80 rounded-xl p-4 shadow-xs space-y-1">
-        <span className="text-xs text-muted-foreground font-medium block">
-          Margen Flexible / Variable
-        </span>
-        <div className="text-2xl font-semibold tracking-tight text-teal-600 dark:text-teal-400 font-mono">
-          {formatMoney(metricasMacro?.totalGastoFlexible || 0, moneda)}
-        </div>
-        <span className="text-[11px] text-muted-foreground block">
-          {metricasMacro?.porcentajeFlexible || 0}% ajustable a voluntad
-        </span>
-      </div>
+      <KpiCard
+        label="Margen Flexible / Variable"
+        tone="mint"
+        icon={<Sparkles className="w-3.5 h-3.5" />}
+        value={
+          <span className="text-pastel-mint-fg">
+            {formatMoney(metricasMacro?.totalGastoFlexible || 0, moneda)}
+          </span>
+        }
+        subtitle={`${metricasMacro?.porcentajeFlexible || 0}% ajustable a voluntad`}
+      />
     </div>
   );
 }

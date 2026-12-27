@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { PrestamoAcciones } from './PrestamoAcciones';
 
 interface PrestamoFilaProps {
@@ -33,16 +34,19 @@ export function PrestamoFila({
       {/* 1. Concepto y Banco */}
       <td className="py-2.5 px-3">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60">
+          <StatusBadge tone="lavender" size="xs">
             {p.banco}
-          </span>
-          <span className="font-medium text-foreground text-xs sm:text-sm truncate max-w-[200px] group-hover:text-primary transition-colors" title={p.concepto}>
+          </StatusBadge>
+          <span
+            className="font-medium text-foreground text-xs sm:text-sm truncate max-w-[200px] group-hover:text-primary transition-colors"
+            title={p.concepto}
+          >
             {p.concepto}
           </span>
           {esCompletado && (
-            <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200/50">
+            <StatusBadge tone="mint" size="xs">
               Pagado 100%
-            </span>
+            </StatusBadge>
           )}
         </div>
         <div className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1.5 flex-wrap">
@@ -61,16 +65,14 @@ export function PrestamoFila({
             <span className="font-semibold text-foreground">
               Cuota {p.cuotaActual} de {p.cuotasTotales}
             </span>
-            <span className={`font-semibold ${esCompletado ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`}>
+            <span className={`font-semibold ${esCompletado ? 'text-pastel-mint-fg' : 'text-foreground'}`}>
               {progreso}%
             </span>
           </div>
           <div className="w-full bg-muted/80 rounded-full h-1.5 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${
-                esCompletado
-                  ? 'bg-emerald-500 dark:bg-emerald-400'
-                  : 'bg-purple-600 dark:bg-purple-500'
+                esCompletado ? 'bg-pastel-mint-fg' : 'bg-pastel-lavender-fg'
               }`}
               style={{ width: `${Math.min(progreso, 100)}%` }}
             />
@@ -79,21 +81,21 @@ export function PrestamoFila({
       </td>
 
       {/* 3. TEA % */}
-      <td className="py-2.5 px-3 text-center text-muted-foreground whitespace-nowrap text-xs font-mono">
+      <td className="py-2.5 px-3 text-center text-muted-foreground whitespace-nowrap text-xs money-value">
         <span className="px-1.5 py-0.5 rounded bg-muted/50 font-medium">
           {p.tasaInteresAnual}% TEA
         </span>
       </td>
 
       {/* 4. Cuota Base Unificada (Soles / USD) */}
-      <td className="py-2.5 px-3 text-right font-mono text-xs sm:text-sm tabular-nums whitespace-nowrap">
+      <td className="py-2.5 px-3 text-right money-value text-xs sm:text-sm whitespace-nowrap">
         {isUSD ? (
           <div>
             <div className="font-semibold text-foreground flex items-center justify-end gap-1">
               <span>${cuotaUSD.toFixed(2)}</span>
-              <span className="text-[10px] font-sans font-medium px-1 py-0.2 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+              <StatusBadge tone="mint" size="xs">
                 USD
-              </span>
+              </StatusBadge>
             </div>
             <div className="text-[11px] text-muted-foreground font-normal">
               ≈ {formatMoney(p.montoCuota, moneda)}
@@ -107,7 +109,7 @@ export function PrestamoFila({
       </td>
 
       {/* 5. Total Préstamo */}
-      <td className="py-2.5 px-3 text-right font-mono text-muted-foreground text-xs tabular-nums whitespace-nowrap">
+      <td className="py-2.5 px-3 text-right money-value text-muted-foreground text-xs whitespace-nowrap">
         {p.montoTotal ? formatMoney(p.montoTotal, moneda) : '—'}
       </td>
 

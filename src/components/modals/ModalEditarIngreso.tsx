@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { DollarSign, Loader2, X, Check, Trash2 } from 'lucide-react';
 import type { IngresoItem } from '@/components/dashboard/IngresoCardMobile';
 import { EditarIngresoCampos } from './ingreso/EditarIngresoCampos';
@@ -41,20 +42,20 @@ export function ModalEditarIngreso({
     handleSubmit,
   } = useEditarIngresoForm(ingreso, periodoActual, onClose);
 
-  if (!isOpen || !ingreso) return null;
+  if (!isOpen || !ingreso || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-foreground/25 dark:bg-black/65 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
         className="bg-card border border-border w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-card-foreground p-5 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+        <div className="flex items-center justify-between border-b border-border/70 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border">
               <DollarSign className="w-5 h-5" />
             </div>
             <div>
@@ -63,8 +64,10 @@ export function ModalEditarIngreso({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-muted-foreground hover:bg-muted transition"
+            aria-label="Cerrar"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-4 h-4" />
           </button>
@@ -89,7 +92,7 @@ export function ModalEditarIngreso({
             onPeriodoPersonalizadoChange={setPeriodoPersonalizado}
           />
 
-          <div className="flex items-center justify-between pt-2 border-t border-border/40">
+          <div className="flex items-center justify-between pt-3 border-t border-border/60">
             {!esSueldo && onEliminarIngreso ? (
               <button
                 type="button"
@@ -97,7 +100,7 @@ export function ModalEditarIngreso({
                   onClose();
                   onEliminarIngreso(ingreso.id);
                 }}
-                className="text-rose-500 hover:text-rose-600 text-xs font-medium flex items-center gap-1 transition"
+                className="text-pastel-rose-fg hover:bg-pastel-rose-bg px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Eliminar</span>
@@ -109,14 +112,14 @@ export function ModalEditarIngreso({
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="px-3.5 py-2 rounded-xl border border-border text-xs font-medium text-muted-foreground hover:bg-muted transition"
+                className="btn-secondary px-3.5 py-2"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50"
+                className="btn-primary px-4 py-2"
               >
                 {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 Guardar
@@ -125,6 +128,7 @@ export function ModalEditarIngreso({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

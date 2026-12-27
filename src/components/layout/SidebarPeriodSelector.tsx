@@ -3,6 +3,7 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatPeriodoLabel } from '@/lib/utils';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface SidebarPeriodSelectorProps {
   periodo: string;
@@ -34,25 +35,25 @@ export function SidebarPeriodSelector({
   if (collapsed) {
     return (
       <div
-        className="flex flex-col items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1"
+        className="flex flex-col items-center gap-1 rounded-xl border border-border/80 bg-surface-subtle p-1"
         title={`Periodo activo: ${fullLabel}${esMesEspecial ? ` (${labelEspecial})` : ''}`}
       >
         <button
           type="button"
           onClick={irMesSiguiente}
           onMouseEnter={prefetchMesSiguiente}
-          className="w-full flex justify-center py-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-card transition cursor-pointer"
+          className="w-full flex justify-center py-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-card transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Mes siguiente"
           title="Mes siguiente"
         >
           <ChevronRight className="w-3.5 h-3.5 -rotate-90" />
         </button>
 
-        <div className="text-center leading-none py-0.5">
+        <div className="text-center leading-none py-0.5" aria-live="polite">
           <span className="text-[10px] font-bold tracking-wide text-foreground block">
             {shortMonth}
           </span>
-          <span className="text-[9px] text-muted-foreground font-medium block mt-0.5">
+          <span className="text-[9px] text-muted-foreground font-medium tabular-nums block mt-0.5">
             &apos;{shortYear}
           </span>
         </div>
@@ -62,10 +63,10 @@ export function SidebarPeriodSelector({
           onClick={irMesAnterior}
           onMouseEnter={prefetchMesAnterior}
           disabled={!puedeIrMesAnterior}
-          className={`w-full flex justify-center py-0.5 rounded-md transition ${
+          className={`w-full flex justify-center py-0.5 rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             puedeIrMesAnterior
               ? 'text-muted-foreground hover:text-foreground hover:bg-card cursor-pointer'
-              : 'text-muted-foreground/30 cursor-not-allowed opacity-40'
+              : 'text-muted-foreground/40 cursor-not-allowed'
           }`}
           aria-label="Mes anterior"
           title={puedeIrMesAnterior ? 'Mes anterior' : 'Primer mes con registros'}
@@ -77,17 +78,17 @@ export function SidebarPeriodSelector({
   }
 
   return (
-    <div className="bg-muted/45 p-1.5 rounded-xl border border-border/70">
+    <div className="bg-surface-subtle p-1.5 rounded-xl border border-border/80">
       <div className="flex items-center justify-between gap-1">
         <button
           type="button"
           onClick={irMesAnterior}
           onMouseEnter={prefetchMesAnterior}
           disabled={!puedeIrMesAnterior}
-          className={`p-1.5 rounded-lg transition ${
+          className={`p-1.5 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             puedeIrMesAnterior
               ? 'hover:bg-card hover:shadow-2xs text-muted-foreground hover:text-foreground cursor-pointer'
-              : 'text-muted-foreground/30 cursor-not-allowed opacity-40'
+              : 'text-muted-foreground/40 cursor-not-allowed'
           }`}
           title={puedeIrMesAnterior ? 'Mes anterior' : 'Primer mes con registros'}
           aria-label="Mes anterior"
@@ -95,14 +96,14 @@ export function SidebarPeriodSelector({
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
 
-        <div className="text-center truncate px-1">
-          <span className="text-xs font-semibold text-foreground capitalize tracking-tight block">
+        <div className="text-center truncate px-1" aria-live="polite">
+          <span className="text-xs font-semibold text-foreground capitalize tracking-tight tabular-nums block">
             {fullLabel}
           </span>
           {esMesEspecial && (
-            <span className="inline-block mt-0.5 px-1.5 py-px rounded-full text-[10px] font-medium bg-amber-500/12 text-amber-700 dark:text-amber-300">
+            <StatusBadge tone="amber" size="xs" className="mt-1">
               {labelEspecial}
-            </span>
+            </StatusBadge>
           )}
         </div>
 
@@ -110,7 +111,7 @@ export function SidebarPeriodSelector({
           type="button"
           onClick={irMesSiguiente}
           onMouseEnter={prefetchMesSiguiente}
-          className="p-1.5 hover:bg-card hover:shadow-2xs text-muted-foreground hover:text-foreground rounded-lg transition cursor-pointer"
+          className="p-1.5 hover:bg-card hover:shadow-2xs text-muted-foreground hover:text-foreground rounded-lg transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title="Mes siguiente"
           aria-label="Mes siguiente"
         >

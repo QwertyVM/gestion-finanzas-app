@@ -5,6 +5,7 @@ import { formatMoney, formatPeriodoLabel } from '@/lib/utils';
 import { FijoMetodoPagoSelector } from './FijoMetodoPagoSelector';
 import { FijoAcciones } from './FijoAcciones';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface FijoFilaProps {
   cf: any;
@@ -36,18 +37,16 @@ export function FijoFila({
     >
       {/* 1. Concepto y Vigencia */}
       <td className="py-2.5 px-3">
-        <div className="font-medium text-foreground text-xs sm:text-sm truncate max-w-[220px] md:max-w-xs group-hover:text-primary transition-colors" title={cf.concepto}>
+        <div
+          className="font-medium text-foreground text-xs sm:text-sm truncate max-w-[220px] md:max-w-xs group-hover:text-primary transition-colors"
+          title={cf.concepto}
+        >
           {cf.concepto}
         </div>
-        <div className="text-[10px] text-muted-foreground flex items-center gap-1.5 mt-0.5 flex-wrap">
-          {cf.diaVencimiento && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono font-medium text-[10px] bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border border-sky-200/50 dark:border-sky-800/50">
-              Día {cf.diaVencimiento}
-            </span>
-          )}
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-muted/60 text-muted-foreground font-normal">
+        <div className="text-[10px] text-muted-foreground mt-0.5">
+          <StatusBadge tone="neutral" size="xs">
             {cf.mesFin ? `Hasta ${formatPeriodoLabel(cf.mesFin)}` : 'Indefinido'}
-          </span>
+          </StatusBadge>
         </div>
       </td>
 
@@ -60,17 +59,31 @@ export function FijoFila({
         />
       </td>
 
-      {/* 3. Monto Base Unificado (Soles / USD claros) */}
-      <td className="py-2.5 px-3 text-right whitespace-nowrap font-mono tabular-nums">
+      {/* 3. Vencimiento (Día configurado en plantilla) */}
+      <td className="py-2.5 px-3 whitespace-nowrap text-xs">
+        {cf.diaVencimiento ? (
+          <StatusBadge tone="sky" size="xs" className="money-value">
+            Día {cf.diaVencimiento}
+          </StatusBadge>
+        ) : (
+          <span className="text-muted-foreground/50">—</span>
+        )}
+      </td>
+
+      {/* 4. Monto Base Unificado (Soles / USD claros) */}
+      <td className="py-2.5 px-3 text-right whitespace-nowrap money-value">
         {isUSD ? (
           <div>
             <div className="font-semibold text-foreground text-xs sm:text-sm flex items-center justify-end gap-1">
               <span>${montoUSD.toFixed(2)}</span>
-              <span className="text-[10px] font-sans font-medium px-1 py-0.2 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+              <StatusBadge tone="mint" size="xs">
                 USD
-              </span>
+              </StatusBadge>
             </div>
-            <div className="text-[11px] text-muted-foreground font-normal" title={`TC: ${cf.tipoCambio || 4.0}`}>
+            <div
+              className="text-[11px] text-muted-foreground font-normal"
+              title={`TC: ${cf.tipoCambio || 4.0}`}
+            >
               ≈ {formatMoney(cf.monto, moneda)}
             </div>
           </div>
@@ -81,7 +94,7 @@ export function FijoFila({
         )}
       </td>
 
-      {/* 4. Forma de Pago Base */}
+      {/* 5. Forma de Pago Base */}
       <td className="py-2.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
         <FijoMetodoPagoSelector
           costoFijoId={cf.id}
@@ -93,7 +106,7 @@ export function FijoFila({
         />
       </td>
 
-      {/* 5. Acciones */}
+      {/* 6. Acciones */}
       <td className="py-2.5 px-3 text-right" onClick={(e) => e.stopPropagation()}>
         <FijoAcciones
           id={cf.id}

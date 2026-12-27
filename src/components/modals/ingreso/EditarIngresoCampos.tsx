@@ -42,6 +42,9 @@ export function EditarIngresoCampos({
   const nextDate = new Date(y, m, 1);
   const proximoPeriodo = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
 
+  const inputClass =
+    'w-full px-3 py-2 rounded-xl border border-input bg-surface-subtle/60 text-foreground text-xs font-medium focus:ring-2 focus:ring-ring focus:outline-none';
+
   return (
     <div className="space-y-3.5 text-xs">
       <div>
@@ -52,7 +55,7 @@ export function EditarIngresoCampos({
           disabled={esSueldo}
           value={concepto}
           onChange={(e) => onConceptoChange(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:opacity-60"
+          className={`${inputClass} disabled:opacity-60`}
         />
       </div>
 
@@ -66,7 +69,7 @@ export function EditarIngresoCampos({
             required
             value={monto}
             onChange={(e) => onMontoChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs font-mono font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            className={`${inputClass} money-value font-bold`}
           />
         </div>
 
@@ -77,7 +80,7 @@ export function EditarIngresoCampos({
             required
             value={fecha}
             onChange={(e) => onFechaChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            className={inputClass}
           />
         </div>
       </div>
@@ -88,10 +91,10 @@ export function EditarIngresoCampos({
           <button
             type="button"
             onClick={() => onRecibidoChange(false)}
-            className={`flex-1 py-1.5 px-3 rounded-xl border text-xs font-medium transition ${
+            className={`flex-1 py-1.5 px-3 rounded-xl border text-xs transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               !recibido
-                ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400 font-semibold'
-                : 'border-border text-muted-foreground hover:bg-muted'
+                ? 'bg-pastel-amber-bg border-pastel-amber-border text-pastel-amber-fg font-semibold'
+                : 'border-border text-muted-foreground hover:bg-muted font-medium'
             }`}
           >
             Por recibir
@@ -99,10 +102,10 @@ export function EditarIngresoCampos({
           <button
             type="button"
             onClick={() => onRecibidoChange(true)}
-            className={`flex-1 py-1.5 px-3 rounded-xl border text-xs font-medium transition ${
+            className={`flex-1 py-1.5 px-3 rounded-xl border text-xs transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               recibido
-                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-semibold'
-                : 'border-border text-muted-foreground hover:bg-muted'
+                ? 'bg-pastel-mint-bg border-pastel-mint-border text-pastel-mint-fg font-semibold'
+                : 'border-border text-muted-foreground hover:bg-muted font-medium'
             }`}
           >
             Recibido
@@ -111,14 +114,14 @@ export function EditarIngresoCampos({
       </div>
 
       {esSueldo && (
-        <div className="p-3 rounded-xl bg-muted/40 border border-border/60 space-y-2">
+        <div className="p-3 rounded-xl bg-surface-subtle border border-border/70 space-y-2">
           <label className="text-[11px] font-semibold text-foreground block">
             ¿A partir de qué mes aplicar el nuevo sueldo?
           </label>
           <select
             value={modoSueldo}
-            onChange={(e) => onModoSueldoChange(e.target.value as any)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background text-foreground text-xs font-medium focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+            onChange={(e) => onModoSueldoChange(e.target.value as 'ACTUAL' | 'PROXIMO' | 'PERSONALIZADO')}
+            className="w-full px-2.5 py-1.5 rounded-lg border border-input bg-card text-foreground text-xs font-medium focus:ring-2 focus:ring-ring focus:outline-none"
           >
             <option value="ACTUAL">A partir del mes actual ({formatPeriodoLabel(periodoActual)})</option>
             <option value="PROXIMO">A partir del próximo mes ({formatPeriodoLabel(proximoPeriodo)})</option>
@@ -130,7 +133,7 @@ export function EditarIngresoCampos({
               type="month"
               value={periodoPersonalizado}
               onChange={(e) => onPeriodoPersonalizadoChange(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background text-foreground text-xs font-medium"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-input bg-card text-foreground text-xs font-medium focus:ring-2 focus:ring-ring focus:outline-none"
             />
           )}
         </div>

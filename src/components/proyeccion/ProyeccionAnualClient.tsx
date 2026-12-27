@@ -4,6 +4,9 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFinanzas } from '@/context/FinanzasContext';
 import { Skeleton } from '@/components/common/Skeleton';
+import { PageHeader } from '@/components/common/PageHeader';
+import { SegmentedTabs } from '@/components/common/SegmentedTabs';
+import { TableShell } from '@/components/common/TableShell';
 import { MesProyeccion } from './ProyeccionMesFila';
 import { ProyeccionMesCardMobile } from './ProyeccionMesCardMobile';
 import { ProyeccionKpisResumen } from './ProyeccionKpisResumen';
@@ -12,12 +15,19 @@ import { ProyeccionBannerEmpty } from './ProyeccionBannerEmpty';
 import { getCurrentPeriodo, NOMBRES_MESES } from '@/lib/utils';
 import type { TotalesProyeccion } from '@/app/api/finanzas/anual/route';
 
+const YEARS = [
+  { id: '2026', label: '2026' },
+  { id: '2027', label: '2027' },
+];
+
 export function ProyeccionAnualClient() {
   const router = useRouter();
   const { setPeriodo, resumen } = useFinanzas();
   const [datosAnio, setDatosAnio] = useState<MesProyeccion[]>([]);
   const [totalesActual, setTotalesActual] = useState<TotalesProyeccion | undefined>(undefined);
-  const [totalesProyectado, setTotalesProyectado] = useState<TotalesProyeccion | undefined>(undefined);
+  const [totalesProyectado, setTotalesProyectado] = useState<TotalesProyeccion | undefined>(
+    undefined
+  );
   const [loading, setLoading] = useState(true);
 
   const realCurrentPeriodo = getCurrentPeriodo();
@@ -50,7 +60,9 @@ export function ProyeccionAnualClient() {
   }, [anioSeleccionado]);
 
   const fallbackTotales = useMemo(() => {
-    const meses = datosAnio.filter((m) => m.tipoMes !== 'PASADO_SIN_ACTIVIDAD' && (m.ingresos > 0 || m.totalEgresos > 0));
+    const meses = datosAnio.filter(
+      (m) => m.tipoMes !== 'PASADO_SIN_ACTIVIDAD' && (m.ingresos > 0 || m.totalEgresos > 0)
+    );
     const totalIngresos = meses.reduce((acc, m) => acc + (m.ingresos || 0), 0);
     const totalFijos = meses.reduce((acc, m) => acc + (m.fijos || 0), 0);
     const totalPrestamos = meses.reduce((acc, m) => acc + (m.prestamos || 0), 0);
@@ -78,40 +90,23 @@ export function ProyeccionAnualClient() {
     router.push('/');
   };
 
-  const estaEnCero = !loading && totProyectadoFinal.totalIngresos === 0 && totProyectadoFinal.totalEgresos === 0;
+  const estaEnCero =
+    !loading && totProyectadoFinal.totalIngresos === 0 && totProyectadoFinal.totalEgresos === 0;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Cabecera */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            Proyección Anual & Flujo de Caja
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Previsión de liquidez y compromisos futuros vs real ejecutado a la fecha.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Proyección Anual & Flujo de Caja"
+        description="Previsión de liquidez y compromisos futuros vs real ejecutado a la fecha."
+        actions={
+          <SegmentedTabs
+            items={YEARS}
+            value={String(anioSeleccionado)}
+            onChange={(val) => setAnioSeleccionado(Number(val))}
+          />
+        }
+      />
 
-        {/* Selector de año (2026 y 2027) */}
-        <div className="inline-flex items-center gap-0.5 bg-muted/60 p-0.5 rounded-lg text-xs self-start sm:self-auto">
-          {[2026, 2027].map((yr) => (
-            <button
-              key={yr}
-              onClick={() => setAnioSeleccionado(yr)}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition ${
-                anioSeleccionado === yr
-                  ? 'bg-card text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {yr}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Tarjetas KPI de Comparación Actual vs Esperado */}
       {!loading && !estaEnCero && (
         <ProyeccionKpisResumen
           anio={anioSeleccionado}
@@ -122,11 +117,10 @@ export function ProyeccionAnualClient() {
         />
       )}
 
-      {/* Banner si aún no hay datos configurados */}
       {estaEnCero && <ProyeccionBannerEmpty moneda={moneda} />}
 
       {loading ? (
-        <div className="bg-card border border-border/80 rounded-xl p-4 space-y-3">
+        <TableShell className="p-4 space-y-3">
           <div className="flex justify-between pb-3 border-b border-border/60">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-4 w-20" />
@@ -141,11 +135,10 @@ export function ProyeccionAnualClient() {
               <Skeleton className="h-4 w-16" />
             </div>
           ))}
-        </div>
+        </TableShell>
       ) : (
-        <div className="bg-card border border-border/80 rounded-xl overflow-hidden shadow-xs">
-          {/* Vista móvil */}
-          <div className="md:hidden divide-y divide-border/40">
+        <TableShell>
+          <div className="md:hidden divide-y divide-border/50">
             {datosAnio.map((m) => (
               <ProyeccionMesCardMobile
                 key={m.periodo}
@@ -157,7 +150,6 @@ export function ProyeccionAnualClient() {
             ))}
           </div>
 
-          {/* Vista desktop estructurada */}
           <ProyeccionTablaDesktop
             datosAnio={datosAnio}
             realCurrentPeriodo={realCurrentPeriodo}
@@ -168,7 +160,7 @@ export function ProyeccionAnualClient() {
             totalesProyectado={totProyectadoFinal}
             mesActualNombre={mesActualNombre}
           />
-        </div>
+        </TableShell>
       )}
     </div>
   );

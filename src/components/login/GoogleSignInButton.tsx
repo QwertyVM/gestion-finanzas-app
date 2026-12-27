@@ -33,7 +33,7 @@ export function GoogleSignInButton({
       type="button"
       onClick={handleSignIn}
       disabled={loading}
-      className={`w-full py-2.5 px-4 rounded-xl border border-border/80 bg-background hover:bg-secondary/60 active:scale-[0.99] text-foreground text-xs sm:text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-2.5 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
+      className={`btn-secondary w-full py-2.5 px-4 text-xs sm:text-sm font-semibold gap-2.5 bg-surface-elevated hover:bg-surface-subtle border-border ${className}`}
     >
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />

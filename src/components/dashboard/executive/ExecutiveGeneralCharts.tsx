@@ -14,6 +14,7 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
 import { ExecutiveDonutDistribucion, type DistribucionItem } from './ExecutiveDonutDistribucion';
 
 export type { DistribucionItem };
@@ -54,7 +55,7 @@ export function ExecutiveGeneralCharts({
               <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: entry.color }} />
               {entry.name}:
             </span>
-            <span className="font-mono font-medium text-foreground text-[11px]">
+            <span className="money-value font-medium text-foreground text-[11px]">
               {formatMoney(entry.value, moneda)}
             </span>
           </div>
@@ -73,8 +74,8 @@ export function ExecutiveGeneralCharts({
       />
 
       {/* FLUJO DE CAJA ANUAL */}
-      <div className="lg:col-span-7 bg-card border border-border/80 rounded-xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
+      <SurfaceCard padding="md" className="lg:col-span-7 space-y-4">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Evolución Anual Proyectada
@@ -85,7 +86,7 @@ export function ExecutiveGeneralCharts({
           </div>
           <Link
             href="/flujo-anual"
-            className="text-xs font-medium text-foreground hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 shrink-0"
           >
             <span>Ver tabla</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -100,23 +101,36 @@ export function ExecutiveGeneralCharts({
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={datosFlujoAnual} margin={{ top: 10, right: 10, left: -5, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
-                <XAxis dataKey="mes" tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+                <XAxis
+                  dataKey="mes"
+                  tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis
                   tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
                   tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(0)}k` : `${val}`)}
+                  axisLine={false}
+                  tickLine={false}
                   width={38}
                 />
                 <Tooltip content={<CustomBarTooltip />} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="Ingresos" fill="#10b981" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="Egresos" fill="#f43f5e" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="Disponible" fill="#0ea5e9" radius={[3, 3, 0, 0]} />
+                <Legend
+                  iconType="circle"
+                  wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }}
+                  formatter={(value) => (
+                    <span className="text-foreground font-medium text-[11px]">{value}</span>
+                  )}
+                />
+                <Bar dataKey="Ingresos" fill="var(--chart-income)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Egresos" fill="var(--chart-expense)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Disponible" fill="var(--chart-available)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
         </div>
-      </div>
+      </SurfaceCard>
     </div>
   );
 }

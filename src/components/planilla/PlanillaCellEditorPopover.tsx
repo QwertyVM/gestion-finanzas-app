@@ -97,7 +97,7 @@ export function PlanillaCellEditorPopover({
     <div
       ref={popoverRef}
       style={{ top, left, width: popWidth }}
-      className="fixed z-50 rounded-xl bg-popover border border-border shadow-xl p-3 space-y-3 text-popover-foreground transition-opacity"
+      className="fixed z-[60] rounded-2xl bg-popover border border-border shadow-xl p-3 space-y-3 text-popover-foreground transition-opacity"
     >
       <div className="flex items-start justify-between gap-2 pb-2 border-b border-border/60">
         <div className="min-w-0">
@@ -130,7 +130,7 @@ export function PlanillaCellEditorPopover({
         <label className="text-[11px] font-medium text-muted-foreground flex items-center justify-between">
           <span>{esUSD ? 'Monto en USD ($)' : `Monto (${moneda})`}</span>
           {esUSD && !Number.isNaN(parseFloat(valorInput)) && (
-            <span className="text-teal-600 dark:text-teal-400 font-semibold tabular-nums">
+            <span className="text-pastel-mint-fg font-semibold money-value">
               ≈ {moneda} {(parseFloat(valorInput) * tc).toFixed(2)}
             </span>
           )}
@@ -143,12 +143,12 @@ export function PlanillaCellEditorPopover({
             value={valorInput}
             onChange={(e) => setValorInput(e.target.value)}
             autoFocus
-            className="flex-1 h-8 px-2.5 rounded-lg bg-muted/50 border border-border text-sm font-semibold tabular-nums text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            className="flex-1 h-8 px-2.5 rounded-lg bg-surface-subtle border border-input text-sm font-semibold money-value text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
           <button
             type="submit"
             disabled={mutating}
-            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-foreground text-background text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="btn-primary h-8 px-2.5"
           >
             {mutating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             Guardar

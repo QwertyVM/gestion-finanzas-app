@@ -9,6 +9,7 @@ import {
 } from '@/lib/utils';
 import { CheckSquare, Square } from 'lucide-react';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { GastoMesAcciones } from './GastoMesAcciones';
 
 interface GastoMesFilaProps {
@@ -66,9 +67,9 @@ export function GastoMesFila({
         </div>
         {gasto.ingresoConcepto && (
           <div className="mt-1">
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 shrink-0">
+            <StatusBadge tone="amber" size="xs">
               💰 {gasto.ingresoConcepto}
-            </span>
+            </StatusBadge>
           </div>
         )}
       </td>
@@ -82,7 +83,7 @@ export function GastoMesFila({
         />
       </td>
 
-      {/* 3. Método de Pago */}
+      {/* 4. Método de Pago */}
       <td className="py-2.5 px-3 whitespace-nowrap text-xs">
         {gasto.metodoPago === 'TARJETA_CREDITO' ? (
           <span className="font-medium text-foreground flex items-center gap-1.5">
@@ -99,27 +100,27 @@ export function GastoMesFila({
         )}
       </td>
 
-      {/* 4. Fecha de Compra */}
+      {/* 5. Fecha de Compra */}
       <td
-        className="py-2.5 px-3 text-muted-foreground whitespace-nowrap text-xs tabular-nums"
+        className="py-2.5 px-3 text-muted-foreground whitespace-nowrap text-xs money-value"
         title={fechaCompraTooltip ? `Compra del ${fechaCompraTooltip}` : undefined}
       >
         <span className="font-medium text-foreground/85">{fechaCompraCorta}</span>
       </td>
 
-      {/* 5. Cuota */}
+      {/* 6. Cuota */}
       <td className="py-2.5 px-3 whitespace-nowrap text-xs">
         {esCuota ? (
-          <span className="text-indigo-600 dark:text-indigo-400 font-semibold font-mono bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded text-[10px] border border-indigo-200/50">
+          <StatusBadge tone="indigo" size="xs" className="money-value">
             {gasto.cuotaActual}/{gasto.totalCuotas}
-          </span>
+          </StatusBadge>
         ) : (
           <span className="text-muted-foreground text-[11px]">Única</span>
         )}
       </td>
 
-      {/* 6. Monto consolidado */}
-      <td className="py-2.5 px-3 text-right whitespace-nowrap font-mono text-xs sm:text-sm tabular-nums">
+      {/* 7. Monto consolidado */}
+      <td className="py-2.5 px-3 text-right whitespace-nowrap money-value text-xs sm:text-sm">
         {gasto.monedaOriginal === 'USD' ? (
           <div>
             <div className="font-semibold text-foreground">
@@ -136,24 +137,15 @@ export function GastoMesFila({
         )}
       </td>
 
-      {/* 7. Estado */}
+      {/* 8. Estado */}
       <td className="py-2.5 px-3 text-center whitespace-nowrap">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-            isAdelantado
-              ? 'bg-indigo-50/80 text-indigo-700 border-indigo-200/60 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/40'
-              : isPagado
-                ? 'bg-emerald-50/80 text-emerald-700 border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40'
-                : 'bg-amber-50/80 text-amber-700 border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/40'
-          }`}
+        <StatusBadge
+          tone={isAdelantado ? 'lavender' : isPagado ? 'mint' : 'amber'}
+          size="xs"
+          dot
         >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isAdelantado ? 'bg-indigo-500' : isPagado ? 'bg-emerald-500' : 'bg-amber-500'
-            }`}
-          />
           {isAdelantado ? 'Adelantado' : isPagado ? 'Pagado' : 'Pendiente'}
-        </span>
+        </StatusBadge>
       </td>
 
       {/* 9. Acciones */}

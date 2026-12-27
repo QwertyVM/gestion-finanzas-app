@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { DollarSign, Calendar, Loader2, X, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatPeriodoLabel } from '@/lib/utils';
@@ -37,7 +38,7 @@ export function ModalEditarSueldo({
     }
   }, [isOpen, sueldoActual, periodoActual]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const [y, m] = (periodoActual || '').split('-').map(Number);
   const nextDate = new Date(y, m, 1);
@@ -83,18 +84,18 @@ export function ModalEditarSueldo({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-foreground/25 dark:bg-black/65 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
         className="bg-card border border-border w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-card-foreground p-5 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+        <div className="flex items-center justify-between border-b border-border/70 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border">
               <DollarSign className="w-5 h-5" />
             </div>
             <div>
@@ -103,8 +104,10 @@ export function ModalEditarSueldo({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-muted-foreground hover:bg-muted transition"
+            aria-label="Cerrar"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-4 h-4" />
           </button>
@@ -123,7 +126,7 @@ export function ModalEditarSueldo({
               autoFocus
               value={nuevoSueldo}
               onChange={(e) => setNuevoSueldo(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-foreground text-sm font-mono font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-input bg-surface-subtle/60 text-foreground text-sm money-value font-bold focus:ring-2 focus:ring-ring focus:outline-none"
               placeholder="0.00"
             />
           </div>
@@ -134,8 +137,8 @@ export function ModalEditarSueldo({
             </label>
             <select
               value={modo}
-              onChange={(e) => setModo(e.target.value as any)}
-              className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-foreground text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              onChange={(e) => setModo(e.target.value as 'ACTUAL' | 'PROXIMO' | 'PERSONALIZADO')}
+              className="w-full px-3.5 py-2 rounded-xl border border-input bg-surface-subtle/60 text-foreground text-xs font-medium focus:ring-2 focus:ring-ring focus:outline-none"
             >
               <option value="ACTUAL">
                 A partir del mes actual ({formatPeriodoLabel(periodoActual)})
@@ -148,8 +151,8 @@ export function ModalEditarSueldo({
           </div>
 
           {modo === 'PERSONALIZADO' && (
-            <div className="p-3 rounded-xl bg-muted/40 border border-border/60 space-y-1">
-              <label className="text-[11px] font-semibold text-foreground block flex items-center gap-1.5">
+            <div className="p-3 rounded-xl bg-surface-subtle border border-border/70 space-y-1">
+              <label className="text-[11px] font-semibold text-foreground flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
                 <span>Mes de inicio de la vigencia</span>
               </label>
@@ -158,35 +161,27 @@ export function ModalEditarSueldo({
                 required
                 value={periodoPersonalizado}
                 onChange={(e) => setPeriodoPersonalizado(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-foreground text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="w-full px-3 py-1.5 rounded-lg border border-input bg-card text-foreground text-xs font-medium focus:ring-2 focus:ring-ring focus:outline-none"
               />
             </div>
           )}
 
-          <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/50 dark:border-emerald-800/40 text-[11px] text-emerald-800 dark:text-emerald-300">
+          <div className="p-3 rounded-xl bg-pastel-mint-bg border border-pastel-mint-border text-[11px] text-pastel-mint-fg">
             Los meses anteriores a la fecha seleccionada mantendrán su sueldo histórico intacto y no serán alterados.
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              className="px-3.5 py-2 rounded-xl border border-border text-xs font-medium text-muted-foreground hover:bg-muted transition"
-            >
+            <button type="button" onClick={onClose} disabled={saving} className="btn-secondary px-3.5 py-2">
               Cancelar
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50"
-            >
+            <button type="submit" disabled={saving} className="btn-primary px-4 py-2">
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               Guardar Cambios
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

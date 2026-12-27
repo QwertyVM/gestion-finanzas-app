@@ -48,8 +48,8 @@ export function GastosFiltrosBar({
   }, []);
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 text-xs min-w-0">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full sm:w-auto min-w-0 flex-1">
         <div className="inline-flex items-center gap-0.5 bg-muted/60 p-0.5 rounded-lg border border-border/50 overflow-x-auto no-scrollbar max-w-full">
           {(['PENDIENTE', 'ADELANTADO', 'PAGADO', 'TODOS'] as const).map((est) => {
             const isSelected = filtroEstado === est;
@@ -122,7 +122,7 @@ export function GastosFiltrosBar({
           </div>
         )}
 
-        <div className="relative w-full sm:w-auto sm:min-w-[240px] max-w-full sm:max-w-xs">
+        <div className="relative w-full min-w-0 flex-1 sm:max-w-xs">
           <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <input
             ref={searchInputRef}
@@ -130,7 +130,7 @@ export function GastosFiltrosBar({
             placeholder="Buscar concepto o tarjeta... (/)"
             value={busqueda}
             onChange={(e) => onBusquedaChange(e.target.value)}
-            className="w-full pl-8 pr-16 py-1.5 rounded-lg bg-muted/40 border border-border/70 text-xs focus:border-foreground outline-none text-foreground placeholder:text-muted-foreground transition"
+            className="w-full pl-8 pr-16 py-1.5 rounded-xl bg-surface-subtle border border-input text-xs focus:ring-2 focus:ring-ring outline-none text-foreground placeholder:text-muted-foreground transition"
           />
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             {busqueda ? (
@@ -151,7 +151,7 @@ export function GastosFiltrosBar({
         </div>
 
         {busqueda.trim() && (
-          <span className="text-[11px] text-muted-foreground font-mono whitespace-nowrap">
+          <span className="text-[11px] text-muted-foreground money-value whitespace-nowrap">
             {totalCoincidencias ?? totalItems} coincidencia{(totalCoincidencias ?? totalItems) === 1 ? '' : 's'}
           </span>
         )}
@@ -161,7 +161,7 @@ export function GastosFiltrosBar({
         <button
           type="button"
           onClick={onToggleSelectAll}
-          className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition font-medium self-end sm:self-auto py-1 px-2 rounded-lg hover:bg-muted/50 cursor-pointer"
+          className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition font-medium self-end sm:self-auto py-1 px-2 rounded-lg hover:bg-muted/50 cursor-pointer whitespace-nowrap shrink-0"
         >
           {todosSeleccionados ? (
             <>

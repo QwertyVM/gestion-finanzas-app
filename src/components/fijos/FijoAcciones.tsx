@@ -36,9 +36,9 @@ export function FijoAcciones({
           type="button"
           onClick={() => onToggleEstado(id, isAdelantado ? 'PENDIENTE' : 'ADELANTADO')}
           disabled={isLoading}
-          className={`h-6.5 px-2 rounded text-[11px] transition font-medium ${
+          className={`h-6.5 px-2 rounded-lg text-[11px] transition font-medium cursor-pointer ${
             isAdelantado
-              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 font-semibold'
+              ? 'bg-pastel-lavender-bg text-pastel-lavender-fg font-semibold'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
           }`}
           title={isAdelantado ? 'Revertir estado adelantado' : 'Marcar como adelantado'}
@@ -53,10 +53,10 @@ export function FijoAcciones({
           type="button"
           onClick={() => onToggleEstado(id, isPagado ? 'PENDIENTE' : 'PAGADO')}
           disabled={isLoading}
-          className={`h-6.5 px-2.5 rounded-md text-[11px] font-semibold transition inline-flex items-center gap-1 ${
+          className={`h-6.5 px-2.5 rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1 cursor-pointer ${
             isPagado
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40 hover:bg-emerald-100/70'
-              : 'bg-foreground text-background hover:opacity-85 shadow-2xs'
+              ? 'bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border hover:opacity-90'
+              : 'bg-primary text-primary-foreground hover:opacity-95 shadow-2xs'
           }`}
           title={isPagado ? 'Click para marcar como pendiente' : 'Marcar como pagado'}
         >
@@ -71,7 +71,7 @@ export function FijoAcciones({
           type="button"
           onClick={onEditar}
           disabled={isLoading}
-          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer"
+          className="p-1 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer"
           title="Editar costo fijo base"
           aria-label="Editar"
         >
@@ -82,7 +82,7 @@ export function FijoAcciones({
           type="button"
           onClick={() => onEliminar(id, concepto)}
           disabled={isLoading}
-          className="p-1 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+          className="p-1 rounded-lg hover:bg-pastel-rose-bg text-muted-foreground hover:text-pastel-rose-fg transition cursor-pointer"
           title="Eliminar costo fijo base"
           aria-label="Eliminar"
         >

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Check, Trash2 } from 'lucide-react';
 import { COLORES_SOBRES, getPresupuestoIcon } from './iconHelper';
 import { IconoYColorPicker } from './IconoYColorPicker';
@@ -52,7 +53,7 @@ export function ModalEditarSobre({
     }
   }, [sobreParaEditar, open]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const esEdicion = Boolean(sobreParaEditar);
   const IconoSeleccionado = getPresupuestoIcon(icono);
@@ -71,14 +72,14 @@ export function ModalEditarSobre({
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="w-full max-w-md bg-card border border-border/80 rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-2 border-b border-border/60">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
+          <div className="flex items-center gap-2.5">
             <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ backgroundColor: `${color}20`, color }}
+              className="w-8 h-8 rounded-xl flex items-center justify-center border border-border/40"
+              style={{ backgroundColor: `${color}22`, color }}
             >
               <IconoSeleccionado className="w-4 h-4" />
             </div>
@@ -92,7 +93,7 @@ export function ModalEditarSobre({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+            className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -100,25 +101,29 @@ export function ModalEditarSobre({
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">Nombre</label>
+            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+              Nombre
+            </label>
             <input
               type="text"
               required
               placeholder="Ej: Salidas, Ropa, Gimnasio"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
+              className="w-full text-xs px-3 py-2 rounded-xl border border-input bg-background text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/40"
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">Descripción</label>
+            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+              Descripción
+            </label>
             <input
               type="text"
               placeholder="Ej: Almuerzos de oficina y salidas de fin de semana"
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
+              className="w-full text-xs px-3 py-2 rounded-xl border border-input bg-background text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/40"
             />
           </div>
 
@@ -129,7 +134,7 @@ export function ModalEditarSobre({
             onChangeColor={setColor}
           />
 
-          <div className="flex items-center justify-between pt-2 border-t border-border/60">
+          <div className="flex items-center justify-between pt-2.5 border-t border-border/60">
             {esEdicion && puedeEliminar && onEliminar ? (
               <button
                 type="button"
@@ -137,25 +142,23 @@ export function ModalEditarSobre({
                   if (sobreParaEditar?.id) onEliminar(sobreParaEditar.id);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-500/10 text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-pastel-rose-bg text-pastel-rose-fg border border-pastel-rose-border hover:opacity-90 text-xs font-semibold cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Eliminar</span>
               </button>
-            ) : <div />}
+            ) : (
+              <div />
+            )}
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
-              >
+              <button type="button" onClick={onClose} className="btn-secondary px-3 py-1.5">
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={!nombre.trim()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                className="btn-primary px-3.5 py-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{esEdicion ? 'Actualizar' : 'Crear Sobre'}</span>
@@ -164,6 +167,7 @@ export function ModalEditarSobre({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

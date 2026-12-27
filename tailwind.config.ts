@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
 
+const withAlpha = (rgbVar: string) => `rgb(var(${rgbVar}) / <alpha-value>)`;
+
 const config: Config = {
   darkMode: ["class"],
   content: [
@@ -11,28 +13,64 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        card: "var(--card)",
-        "card-foreground": "var(--card-foreground)",
-        popover: "var(--popover)",
-        "popover-foreground": "var(--popover-foreground)",
-        primary: "var(--primary)",
-        "primary-foreground": "var(--primary-foreground)",
-        "primary-soft": "var(--primary-soft)",
-        "primary-soft-foreground": "var(--primary-soft-foreground)",
-        secondary: "var(--secondary)",
-        "secondary-foreground": "var(--secondary-foreground)",
-        muted: "var(--muted)",
-        "muted-foreground": "var(--muted-foreground)",
-        accent: "var(--accent)",
-        "accent-foreground": "var(--accent-foreground)",
-        destructive: "var(--destructive)",
-        border: "var(--border)",
-        input: "var(--input)",
-        ring: "var(--ring)",
+        background: withAlpha("--background-rgb"),
+        foreground: withAlpha("--foreground-rgb"),
+        card: withAlpha("--card-rgb"),
+        "card-foreground": withAlpha("--card-foreground-rgb"),
+        popover: withAlpha("--popover-rgb"),
+        "popover-foreground": withAlpha("--popover-foreground-rgb"),
+        "surface-subtle": withAlpha("--surface-subtle-rgb"),
+        "surface-elevated": withAlpha("--surface-elevated-rgb"),
+        primary: withAlpha("--primary-rgb"),
+        "primary-foreground": withAlpha("--primary-foreground-rgb"),
+        "primary-soft": withAlpha("--primary-soft-rgb"),
+        "primary-soft-foreground": withAlpha("--primary-soft-foreground-rgb"),
+        secondary: withAlpha("--secondary-rgb"),
+        "secondary-foreground": withAlpha("--secondary-foreground-rgb"),
+        muted: withAlpha("--muted-rgb"),
+        "muted-foreground": withAlpha("--muted-foreground-rgb"),
+        accent: withAlpha("--accent-rgb"),
+        "accent-foreground": withAlpha("--accent-foreground-rgb"),
+        destructive: withAlpha("--destructive-rgb"),
+        "destructive-foreground": withAlpha("--destructive-foreground-rgb"),
+        border: withAlpha("--border-rgb"),
+        input: withAlpha("--input-rgb"),
+        ring: withAlpha("--ring-rgb"),
+        pastel: {
+          indigo: {
+            bg: withAlpha("--pastel-indigo-bg-rgb"),
+            fg: withAlpha("--pastel-indigo-fg-rgb"),
+            border: withAlpha("--pastel-indigo-border-rgb"),
+          },
+          mint: {
+            bg: withAlpha("--pastel-mint-bg-rgb"),
+            fg: withAlpha("--pastel-mint-fg-rgb"),
+            border: withAlpha("--pastel-mint-border-rgb"),
+          },
+          amber: {
+            bg: withAlpha("--pastel-amber-bg-rgb"),
+            fg: withAlpha("--pastel-amber-fg-rgb"),
+            border: withAlpha("--pastel-amber-border-rgb"),
+          },
+          rose: {
+            bg: withAlpha("--pastel-rose-bg-rgb"),
+            fg: withAlpha("--pastel-rose-fg-rgb"),
+            border: withAlpha("--pastel-rose-border-rgb"),
+          },
+          lavender: {
+            bg: withAlpha("--pastel-lavender-bg-rgb"),
+            fg: withAlpha("--pastel-lavender-fg-rgb"),
+            border: withAlpha("--pastel-lavender-border-rgb"),
+          },
+          sky: {
+            bg: withAlpha("--pastel-sky-bg-rgb"),
+            fg: withAlpha("--pastel-sky-fg-rgb"),
+            border: withAlpha("--pastel-sky-border-rgb"),
+          },
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

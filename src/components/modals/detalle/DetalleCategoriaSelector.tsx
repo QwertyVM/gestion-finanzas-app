@@ -90,7 +90,7 @@ export function DetalleCategoriaSelector({
           <button
             type="button"
             onClick={handleStartEdit}
-            className="text-[10px] text-indigo-500 hover:text-indigo-600 font-medium flex items-center gap-1 transition"
+            className="text-[10px] text-pastel-indigo-fg hover:underline font-semibold flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
           >
             <Edit2 className="w-2.5 h-2.5" />
             <span>Cambiar</span>
@@ -116,7 +116,7 @@ export function DetalleCategoriaSelector({
             <select
               value={selectedCatId}
               onChange={(e) => setSelectedCatId(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background text-foreground text-xs font-medium focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-input bg-surface-subtle/60 text-foreground text-xs font-medium focus:ring-2 focus:ring-ring focus:outline-none"
             >
               <option value="" disabled>Selecciona una categoría</option>
               {categorias.map((cat) => (
@@ -133,7 +133,7 @@ export function DetalleCategoriaSelector({
                 type="checkbox"
                 checked={aplicarSerie}
                 onChange={(e) => setAplicarSerie(e.target.checked)}
-                className="rounded border-border text-indigo-600 focus:ring-0"
+                className="rounded border-input text-primary focus:ring-ring"
               />
               <span>Aplicar a todas las cuotas de esta compra</span>
             </label>
@@ -144,16 +144,16 @@ export function DetalleCategoriaSelector({
               type="button"
               onClick={handleCancel}
               disabled={saving}
-              className="px-2.5 py-1 rounded-md border border-border text-muted-foreground hover:bg-muted text-[11px] transition"
+              className="btn-secondary px-2.5 py-1 text-[11px]"
             >
-              <X className="w-3 h-3 inline mr-1" />
+              <X className="w-3 h-3 inline mr-0.5" />
               Cancelar
             </button>
             <button
               type="button"
               onClick={handleSave}
               disabled={saving || !selectedCatId}
-              className="px-2.5 py-1 rounded-md bg-indigo-600 text-white font-medium hover:bg-indigo-700 text-[11px] flex items-center gap-1 transition disabled:opacity-50"
+              className="btn-primary px-2.5 py-1 text-[11px]"
             >
               {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
               Guardar

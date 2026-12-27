@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { StatusBadge } from '@/components/common/StatusBadge';
+import { SegmentedTabs } from '@/components/common/SegmentedTabs';
 import { InstructivoPasosRegistro } from './InstructivoPasosRegistro';
 import { InstructivoEjemplosCategorias } from './InstructivoEjemplosCategorias';
 import { InstructivoMinitagsTip } from './InstructivoMinitagsTip';
@@ -21,7 +24,7 @@ export function InstructivoGuia503020({ onOpenRecordModal }: InstructivoGuia5030
         setAbierto(guardado === 'true');
       }
     } catch {
-      // Ignorar errores de localStorage en entornos restringidos
+      // Ignorar errores de localStorage
     }
   }, []);
 
@@ -35,12 +38,14 @@ export function InstructivoGuia503020({ onOpenRecordModal }: InstructivoGuia5030
     }
   };
 
-  // Versión colapsada compacta
   if (!abierto) {
     return (
-      <div className="bg-card border border-border/80 rounded-xl p-3 shadow-2xs flex items-center justify-between gap-3 text-xs">
+      <SurfaceCard
+        padding="sm"
+        className="flex items-center justify-between gap-3 text-xs"
+      >
         <div className="flex items-center gap-2 text-muted-foreground">
-          <div className="w-6 h-6 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-pastel-indigo-bg text-pastel-indigo-fg border border-pastel-indigo-border flex items-center justify-center shrink-0">
             <BookOpen className="w-3.5 h-3.5" />
           </div>
           <span className="font-medium text-foreground">
@@ -55,31 +60,30 @@ export function InstructivoGuia503020({ onOpenRecordModal }: InstructivoGuia5030
         <button
           type="button"
           onClick={toggleAbierto}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-muted hover:bg-muted/80 text-foreground font-semibold text-[11px] transition cursor-pointer shrink-0"
+          className="btn-secondary px-2.5 py-1.5 shrink-0"
         >
           <span>Ver guía</span>
           <ChevronDown className="w-3.5 h-3.5" />
         </button>
-      </div>
+      </SurfaceCard>
     );
   }
 
   return (
-    <div className="bg-card border border-border/80 rounded-xl p-5 shadow-xs space-y-4">
-      {/* Cabecera con selector de Tabs y botón colapsar */}
+    <SurfaceCard padding="md" className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-pastel-indigo-bg text-pastel-indigo-fg border border-pastel-indigo-border flex items-center justify-center shrink-0">
             <BookOpen className="w-4 h-4" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 Instructivo: Registro de Gastos y Modelo 50/30/20
               </h3>
-              <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-semibold">
+              <StatusBadge tone="indigo" size="xs">
                 Guía Rápida
-              </span>
+              </StatusBadge>
             </div>
             <p className="text-[11px] text-muted-foreground mt-0.5">
               Descubre cómo estructurar tus egresos para mantener equilibrio financiero.
@@ -88,36 +92,21 @@ export function InstructivoGuia503020({ onOpenRecordModal }: InstructivoGuia5030
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
-          {/* Tabs */}
-          <div className="inline-flex p-0.5 rounded-lg bg-muted/60 border border-border/60 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setTabActiva('EJEMPLOS')}
-              className={`px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer ${
-                tabActiva === 'EJEMPLOS'
-                  ? 'bg-background text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              🎯 Ejemplos 50/30/20
-            </button>
-            <button
-              type="button"
-              onClick={() => setTabActiva('PASOS')}
-              className={`px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer ${
-                tabActiva === 'PASOS'
-                  ? 'bg-background text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              📝 Cómo Registrar
-            </button>
-          </div>
+          <SegmentedTabs
+            size="sm"
+            value={tabActiva}
+            onChange={setTabActiva}
+            ariaLabel="Secciones del instructivo"
+            items={[
+              { id: 'EJEMPLOS', label: 'Ejemplos 50/30/20' },
+              { id: 'PASOS', label: 'Cómo Registrar' },
+            ]}
+          />
 
           <button
             type="button"
             onClick={toggleAbierto}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+            className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
             title="Ocultar guía"
           >
             <ChevronUp className="w-4 h-4" />
@@ -125,15 +114,13 @@ export function InstructivoGuia503020({ onOpenRecordModal }: InstructivoGuia5030
         </div>
       </div>
 
-      {/* Contenido según Tab activa */}
       {tabActiva === 'EJEMPLOS' ? (
         <InstructivoEjemplosCategorias />
       ) : (
         <InstructivoPasosRegistro onOpenRecordModal={onOpenRecordModal} />
       )}
 
-      {/* Tip de Minitags siempre visible como pie */}
       <InstructivoMinitagsTip />
-    </div>
+    </SurfaceCard>
   );
 }

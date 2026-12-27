@@ -35,8 +35,8 @@ export function FijoPaymentMethodSelector({
             onClick={() => setMetodoPago('EFECTIVO_DEBITO')}
             className={`py-1.5 px-2 rounded-xl font-bold border transition text-center cursor-pointer text-xs ${
               metodoPago === 'EFECTIVO_DEBITO'
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 shadow-xs'
-                : 'bg-secondary/40 text-muted-foreground border-border hover:bg-secondary/70'
+                ? 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border shadow-2xs'
+                : 'bg-surface-subtle text-muted-foreground border-border/70 hover:bg-muted'
             }`}
           >
             💵 Efectivo
@@ -46,8 +46,8 @@ export function FijoPaymentMethodSelector({
             onClick={() => setMetodoPago('TRANSFERENCIA')}
             className={`py-1.5 px-2 rounded-xl font-bold border transition text-center cursor-pointer text-xs ${
               metodoPago === 'TRANSFERENCIA'
-                ? 'bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300 border-cyan-300 dark:border-cyan-800 shadow-xs'
-                : 'bg-secondary/40 text-muted-foreground border-border hover:bg-secondary/70'
+                ? 'bg-pastel-sky-bg text-pastel-sky-fg border-pastel-sky-border shadow-2xs'
+                : 'bg-surface-subtle text-muted-foreground border-border/70 hover:bg-muted'
             }`}
           >
             🏦 Transferencia
@@ -62,8 +62,8 @@ export function FijoPaymentMethodSelector({
             }}
             className={`py-1.5 px-2 rounded-xl font-bold border transition text-center cursor-pointer text-xs ${
               metodoPago === 'TARJETA_CREDITO'
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-300 dark:border-indigo-800 shadow-xs'
-                : 'bg-secondary/40 text-muted-foreground border-border hover:bg-secondary/70'
+                ? 'bg-pastel-indigo-bg text-pastel-indigo-fg border-pastel-indigo-border shadow-2xs'
+                : 'bg-surface-subtle text-muted-foreground border-border/70 hover:bg-muted'
             }`}
           >
             💳 Tarjeta
@@ -79,7 +79,7 @@ export function FijoPaymentMethodSelector({
           <select
             value={tarjetaId}
             onChange={(e) => setTarjetaId(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-background border border-border text-foreground text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input text-foreground text-xs font-semibold outline-none focus:ring-2 focus:ring-ring"
           >
             {tarjetas && tarjetas.length > 0 ? (
               tarjetas.map((t) => (

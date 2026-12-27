@@ -39,27 +39,29 @@ export function SeccionEgresosHeader({
 
   return (
     <div
-      className="bg-card hover:bg-muted/20 border-b border-border/70 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 cursor-pointer select-none transition-colors"
+      className="bg-surface-subtle/50 hover:bg-surface-subtle/90 border-b border-border/70 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 cursor-pointer select-none transition-colors"
       onClick={onToggleColapsar}
     >
-      {/* Izquierda: Identidad de Sección (Icono + Título + Conteo + Descripción) */}
       <div className="flex items-center gap-3 min-w-0">
         <div
-          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${seccion?.iconBg || 'bg-primary/10 text-primary'
-            }`}
+          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+            seccion?.iconBg || 'bg-pastel-indigo-bg text-pastel-indigo-fg border border-pastel-indigo-border'
+          }`}
         >
           {IconComponent && <IconComponent className="w-4 h-4" />}
         </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
-                {seccion?.titulo}
-              </h3>
-              <span
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${seccion?.badgeBg || 'bg-muted/60'
-                  } ${seccion?.badgeText || 'text-muted-foreground'} ${seccion?.badgeBorder || 'border-border/60'
-                  }`}
-              >
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
+              {seccion?.titulo}
+            </h3>
+            <span
+              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0 money-value ${
+                seccion?.badgeBg || 'bg-muted/80'
+              } ${seccion?.badgeText || 'text-muted-foreground'} ${
+                seccion?.badgeBorder || 'border-border/70'
+              }`}
+            >
               {count} {count === 1 ? 'item' : 'items'}
             </span>
           </div>
@@ -71,30 +73,26 @@ export function SeccionEgresosHeader({
         </div>
       </div>
 
-      {/* Derecha: Subtotal Consolidado + Separador + Acciones */}
       <div
-      className="flex items-center gap-3.5 sm:gap-4 self-end sm:self-auto"
-      onClick={(e) => e.stopPropagation()}
-    >
-    {/* Subtotal consolidado único */}
-    <div className="text-right">
-      <span className="text-[10px] font-semibold text-muted-foreground block tracking-tight">
-        Subtotal
-      </span>
-      <div className="font-mono text-sm sm:text-base font-bold text-foreground tabular-nums tracking-tight">
-        {formatMoney(subtotal, moneda)}
-      </div>
-    </div>
+        className="flex items-center gap-3.5 sm:gap-4 self-end sm:self-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="text-right">
+          <span className="text-[10px] font-semibold text-muted-foreground block tracking-tight">
+            Subtotal
+          </span>
+          <div className="money-value text-sm sm:text-base font-bold text-foreground tracking-tight">
+            {formatMoney(subtotal, moneda)}
+          </div>
+        </div>
 
-    {/* Separador vertical sutil */ }
-    < div className = "h-6 w-px bg-border/60 hidden sm:block" />
+        <div className="h-6 w-px bg-border/70 hidden sm:block" />
 
-      {/* Acciones directas */ }
-      < div className = "flex items-center gap-1.5" >
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onAgregarItem}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg border border-border/80 hover:border-foreground/30 hover:bg-muted/80 bg-background text-foreground text-xs font-medium transition active:scale-95 cursor-pointer shadow-2xs"
+            className="btn-secondary h-8 px-2.5 sm:px-3"
             title={`Agregar compromiso a ${seccion?.titulo || 'esta sección'}`}
           >
             <Plus className="w-3.5 h-3.5 text-muted-foreground" />
@@ -104,7 +102,7 @@ export function SeccionEgresosHeader({
           <button
             type="button"
             onClick={onToggleColapsar}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 transition cursor-pointer"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 transition cursor-pointer"
             title={estaColapsada ? 'Expandir sección' : 'Colapsar sección'}
           >
             <ChevronDown
@@ -113,8 +111,8 @@ export function SeccionEgresosHeader({
               }`}
             />
           </button>
-        </div >
-      </div >
-    </div >
+        </div>
+      </div>
+    </div>
   );
 }

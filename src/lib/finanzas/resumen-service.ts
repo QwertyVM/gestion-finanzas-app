@@ -4,6 +4,7 @@ import { formatPeriodoLabel, esItemRecurrente } from '../utils';
 import { autoEnsureSchema, minPeriodoCache } from './cache';
 import { clasificarItemBackend, obtenerColorCategoriaBackend } from './clasificacion';
 import { calcularResumenDivisas } from './calculo-divisas';
+import { calcularResumenDeudaTarjetas } from './calculo-tarjetas';
 import { calcularAnalisisCategoriasYTags } from './calculo-categorias';
 import { calcularSaludFinancieraKPIs } from './calculo-salud';
 import {
@@ -52,6 +53,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     registrosFijosMulti,
     cuotasMulti,
     gastosMulti,
+    gastosTarjetaFuturosPendientes,
   ] = await Promise.all([
     prisma.ingresoMes.findMany({
       where: { periodo, usuarioId: uId },
@@ -143,6 +145,23 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     prisma.gasto.findMany({
       where: { periodoPago: { in: periodos12 }, usuarioId: uId },
       select: { monto: true, periodoPago: true, estado: true },
+    }),
+    prisma.gasto.findMany({
+      where: {
+        usuarioId: uId,
+        tarjetaId: { not: null },
+        estado: EstadoPago.PENDIENTE,
+        periodoPago: { gt: periodo },
+      },
+      select: {
+        tarjetaId: true,
+        monto: true,
+        monedaOriginal: true,
+        montoOriginal: true,
+        tipoCambio: true,
+        periodoPago: true,
+        totalCuotas: true,
+      },
     }),
   ]);
 
@@ -1162,6 +1181,17 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     Number(config.tipoCambioUSD || 4.00)
   );
 
+  // Cálculo de Deuda por Tarjeta de Crédito (Mes actual pendiente + Deuda futura acumulada en PEN y USD)
+  const resumenTarjetasDeuda = calcularResumenDeudaTarjetas({
+    periodo,
+    siguientePeriodo,
+    tipoCambioUSD: Number(config.tipoCambioUSD || 4.00),
+    monedaSimbolo: config.monedaSimbolo || 'S/',
+    tarjetasDb,
+    egresosConsolidados,
+    gastosFuturosPendientes: gastosTarjetaFuturosPendientes,
+  });
+
   // Identificar el Sueldo principal del mes
   const sueldoPrincipal = ingresos.find((i) => i.tipo === 'SUELDO') || ingresos[0];
 
@@ -1234,6 +1264,7 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     analisisCategorias,
     saludFinanciera,
     resumenDivisas,
+    resumenTarjetasDeuda,
   };
 }
 

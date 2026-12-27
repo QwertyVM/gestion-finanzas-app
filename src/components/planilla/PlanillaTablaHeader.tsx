@@ -35,16 +35,16 @@ export function PlanillaTablaHeader({
   return (
     <thead className="sticky top-0 z-20">
       {/* Fila 1: Periodos e ingresos extraordinarios */}
-      <tr className="bg-zinc-100 dark:bg-zinc-900 text-muted-foreground">
-        <th className={`${PLANILLA_STICKY_COLS.medioBase} z-30 bg-zinc-100 dark:bg-zinc-900 border-r border-b border-border/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider`}>
+      <tr className="bg-surface-subtle text-muted-foreground">
+        <th className={`${PLANILLA_STICKY_COLS.medioBase} z-30 bg-surface-subtle border-r border-b border-border/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider`}>
           Medio
         </th>
-        <th className={`${PLANILLA_STICKY_COLS.conceptoBase} z-30 bg-zinc-100 dark:bg-zinc-900 border-r border-b border-border/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider`}>
+        <th className={`${PLANILLA_STICKY_COLS.conceptoBase} z-30 bg-surface-subtle border-r border-b border-border/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider`}>
           Concepto
         </th>
         <th
           title="Saldo pendiente de los créditos visibles en la ventana actual"
-          className={`${PLANILLA_STICKY_COLS.deudaBase} z-30 bg-zinc-100 dark:bg-zinc-900 border-r border-b border-border/70 px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-right`}
+          className={`${PLANILLA_STICKY_COLS.deudaBase} z-30 bg-surface-subtle border-r border-b border-border/70 px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-right`}
         >
           Por cancelar
         </th>
@@ -58,13 +58,13 @@ export function PlanillaTablaHeader({
         <th className={`${PLANILLA_STICKY_COLS.medioBase} z-30 bg-card border-r border-b border-border/50 px-3 py-1`} />
         <th className={`${PLANILLA_STICKY_COLS.conceptoBase} z-30 bg-card border-r border-b border-border/50 px-3 py-1`}>
           <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-            <TrendingUp className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+            <TrendingUp className="w-3.5 h-3.5 text-pastel-sky-fg shrink-0" />
             <span>Ingreso</span>
           </div>
         </th>
         <th className={`${PLANILLA_STICKY_COLS.deudaBase} z-30 bg-card border-r border-b border-border/50 px-2.5 py-1`} />
         {columnas.map((col) => (
-          <th key={col.id} className="border-r border-b border-border/40 px-1 py-0.5 text-right font-semibold tabular-nums bg-card">
+          <th key={col.id} className="border-r border-b border-border/40 px-1 py-0.5 text-right font-semibold money-value bg-card">
             <button
               type="button"
               onClick={() => onEditarIngresoColumna(col)}
@@ -92,7 +92,7 @@ export function PlanillaTablaHeader({
         </th>
         <th
           title="Suma del saldo pendiente de los créditos listados en esta ventana"
-          className={`${PLANILLA_STICKY_COLS.deudaBase} z-30 bg-card border-r border-b border-border/50 px-2.5 py-1 text-right text-xs tabular-nums whitespace-nowrap`}
+          className={`${PLANILLA_STICKY_COLS.deudaBase} z-30 bg-card border-r border-b border-border/50 px-2.5 py-1 text-right text-xs money-value whitespace-nowrap`}
         >
           {totalDeudaVentana > 0 ? (
             <div className="leading-tight">
@@ -112,13 +112,13 @@ export function PlanillaTablaHeader({
             ? `Egreso efectivo: ${formatSheetMoney(col.egresoEfectivo, moneda)} | Bruto: ${formatSheetMoney(col.totalEgresos, moneda)} | Adelantado (no resta): ${formatSheetMoney(col.totalAdelantado, moneda)}`
             : `Total egresos: ${formatSheetMoney(col.egresoEfectivo, moneda)} | Pagado: ${formatSheetMoney(col.totalPagado, moneda)} | Pendiente: ${formatSheetMoney(col.totalPendiente, moneda)}`;
           return (
-            <th key={col.id} title={tooltipEgreso} className="border-r border-b border-border/40 px-3 py-1 text-right text-xs font-medium tabular-nums bg-card text-muted-foreground whitespace-nowrap">
+            <th key={col.id} title={tooltipEgreso} className="border-r border-b border-border/40 px-3 py-1 text-right text-xs font-medium money-value bg-card text-muted-foreground whitespace-nowrap">
               <div className="leading-tight">
                 <span className="text-[10px] font-normal opacity-70 mr-1">{moneda}</span>
                 <span className="text-foreground/85 font-semibold">{formatSheetNumber(col.egresoEfectivo)}</span>
               </div>
               {tieneAdelanto && (
-                <div className="text-[9.5px] font-medium text-violet-600 dark:text-violet-400 leading-tight">
+                <div className="text-[9.5px] font-medium text-pastel-lavender-fg leading-tight">
                   +{formatSheetNumber(col.totalAdelantado)} adel.
                 </div>
               )}
@@ -128,34 +128,34 @@ export function PlanillaTablaHeader({
       </tr>
 
       {/* Fila 4: RESTO LIBRE */}
-      <tr className="bg-zinc-50 dark:bg-zinc-900">
-        <th className={`${PLANILLA_STICKY_COLS.medioBase} z-30 bg-zinc-50 dark:bg-zinc-900 border-r border-b-2 border-b-border/80 border-r-border/60 px-3 py-1.5`} />
-        <th className={`${PLANILLA_STICKY_COLS.conceptoBase} z-30 bg-zinc-50 dark:bg-zinc-900 border-r border-b-2 border-b-border/80 border-r-border/60 px-3 py-1.5`}>
+      <tr className="bg-surface-subtle">
+        <th className={`${PLANILLA_STICKY_COLS.medioBase} z-30 bg-surface-subtle border-r border-b-2 border-b-border/80 border-r-border/60 px-3 py-1.5`} />
+        <th className={`${PLANILLA_STICKY_COLS.conceptoBase} z-30 bg-surface-subtle border-r border-b-2 border-b-border/80 border-r-border/60 px-3 py-1.5`}>
           <div className="flex items-center gap-2">
-            <Wallet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <Wallet className="w-3.5 h-3.5 text-pastel-mint-fg shrink-0" />
             <span className="text-[13px] font-bold text-foreground tracking-tight">Resto libre</span>
           </div>
         </th>
-        <th className={`${PLANILLA_STICKY_COLS.deudaBase} z-30 bg-zinc-50 dark:bg-zinc-900 border-r border-b-2 border-b-border/80 border-r-border/60 px-2.5 py-1.5`} />
+        <th className={`${PLANILLA_STICKY_COLS.deudaBase} z-30 bg-surface-subtle border-r border-b-2 border-b-border/80 border-r-border/60 px-2.5 py-1.5`} />
         {columnas.map((col) => {
           const negativo = col.resto < 0;
           const cellStyle = negativo
-            ? 'bg-[var(--sheet-deficit-bg)] text-rose-700 dark:text-rose-300'
-            : 'bg-[var(--sheet-surplus-bg)] text-emerald-800 dark:text-emerald-300';
+            ? 'bg-[var(--sheet-deficit-bg)] text-pastel-rose-fg'
+            : 'bg-[var(--sheet-surplus-bg)] text-pastel-mint-fg';
           return (
             <th
               key={col.id}
               title={`Ingreso: ${formatSheetMoney(col.ingresoMonto, moneda)} − Egreso efectivo: ${formatSheetMoney(col.egresoEfectivo, moneda)} = Resto: ${formatSheetMoney(col.resto, moneda)}${col.totalPendiente > 0 ? ` | Falta pagar: ${formatSheetMoney(col.totalPendiente, moneda)}` : ''}`}
-              className={`border-r border-b-2 border-b-border/80 border-r-border/50 px-3 py-1.5 text-right tabular-nums whitespace-nowrap ${cellStyle}`}
+              className={`border-r border-b-2 border-b-border/80 border-r-border/50 px-3 py-1.5 text-right money-value whitespace-nowrap ${cellStyle}`}
             >
               <div className="text-[13px] font-bold leading-tight">
                 <span className="text-[10.5px] font-semibold opacity-75 mr-1">{negativo ? `-${moneda}` : moneda}</span>
                 <span>{formatSheetNumber(col.resto)}</span>
               </div>
-              <div className="flex items-center justify-end gap-1.5 text-[10px] font-medium opacity-80 leading-tight">
+              <div className="flex items-center justify-end gap-1.5 text-[10px] font-medium opacity-85 leading-tight">
                 {col.ingresoMonto > 0 && <span>{col.porcentajeLibre.toFixed(0)}% libre</span>}
                 {col.totalPendiente > 0 && (
-                  <span className="text-amber-700 dark:text-amber-300">· Falta {formatSheetNumber(col.totalPendiente)}</span>
+                  <span className="text-pastel-amber-fg">· Falta {formatSheetNumber(col.totalPendiente)}</span>
                 )}
               </div>
             </th>

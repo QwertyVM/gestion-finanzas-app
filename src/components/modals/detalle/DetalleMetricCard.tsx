@@ -39,7 +39,7 @@ export function DetalleMetricCard({
   };
 
   return (
-    <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
+    <div className="p-2.5 rounded-lg bg-surface-subtle border border-border/70">
       <div className="flex items-center justify-between text-[10px] text-muted-foreground">
         <span>{label}</span>
         {canEdit && !editing && (
@@ -49,7 +49,7 @@ export function DetalleMetricCard({
               setVal(initialInputValue);
               setEditing(true);
             }}
-            className="p-0.5 text-muted-foreground hover:text-foreground"
+            className="p-0.5 text-muted-foreground hover:text-foreground cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title={`Modificar ${label}`}
           >
             <Pencil className="w-2.5 h-2.5" />
@@ -58,7 +58,7 @@ export function DetalleMetricCard({
       </div>
 
       {!editing ? (
-        <span className="font-bold text-foreground text-sm mt-0.5 block truncate">
+        <span className="font-bold text-foreground text-sm mt-0.5 block truncate money-value">
           {valueDisplay}
         </span>
       ) : (
@@ -70,14 +70,14 @@ export function DetalleMetricCard({
             value={val}
             onChange={(e) => setVal(e.target.value)}
             disabled={saving}
-            className="w-full px-1.5 py-0.5 rounded bg-background border border-border text-xs font-mono font-bold outline-none"
+            className="w-full px-1.5 py-0.5 rounded bg-card border border-input text-xs money-value font-bold outline-none focus:ring-2 focus:ring-ring"
             autoFocus
           />
           <button
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="p-1 rounded bg-foreground text-background"
+            className="btn-primary p-1 rounded"
           >
             <Check className="w-2.5 h-2.5" />
           </button>
@@ -85,7 +85,7 @@ export function DetalleMetricCard({
             type="button"
             disabled={saving}
             onClick={() => setEditing(false)}
-            className="p-1 rounded text-muted-foreground"
+            className="p-1 rounded text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <X className="w-2.5 h-2.5" />
           </button>

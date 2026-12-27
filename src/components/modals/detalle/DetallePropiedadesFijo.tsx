@@ -87,7 +87,7 @@ export function DetallePropiedadesFijo({
             <button
               type="button"
               onClick={() => setEditandoMetodo(true)}
-              className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
+              className="text-[11px] font-semibold text-pastel-indigo-fg hover:underline flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
             >
               <Pencil className="w-3 h-3" />
               <span>Cambiar</span>
@@ -99,17 +99,17 @@ export function DetallePropiedadesFijo({
           <div className="font-medium text-foreground flex items-center gap-1.5">
             {metodoPago === 'TARJETA_CREDITO' ? (
               <>
-                <CreditCard className="w-3.5 h-3.5 text-indigo-500" />
+                <CreditCard className="w-3.5 h-3.5 text-pastel-indigo-fg" />
                 <span>{tarjetaNombre || 'Tarjeta de Crédito'} {tarjetaBanco ? `(${tarjetaBanco})` : ''}</span>
               </>
             ) : metodoPago === 'TRANSFERENCIA' ? (
               <>
-                <Landmark className="w-3.5 h-3.5 text-cyan-500" />
+                <Landmark className="w-3.5 h-3.5 text-pastel-sky-fg" />
                 <span>Transferencia Bancaria</span>
               </>
             ) : (
               <>
-                <Banknote className="w-3.5 h-3.5 text-emerald-500" />
+                <Banknote className="w-3.5 h-3.5 text-pastel-mint-fg" />
                 <span>Efectivo / Débito</span>
               </>
             )}

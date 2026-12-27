@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { createPortal } from 'react-dom';
 import type { DetalleItemData, ModalDetalleGastoProps, MonedaDetalleInfo } from './detalle/types';
 import { useDetalleGasto } from './detalle/useDetalleGasto';
 import { DetalleHeader } from './detalle/DetalleHeader';
@@ -46,7 +47,7 @@ export function ModalDetalleGasto({
     monedaSimbolo
   );
 
-  if (!item) return null;
+  if (!item || typeof document === 'undefined') return null;
 
   const tieneCuotas = Boolean(
     (item.totalCuotas && item.totalCuotas > 1) ||
@@ -54,9 +55,9 @@ export function ModalDetalleGasto({
     item.tipo === 'PRESTAMO'
   );
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-foreground/25 dark:bg-black/65 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
@@ -113,9 +114,9 @@ export function ModalDetalleGasto({
               onCambiarEstado={d.handleEstado}
             />
           ) : (
-            <div className="p-2.5 rounded-xl bg-muted/40 border border-border/60 flex items-center justify-between text-xs">
+            <div className="p-2.5 rounded-xl bg-surface-subtle border border-border/70 flex items-center justify-between text-xs">
               <span className="text-muted-foreground font-medium">Tipo de registro:</span>
-              <span className="font-semibold text-primary px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[11px]">
+              <span className="font-semibold text-pastel-indigo-fg px-2 py-0.5 rounded-full bg-pastel-indigo-bg border border-pastel-indigo-border text-[11px]">
                 Plantilla Concurrente Base
               </span>
             </div>
@@ -189,6 +190,7 @@ export function ModalDetalleGasto({
           onClose={onClose}
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -39,8 +39,8 @@ export function PlanillaEstadoFilterPills({
       count: conteo.pendiente,
       icon: Clock,
       activeClass:
-        'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 ring-1 ring-inset ring-amber-200/80 dark:ring-amber-800/60 font-semibold',
-      badgeActive: 'bg-amber-200/70 dark:bg-amber-900/80 text-amber-900 dark:text-amber-100',
+        'bg-pastel-amber-bg text-pastel-amber-fg ring-1 ring-inset ring-pastel-amber-border font-semibold',
+      badgeActive: 'bg-card/80 text-pastel-amber-fg',
     },
     {
       id: 'PAGADO',
@@ -48,8 +48,8 @@ export function PlanillaEstadoFilterPills({
       count: conteo.pagado,
       icon: Check,
       activeClass:
-        'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 ring-1 ring-inset ring-emerald-200/80 dark:ring-emerald-800/60 font-semibold',
-      badgeActive: 'bg-emerald-200/70 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-100',
+        'bg-pastel-mint-bg text-pastel-mint-fg ring-1 ring-inset ring-pastel-mint-border font-semibold',
+      badgeActive: 'bg-card/80 text-pastel-mint-fg',
     },
   ];
 
@@ -60,8 +60,8 @@ export function PlanillaEstadoFilterPills({
       count: conteo.adelantado,
       icon: Zap,
       activeClass:
-        'bg-violet-50 dark:bg-violet-950/60 text-violet-800 dark:text-violet-200 ring-1 ring-inset ring-violet-200/80 dark:ring-violet-800/60 font-semibold',
-      badgeActive: 'bg-violet-200/70 dark:bg-violet-900/80 text-violet-900 dark:text-violet-100',
+        'bg-pastel-lavender-bg text-pastel-lavender-fg ring-1 ring-inset ring-pastel-lavender-border font-semibold',
+      badgeActive: 'bg-card/80 text-pastel-lavender-fg',
     });
   }
 

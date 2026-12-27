@@ -27,18 +27,35 @@ export function RecordCategoryChips({
     (selectedCat && MINITAGS_POR_CATEGORIA[selectedCat.nombre]) ||
     TODOS_LOS_MINITAGS_SUGERIDOS.slice(0, 8);
 
+  const getCategoryStyle = (catNombre: string, isSelected: boolean) => {
+    const n = catNombre.toLowerCase();
+    if (!isSelected) {
+      return 'bg-card text-muted-foreground border-border hover:border-border hover:bg-surface-subtle hover:text-foreground';
+    }
+    if (n.includes('necesidad') || n.includes('50')) {
+      return 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border shadow-2xs';
+    }
+    if (n.includes('deseo') || n.includes('30')) {
+      return 'bg-pastel-amber-bg text-pastel-amber-fg border-pastel-amber-border shadow-2xs';
+    }
+    if (n.includes('ahorro') || n.includes('invers') || n.includes('20')) {
+      return 'bg-pastel-sky-bg text-pastel-sky-fg border-pastel-sky-border shadow-2xs';
+    }
+    return 'bg-pastel-indigo-bg text-pastel-indigo-fg border-pastel-indigo-border shadow-2xs';
+  };
+
   const renderIcon = (catNombre: string) => {
     const n = catNombre.toLowerCase();
     if (n.includes('necesidad') || n.includes('50')) {
-      return <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />;
+      return <ShieldCheck className="w-3.5 h-3.5 text-pastel-mint-fg shrink-0" />;
     }
     if (n.includes('deseo') || n.includes('30')) {
-      return <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />;
+      return <Sparkles className="w-3.5 h-3.5 text-pastel-amber-fg shrink-0" />;
     }
     if (n.includes('ahorro') || n.includes('invers') || n.includes('20')) {
-      return <PiggyBank className="w-3.5 h-3.5 text-blue-500 shrink-0" />;
+      return <PiggyBank className="w-3.5 h-3.5 text-pastel-sky-fg shrink-0" />;
     }
-    return <Tag className="w-3.5 h-3.5 shrink-0" />;
+    return <Tag className="w-3.5 h-3.5 text-pastel-indigo-fg shrink-0" />;
   };
 
   return (
@@ -51,7 +68,7 @@ export function RecordCategoryChips({
             <button
               type="button"
               onClick={() => setMostrarTags(!mostrarTags)}
-              className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition cursor-pointer"
+              className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
             >
               <Tag className="w-3 h-3 text-muted-foreground/80" />
               <span>{mostrarTags ? 'Ocultar etiqueta' : tag ? `#${tag}` : '+ Etiqueta'}</span>
@@ -69,11 +86,10 @@ export function RecordCategoryChips({
                 key={cat.id}
                 type="button"
                 onClick={() => onSelectCategoria(cat)}
-                className={`py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all active:scale-[0.98] cursor-pointer ${
+                className={`py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all active:scale-98 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${getCategoryStyle(
+                  cat.nombre,
                   isSelected
-                    ? 'bg-foreground text-background border-foreground shadow-xs'
-                    : 'bg-background text-muted-foreground border-border/80 hover:border-foreground/40 hover:text-foreground'
-                }`}
+                )}`}
               >
                 <div className="flex items-center justify-center gap-1.5">
                   {renderIcon(cat.nombre)}
@@ -87,7 +103,7 @@ export function RecordCategoryChips({
 
       {/* 2. Minitag opcional y desplegable */}
       {mostrarTags && onSelectTag && (
-        <div className="p-2.5 rounded-xl bg-muted/30 border border-border/60 space-y-1.5 animate-in fade-in duration-150">
+        <div className="p-2.5 rounded-xl bg-surface-subtle border border-border/70 space-y-2 animate-in fade-in duration-150">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
             {sugerencias.map((sug) => {
               const isSelected = tag.toLowerCase() === sug.toLowerCase();
@@ -96,10 +112,10 @@ export function RecordCategoryChips({
                   key={sug}
                   type="button"
                   onClick={() => onSelectTag(isSelected ? '' : sug)}
-                  className={`px-2 py-0.5 rounded-lg text-[10px] font-medium border shrink-0 transition cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-medium border shrink-0 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     isSelected
-                      ? 'bg-foreground text-background border-foreground font-semibold shadow-2xs'
-                      : 'bg-background text-muted-foreground border-border/70 hover:text-foreground'
+                      ? 'bg-pastel-indigo-bg text-pastel-indigo-fg border-pastel-indigo-border font-semibold shadow-2xs'
+                      : 'bg-card text-muted-foreground border-border hover:text-foreground'
                   }`}
                 >
                   #{sug}
@@ -113,7 +129,7 @@ export function RecordCategoryChips({
             value={tag}
             onChange={(e) => onSelectTag(e.target.value)}
             placeholder="O escribe una etiqueta (ej: Supermercado, Almuerzo...)"
-            className="w-full px-2.5 py-1.5 rounded-lg bg-background border border-border/70 text-foreground text-xs outline-none focus:border-foreground placeholder:text-muted-foreground/50"
+            className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-input text-foreground text-xs outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground/50"
           />
         </div>
       )}

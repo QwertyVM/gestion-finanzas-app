@@ -41,21 +41,21 @@ export function DetalleIngresoAsignadoBox({
   if (ingresosMes.length === 1) {
     const unicoIngreso = ingresosMes[0];
     return (
-      <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1.5 text-xs">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+      <div className="p-3 rounded-xl bg-pastel-amber-bg/45 border border-pastel-amber-border space-y-1.5 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold text-pastel-amber-fg flex items-center gap-1.5">
             <Wallet className="w-3.5 h-3.5" />
             <span>Ingreso que cubre este gasto</span>
           </span>
-          <span className="text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded font-medium">
+          <span className="text-[10px] bg-pastel-amber-bg border border-pastel-amber-border text-pastel-amber-fg px-2 py-0.5 rounded-full font-medium">
             1 fuente en este mes
           </span>
         </div>
         <div className="flex items-center justify-between">
           <span className="font-semibold text-foreground flex items-center gap-1.5">
-            💰 {unicoIngreso.concepto}
+            {unicoIngreso.concepto}
           </span>
-          <span className="text-[11px] font-mono text-muted-foreground">
+          <span className="text-[11px] money-value text-muted-foreground">
             {formatMoney(unicoIngreso.monto, monedaSimbolo)}
           </span>
         </div>
@@ -81,9 +81,9 @@ export function DetalleIngresoAsignadoBox({
   };
 
   return (
-    <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-2">
+    <div className="p-3 rounded-xl bg-pastel-amber-bg/45 border border-pastel-amber-border space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+        <span className="text-[11px] font-semibold text-pastel-amber-fg flex items-center gap-1.5">
           <Wallet className="w-3.5 h-3.5" />
           <span>Ingreso que cubre este gasto</span>
         </span>
@@ -94,7 +94,7 @@ export function DetalleIngresoAsignadoBox({
               setSelectedId(item.ingresoId || '');
               setEditando(true);
             }}
-            className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:underline flex items-center gap-1 cursor-pointer"
+            className="text-[11px] font-semibold text-pastel-amber-fg hover:underline flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
           >
             <Pencil className="w-3 h-3" />
             <span>Cambiar</span>
@@ -106,8 +106,8 @@ export function DetalleIngresoAsignadoBox({
         <div className="flex items-center justify-between text-xs">
           <span className="font-semibold text-foreground">
             {ingresoAsignado ? (
-              <span className="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-200">
-                💰 {ingresoAsignado.concepto}
+              <span className="inline-flex items-center gap-1.5 text-pastel-amber-fg">
+                {ingresoAsignado.concepto}
               </span>
             ) : (
               <span className="text-muted-foreground font-normal">
@@ -116,7 +116,7 @@ export function DetalleIngresoAsignadoBox({
             )}
           </span>
           {ingresoAsignado && (
-            <span className="text-[10px] font-mono text-muted-foreground">
+            <span className="text-[10px] money-value text-muted-foreground">
               Total fuente: {formatMoney(ingresoAsignado.monto, monedaSimbolo)}
             </span>
           )}
@@ -128,9 +128,9 @@ export function DetalleIngresoAsignadoBox({
               type="button"
               disabled={saving}
               onClick={() => handleGuardar('')}
-              className={`px-2.5 py-1.5 rounded-lg text-xs border text-left flex items-center justify-between transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs border text-left flex items-center justify-between transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 !selectedId
-                  ? 'bg-foreground text-background font-semibold'
+                  ? 'bg-pastel-indigo-bg text-pastel-indigo-fg border-pastel-indigo-border font-semibold'
                   : 'bg-card text-muted-foreground border-border hover:text-foreground'
               }`}
             >
@@ -146,15 +146,15 @@ export function DetalleIngresoAsignadoBox({
                   type="button"
                   disabled={saving}
                   onClick={() => handleGuardar(ing.id)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs border text-left flex items-center justify-between transition cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-lg text-xs border text-left flex items-center justify-between transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     isSel
-                      ? 'bg-amber-600 text-white border-amber-600 font-semibold dark:bg-amber-500 dark:text-slate-950'
-                      : 'bg-card text-foreground border-border hover:bg-muted/40'
+                      ? 'bg-pastel-amber-bg text-pastel-amber-fg border-pastel-amber-border font-semibold'
+                      : 'bg-card text-foreground border-border hover:bg-surface-subtle'
                   }`}
                 >
                   <div className="truncate">
                     <span className="font-medium block truncate">{ing.concepto}</span>
-                    <span className={`text-[10px] font-mono ${isSel ? 'text-white/80 dark:text-slate-900/80' : 'text-muted-foreground'}`}>
+                    <span className="text-[10px] money-value opacity-85">
                       Monto: {formatMoney(ing.monto, monedaSimbolo)}
                     </span>
                   </div>
@@ -168,7 +168,7 @@ export function DetalleIngresoAsignadoBox({
             <button
               type="button"
               onClick={() => setEditando(false)}
-              className="text-[11px] text-muted-foreground hover:text-foreground px-2 py-1 rounded"
+              className="btn-secondary px-2.5 py-1 text-[11px]"
             >
               Cancelar
             </button>

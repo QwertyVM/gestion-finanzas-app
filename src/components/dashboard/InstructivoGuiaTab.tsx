@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { SegmentedTabs } from '@/components/common/SegmentedTabs';
 import { InstructivoEjemplosCategorias } from './instructivo/InstructivoEjemplosCategorias';
 import { InstructivoPasosRegistro } from './instructivo/InstructivoPasosRegistro';
 import { InstructivoMinitagsTip } from './instructivo/InstructivoMinitagsTip';
@@ -13,7 +15,7 @@ export function InstructivoGuiaTab({ onOpenRecordModal }: InstructivoGuiaTabProp
   const [subTab, setSubTab] = useState<'EJEMPLOS' | 'PASOS'>('EJEMPLOS');
 
   return (
-    <div className="bg-card border border-border/80 rounded-xl p-5 shadow-xs space-y-4">
+    <SurfaceCard padding="md" className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
@@ -24,30 +26,16 @@ export function InstructivoGuiaTab({ onOpenRecordModal }: InstructivoGuiaTabProp
           </p>
         </div>
 
-        <div className="inline-flex p-0.5 rounded-lg bg-muted/60 border border-border/60 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => setSubTab('EJEMPLOS')}
-            className={`px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer ${
-              subTab === 'EJEMPLOS'
-                ? 'bg-background text-foreground shadow-2xs'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            🎯 Ejemplos 50/30/20
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('PASOS')}
-            className={`px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer ${
-              subTab === 'PASOS'
-                ? 'bg-background text-foreground shadow-2xs'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            📝 Cómo Registrar
-          </button>
-        </div>
+        <SegmentedTabs
+          size="sm"
+          value={subTab}
+          onChange={setSubTab}
+          ariaLabel="Secciones de la guía práctica"
+          items={[
+            { id: 'EJEMPLOS', label: 'Ejemplos 50/30/20' },
+            { id: 'PASOS', label: 'Cómo Registrar' },
+          ]}
+        />
       </div>
 
       {subTab === 'EJEMPLOS' ? (
@@ -57,6 +45,6 @@ export function InstructivoGuiaTab({ onOpenRecordModal }: InstructivoGuiaTabProp
       )}
 
       <InstructivoMinitagsTip />
-    </div>
+    </SurfaceCard>
   );
 }

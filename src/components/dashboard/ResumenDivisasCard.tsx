@@ -3,7 +3,8 @@
 import React from 'react';
 import type { ResumenDivisasEgresos } from '@/lib/finanzas-service';
 import { formatMoney } from '@/lib/utils';
-import { Coins, CheckCircle2 } from 'lucide-react';
+import { Coins } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
 
 interface ResumenDivisasCardProps {
   divisas?: ResumenDivisasEgresos | null;
@@ -16,10 +17,13 @@ export function ResumenDivisasCard({ divisas, moneda = 'S/' }: ResumenDivisasCar
   const { soles, dolares, consolidado } = divisas;
 
   return (
-    <div className="bg-card border border-border/70 rounded-2xl px-5 py-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+    <SurfaceCard
+      padding="sm"
+      className="px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
+    >
       {/* Izquierda: Indicador con icono sutil y descripción */}
       <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+        <div className="w-7 h-7 rounded-xl bg-pastel-sky-bg text-pastel-sky-fg border border-pastel-sky-border flex items-center justify-center shrink-0">
           <Coins className="w-3.5 h-3.5" />
         </div>
         <div>
@@ -32,28 +36,26 @@ export function ResumenDivisasCard({ divisas, moneda = 'S/' }: ResumenDivisasCar
         </div>
       </div>
 
-      {/* Derecha: 3 Importes en línea limpia sin cajas internas */}
+      {/* Derecha: 3 Importes en línea limpia */}
       <div className="flex items-center gap-4 sm:gap-6 flex-wrap md:flex-nowrap">
-        {/* Soles */}
         <div>
           <span className="text-[10px] uppercase font-semibold text-muted-foreground block">
             Soles (PEN)
           </span>
-          <span className="font-mono text-sm font-bold text-foreground tabular-nums">
+          <span className="money-value text-sm font-bold text-foreground">
             {formatMoney(soles.pendiente, moneda)}
           </span>
         </div>
 
         <span className="text-border/60 hidden sm:inline">|</span>
 
-        {/* Dólares */}
         <div>
-          <span className="text-[10px] uppercase font-semibold text-sky-600 dark:text-sky-400 block">
+          <span className="text-[10px] uppercase font-semibold text-pastel-sky-fg block">
             Dólares (USD)
           </span>
-          <span className="font-mono text-sm font-bold text-foreground tabular-nums">
+          <span className="money-value text-sm font-bold text-foreground">
             {formatMoney(dolares.pendienteUSD, '$')}{' '}
-            <span className="text-[11px] font-normal text-muted-foreground font-mono">
+            <span className="text-[11px] font-normal text-muted-foreground money-value">
               (≈ {formatMoney(dolares.pendiente, moneda)})
             </span>
           </span>
@@ -61,16 +63,15 @@ export function ResumenDivisasCard({ divisas, moneda = 'S/' }: ResumenDivisasCar
 
         <span className="text-border/60 hidden sm:inline">|</span>
 
-        {/* Total Consolidado */}
-        <div className="bg-muted/40 px-3 py-1.5 rounded-xl border border-border/60">
+        <div className="bg-surface-subtle px-3 py-1.5 rounded-xl border border-border/70">
           <span className="text-[10px] uppercase font-bold text-muted-foreground block">
             Total por Pagar
           </span>
-          <span className="font-mono text-sm font-extrabold text-foreground tabular-nums">
+          <span className="money-value text-sm font-extrabold text-foreground">
             {formatMoney(consolidado.totalPendientePEN, moneda)}
           </span>
         </div>
       </div>
-    </div>
+    </SurfaceCard>
   );
 }

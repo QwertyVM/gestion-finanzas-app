@@ -4,6 +4,8 @@ import React from 'react';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { Plus, Landmark, Calendar, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/common/PageHeader';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { useFijosManager } from './hooks/useFijosManager';
 import { FijosTabla } from './FijosTabla';
 import { FijosPrestamosSection } from './FijosPrestamosSection';
@@ -47,61 +49,53 @@ export function FijosClient() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-200 pb-10">
-      {/* 0. SWITCHER CONTEXTUAL & CABECERA */}
+    <div className="space-y-6 sm:space-y-8 pb-10">
       <div className="space-y-4">
-        {/* Switcher contextual entre Vista Mensual Operativa y Plantilla Base */}
-        <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
-          <div className="inline-flex items-center p-1 rounded-xl bg-muted/50 border border-border/60 text-xs">
-            <Link
-              href="/finanzas-mes"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground transition-colors font-medium"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>Finanzas del Mes</span>
-            </Link>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-background text-foreground shadow-2xs font-semibold">
-              <RefreshCw className="w-3.5 h-3.5 text-primary" />
-              <span>Plantilla Concurrente (Base)</span>
+        <PageHeader
+          eyebrow={
+            <div className="inline-flex items-center p-1 rounded-xl bg-muted/70 border border-border/60 text-xs">
+              <Link
+                href="/finanzas-mes"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground transition-colors font-medium"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Finanzas del Mes</span>
+              </Link>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card text-foreground shadow-2xs ring-1 ring-border/60 font-semibold">
+                <RefreshCw className="w-3.5 h-3.5 text-primary" />
+                <span>Plantilla Concurrente (Base)</span>
+              </div>
             </div>
-          </div>
-        </div>
+          }
+          title="Fijos y Préstamos"
+          badge={
+            <StatusBadge tone="indigo" size="sm">
+              Plantilla Concurrente Maestra
+            </StatusBadge>
+          }
+          description="Compromisos fijos recurrentes que se replican automáticamente en cada mes. Los cambios o pagos que realices en un mes específico no afectarán estos valores base."
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => setModalPrestamoOpen(true)}
+                className="btn-secondary px-3.5 py-2"
+              >
+                <Landmark className="w-3.5 h-3.5 text-pastel-lavender-fg shrink-0" />
+                <span>Nuevo Préstamo</span>
+              </button>
 
-        {/* Título y Acciones Primarias */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                Fijos y Préstamos
-              </h1>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                Plantilla Concurrente Maestra
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl">
-              Compromisos fijos recurrentes que se replican automáticamente en cada mes. Los cambios o pagos que realices en un mes específico no afectarán estos valores base.
-            </p>
-          </div>
-
-          {/* Acciones principales dobles */}
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <button
-              onClick={() => setModalPrestamoOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border/80 bg-background hover:bg-muted/60 text-foreground font-medium text-xs transition active:scale-98 cursor-pointer shadow-2xs"
-            >
-              <Landmark className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-              <span>Nuevo Préstamo</span>
-            </button>
-
-            <button
-              onClick={() => setModalFijoOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background font-medium text-xs hover:opacity-90 transition active:scale-98 cursor-pointer shadow-xs"
-            >
-              <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span>Nuevo Costo Fijo</span>
-            </button>
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={() => setModalFijoOpen(true)}
+                className="btn-primary px-3.5 py-2"
+              >
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span>Nuevo Costo Fijo</span>
+              </button>
+            </>
+          }
+        />
 
         {/* 3 KPI Cards Resumen */}
         <FijosHeroMetrics

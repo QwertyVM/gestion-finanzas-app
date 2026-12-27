@@ -136,7 +136,7 @@ export function DetalleFechaPeriodoBox({
           <button
             type="button"
             onClick={() => setEditando(true)}
-            className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
+            className="text-[11px] font-semibold text-pastel-indigo-fg hover:underline flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
           >
             <Pencil className="w-3 h-3" />
             <span>Cambiar</span>

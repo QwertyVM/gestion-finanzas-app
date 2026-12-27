@@ -3,6 +3,7 @@
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
 import { Check, ArrowUpRight, ArrowDownRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface Regla503020CubetaCardProps {
   titulo: string;
@@ -28,71 +29,65 @@ export function Regla503020CubetaCard({
   const renderDesvio = (val: number) => {
     if (Math.abs(val) <= 2) {
       return (
-        <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+        <StatusBadge tone="mint" size="xs">
           <Check className="w-3 h-3" /> En objetivo
-        </span>
+        </StatusBadge>
       );
     }
     const positivo = val > 0;
     const esExcesoCritico = positivo && val > 5;
     return (
-      <span
-        className={`text-[10px] font-bold inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full border ${
-          esExcesoCritico
-            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
-            : positivo
-            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
-        }`}
+      <StatusBadge
+        tone={esExcesoCritico ? 'rose' : positivo ? 'amber' : 'mint'}
+        size="xs"
       >
         {positivo ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
         {positivo ? `+${val}% sobre meta` : `${val}% bajo meta`}
-      </span>
+      </StatusBadge>
     );
   };
 
   const colorStyles = {
     sky: {
-      active: 'bg-sky-100/70 dark:bg-sky-950/40 border-sky-400 dark:border-sky-700 ring-2 ring-sky-400/30',
-      idle: 'bg-sky-50/50 dark:bg-sky-950/20 border-sky-200 dark:border-sky-900/50 hover:border-sky-300',
-      title: 'text-sky-800 dark:text-sky-300',
-      subtext: 'text-sky-700 dark:text-sky-400',
+      active: 'bg-pastel-sky-bg/80 border-pastel-sky-border ring-2 ring-pastel-sky-fg/25',
+      idle: 'bg-pastel-sky-bg/40 border-pastel-sky-border/70 hover:border-pastel-sky-border',
+      title: 'text-pastel-sky-fg',
     },
     teal: {
-      active: 'bg-teal-100/70 dark:bg-teal-950/40 border-teal-400 dark:border-teal-700 ring-2 ring-teal-400/30',
-      idle: 'bg-teal-50/50 dark:bg-teal-950/20 border-teal-200 dark:border-teal-900/50 hover:border-teal-300',
-      title: 'text-teal-800 dark:text-teal-300',
-      subtext: 'text-teal-700 dark:text-teal-400',
+      active: 'bg-pastel-mint-bg/80 border-pastel-mint-border ring-2 ring-pastel-mint-fg/25',
+      idle: 'bg-pastel-mint-bg/40 border-pastel-mint-border/70 hover:border-pastel-mint-border',
+      title: 'text-pastel-mint-fg',
     },
     purple: {
-      active: 'bg-purple-100/70 dark:bg-purple-950/40 border-purple-400 dark:border-purple-700 ring-2 ring-purple-400/30',
-      idle: 'bg-purple-50/50 dark:bg-purple-950/20 border-purple-200 dark:border-purple-900/50 hover:border-purple-300',
-      title: 'text-purple-800 dark:text-purple-300',
-      subtext: 'text-purple-700 dark:text-purple-400',
+      active: 'bg-pastel-lavender-bg/80 border-pastel-lavender-border ring-2 ring-pastel-lavender-fg/25',
+      idle: 'bg-pastel-lavender-bg/40 border-pastel-lavender-border/70 hover:border-pastel-lavender-border',
+      title: 'text-pastel-lavender-fg',
     },
   }[colorKey];
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onToggle}
-      className={`p-3 rounded-lg border transition cursor-pointer select-none space-y-1 ${
+      aria-pressed={estaSeleccionada}
+      className={`text-left w-full p-3.5 rounded-2xl border transition cursor-pointer select-none space-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         estaSeleccionada ? colorStyles.active : colorStyles.idle
       }`}
     >
-      <div className="flex items-center justify-between text-[11px]">
+      <div className="flex items-center justify-between gap-2 text-[11px]">
         <span className={`font-semibold ${colorStyles.title}`}>{titulo}</span>
         {renderDesvio(desvio)}
       </div>
-      <div className="text-lg font-bold text-foreground font-mono">
+      <div className="text-lg font-bold text-foreground money-value">
         {porcentaje}%
       </div>
-      <div className="flex items-center justify-between text-[11px] text-muted-foreground font-mono">
+      <div className="flex items-center justify-between text-[11px] text-muted-foreground money-value">
         <span>{formatMoney(monto, moneda)}</span>
-        <span className={`text-[10px] ${colorStyles.subtext} font-sans inline-flex items-center gap-0.5`}>
+        <span className={`text-[10px] ${colorStyles.title} font-sans font-medium inline-flex items-center gap-0.5`}>
           {estaSeleccionada ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
           <span>{estaSeleccionada ? 'Ocultar' : 'Subcategorías'}</span>
         </span>
       </div>
-    </div>
+    </button>
   );
 }

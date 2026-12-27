@@ -83,7 +83,7 @@ export function FijoFormFields({
           placeholder="Ej: Internet Fibra Óptica"
           value={concepto}
           onChange={(e) => setConcepto(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-sky-500 text-foreground"
+          className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground"
         />
       </div>
 
@@ -111,7 +111,7 @@ export function FijoFormFields({
             value={diaVencimiento}
             onChange={(e) => setDiaVencimiento ? setDiaVencimiento(Math.min(31, Math.max(1, parseInt(e.target.value) || 1))) : undefined}
             placeholder="Ej: 15"
-            className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-sky-500 text-foreground text-xs font-mono font-medium"
+            className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground text-xs money-value font-medium"
           />
         </div>
 
@@ -149,7 +149,7 @@ export function FijoFormFields({
             <select
               value={categoriaId || ''}
               onChange={(e) => setCategoriaId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-sky-500 text-foreground text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground text-xs"
             >
               <option value="">Selecciona categoría</option>
               {categorias.map((c) => (
@@ -169,7 +169,7 @@ export function FijoFormFields({
               placeholder="Ej: Vivienda, Servicios..."
               value={tag || ''}
               onChange={(e) => setTag ? setTag(e.target.value) : undefined}
-              className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-sky-500 text-foreground text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground text-xs"
             />
           </div>
         </div>

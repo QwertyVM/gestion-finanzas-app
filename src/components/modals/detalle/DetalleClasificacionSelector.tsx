@@ -28,15 +28,15 @@ export function DetalleClasificacionSelector({
         </span>
       </div>
 
-      <div className="inline-flex items-center p-0.5 rounded-lg bg-muted/60 border border-border/60">
+      <div className="inline-flex items-center p-0.5 rounded-lg bg-surface-subtle border border-border/70 gap-0.5">
         <button
           type="button"
           disabled={isUpdating || deshabilitado}
           onClick={() => !esFijo && onCambiarClasificacion('FIJO')}
-          className={`h-7 px-2.5 rounded-md text-xs font-semibold transition inline-flex items-center gap-1.5 ${
+          className={`h-7 px-2.5 rounded-md text-xs font-semibold transition inline-flex items-center gap-1.5 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             esFijo
-              ? 'bg-background text-sky-700 dark:text-sky-300 shadow-2xs border border-sky-200/50 dark:border-sky-800/40'
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'bg-pastel-sky-bg text-pastel-sky-fg border-pastel-sky-border shadow-2xs'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           <Home className="w-3.5 h-3.5" />
@@ -47,10 +47,10 @@ export function DetalleClasificacionSelector({
           type="button"
           disabled={isUpdating || deshabilitado}
           onClick={() => esFijo && onCambiarClasificacion('VARIABLE')}
-          className={`h-7 px-2.5 rounded-md text-xs font-semibold transition inline-flex items-center gap-1.5 ${
+          className={`h-7 px-2.5 rounded-md text-xs font-semibold transition inline-flex items-center gap-1.5 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             !esFijo
-              ? 'bg-background text-teal-700 dark:text-teal-300 shadow-2xs border border-teal-200/50 dark:border-teal-800/40'
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border shadow-2xs'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           <Banknote className="w-3.5 h-3.5" />

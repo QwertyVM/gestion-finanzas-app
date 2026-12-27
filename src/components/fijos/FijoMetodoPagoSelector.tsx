@@ -41,12 +41,12 @@ export function FijoMetodoPagoSelector({
   // Icono representativo
   const renderIcon = () => {
     if (metodoPago === 'TARJETA_CREDITO') {
-      return <CreditCard className="w-3 h-3 text-sky-600 dark:text-sky-400 shrink-0" />;
+      return <CreditCard className="w-3 h-3 text-pastel-indigo-fg shrink-0" />;
     }
     if (metodoPago === 'TRANSFERENCIA') {
-      return <ArrowRightLeft className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />;
+      return <ArrowRightLeft className="w-3 h-3 text-pastel-mint-fg shrink-0" />;
     }
-    return <Banknote className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />;
+    return <Banknote className="w-3 h-3 text-pastel-amber-fg shrink-0" />;
   };
 
   return (

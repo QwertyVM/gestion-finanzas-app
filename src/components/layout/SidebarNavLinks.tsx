@@ -59,9 +59,9 @@ export function SidebarNavLinks({
       {navSections.map((section, idx) => (
         <div key={section.title} className="space-y-0.5">
           {collapsed ? (
-            idx > 0 && <div className="h-px bg-border/60 mx-2 my-2" />
+            idx > 0 && <div className="h-px bg-border/70 mx-2 my-2" aria-hidden="true" />
           ) : (
-            <div className="px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase text-muted-foreground/75">
+            <div className="px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase text-muted-foreground">
               {section.title}
             </div>
           )}
@@ -78,7 +78,8 @@ export function SidebarNavLinks({
                   onClick={onLinkClick}
                   title={collapsed ? link.label : undefined}
                   aria-label={link.label}
-                  className={`flex items-center rounded-xl text-xs transition-colors ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative flex items-center rounded-xl text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     collapsed
                       ? 'justify-center w-10 h-10 mx-auto'
                       : 'gap-2.5 px-2.5 py-2'
@@ -88,10 +89,17 @@ export function SidebarNavLinks({
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/70 font-medium'
                   }`}
                 >
+                  {isActive && !collapsed && (
+                    <span
+                      className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r-full bg-primary"
+                      aria-hidden="true"
+                    />
+                  )}
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
                       isActive ? 'text-primary' : 'text-muted-foreground'
                     }`}
+                    aria-hidden="true"
                   />
                   {!collapsed && <span className="truncate">{link.label}</span>}
                 </Link>

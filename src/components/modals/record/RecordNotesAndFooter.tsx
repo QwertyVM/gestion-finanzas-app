@@ -60,7 +60,7 @@ export function RecordNotesAndFooter({
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
               placeholder="Detalles sobre el gasto, persona involucrada, etc."
-              className="w-full px-3 py-2 rounded-xl bg-background border border-border text-foreground text-xs outline-none focus:border-foreground resize-none"
+              className="w-full px-3 py-2 rounded-xl bg-surface-subtle/60 border border-input text-foreground text-xs outline-none focus:ring-2 focus:ring-ring resize-none"
             />
           </div>
         )}
@@ -72,7 +72,7 @@ export function RecordNotesAndFooter({
             type="checkbox"
             checked={seguirRegistrando}
             onChange={(e) => setSeguirRegistrando(e.target.checked)}
-            className="w-4 h-4 rounded border-border text-foreground focus:ring-0"
+            className="w-4 h-4 rounded border-input text-primary focus:ring-ring"
           />
           <span>Seguir registrando (modo rápido)</span>
         </label>
@@ -81,7 +81,7 @@ export function RecordNotesAndFooter({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground border border-border hover:bg-muted/50 transition cursor-pointer"
+            className="btn-secondary flex-1 sm:flex-initial px-4 py-2.5"
           >
             Cancelar
           </button>
@@ -89,7 +89,7 @@ export function RecordNotesAndFooter({
           <button
             type="submit"
             disabled={submitting}
-            className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 transition active:scale-98 disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
+            className="btn-primary flex-1 sm:flex-initial px-5 py-2.5"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>{getSubmitLabel()}</span>

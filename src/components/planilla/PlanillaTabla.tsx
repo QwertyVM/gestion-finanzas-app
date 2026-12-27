@@ -52,7 +52,7 @@ export function PlanillaTabla({
   onScrollTabla,
 }: PlanillaTablaProps) {
   return (
-    <div className="bg-card border border-border/75 rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden">
       <div
         onScroll={onScrollTabla}
         className="overflow-x-auto max-h-[calc(100vh-260px)] min-h-[380px] overflow-y-auto"

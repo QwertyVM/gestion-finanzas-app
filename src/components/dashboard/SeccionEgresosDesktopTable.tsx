@@ -73,7 +73,7 @@ export function SeccionEgresosDesktopTable({
   return (
     <div className="hidden md:block overflow-x-auto">
       <table className="table-fixed w-full text-left text-sm border-collapse">
-        <thead className="bg-muted/30 dark:bg-muted/15 border-b border-border/70 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <thead className="bg-surface-subtle/70 border-b border-border/70 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
           <tr>
             <th
               scope="col"
@@ -147,29 +147,29 @@ export function SeccionEgresosDesktopTable({
             />
           ))}
         </tbody>
-        <tfoot className="bg-secondary/20 border-t border-border/80 text-xs">
+        <tfoot className="bg-surface-subtle/70 border-t border-border/80 text-xs">
           <tr>
             <td colSpan={leftColSpan} className="py-2.5 pl-4 pr-3 text-muted-foreground text-xs font-medium">
               <span>Subtotal ({items.length} {items.length === 1 ? 'compromiso' : 'compromisos'})</span>
             </td>
-            <td className="py-2.5 px-3 text-right font-mono font-bold text-xs sm:text-sm text-foreground tabular-nums whitespace-nowrap">
+            <td className="py-2.5 px-3 text-right money-value font-bold text-xs sm:text-sm text-foreground whitespace-nowrap">
               {formatMoney(subtotalSoles, moneda)}
             </td>
-            <td className="py-2.5 px-3 text-right font-mono font-bold text-xs sm:text-sm text-foreground tabular-nums whitespace-nowrap">
+            <td className="py-2.5 px-3 text-right money-value font-bold text-xs sm:text-sm text-foreground whitespace-nowrap">
               {subtotalUSD > 0 ? formatMoney(subtotalUSD, '$') : '—'}
             </td>
             <td className="pr-4" />
           </tr>
           {subtotalUSD > 0 && (
-            <tr className="border-t border-border/40 bg-secondary/35">
+            <tr className="border-t border-border/50 bg-surface-subtle">
               <td colSpan={leftColSpan} className="py-2 pl-4 pr-3 text-muted-foreground text-xs font-medium">
                 <span className="text-foreground font-semibold">Total Consolidado en Soles</span>{' '}
                 <span className="text-muted-foreground/70 text-[10px] font-normal">(USD al TC)</span>
               </td>
-              <td className="py-2 px-3 text-right font-mono font-extrabold text-xs sm:text-sm text-foreground tabular-nums whitespace-nowrap">
+              <td className="py-2 px-3 text-right money-value font-extrabold text-xs sm:text-sm text-foreground whitespace-nowrap">
                 {formatMoney(totalConsolidado, moneda)}
               </td>
-              <td className="py-2 px-3 text-right font-mono text-[10px] text-muted-foreground/70">
+              <td className="py-2 px-3 text-right money-value text-[10px] text-muted-foreground/70">
                 USD incl.
               </td>
               <td className="pr-4" />

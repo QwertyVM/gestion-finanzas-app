@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { createPortal } from 'react-dom';
 import { Pencil, X, Lock } from 'lucide-react';
 import { formatPeriodoLabel } from '@/lib/utils';
-import { toast } from 'sonner';
 import { PrestamoModalFormFields } from './PrestamoModalFormFields';
+import { useEditarPrestamoForm } from './useEditarPrestamoForm';
 
 interface ModalEditarPrestamoProps {
   prestamo: any | null;
@@ -21,177 +22,89 @@ export function ModalEditarPrestamo({
   configTc,
   onSuccess,
 }: ModalEditarPrestamoProps) {
-  const [banco, setBanco] = useState('');
-  const [concepto, setConcepto] = useState('');
-  const [montoTotal, setMontoTotal] = useState('');
-  const [cuotasTotales, setCuotasTotales] = useState('24');
-  const [cuotaActual, setCuotaActual] = useState('1');
-  const [moneda, setMoneda] = useState<'PEN' | 'USD'>('PEN');
-  const [montoCuota, setMontoCuota] = useState('');
-  const [cuotaUSD, setCuotaUSD] = useState('');
-  const [totalUSD, setTotalUSD] = useState('');
-  const [tc, setTc] = useState(configTc.toString());
-  const [tea, setTea] = useState('14.50');
-  const [diaPago, setDiaPago] = useState('25');
-  const [mesDesde, setMesDesde] = useState(periodo);
-  const [loading, setLoading] = useState(false);
+  const form = useEditarPrestamoForm({
+    prestamo,
+    periodo,
+    configTc,
+    onClose,
+    onSuccess,
+  });
 
-  useEffect(() => {
-    if (prestamo) {
-      setBanco(prestamo.banco || '');
-      setConcepto(prestamo.concepto || '');
-      setMontoTotal(prestamo.montoTotal ? prestamo.montoTotal.toString() : '');
-      setCuotasTotales(prestamo.cuotasTotales ? prestamo.cuotasTotales.toString() : '24');
-      setCuotaActual(prestamo.cuotaActual ? prestamo.cuotaActual.toString() : '1');
-      setMontoCuota(prestamo.montoCuota ? prestamo.montoCuota.toString() : '');
-      setTea(prestamo.tasaInteresAnual ? prestamo.tasaInteresAnual.toString() : '14.50');
-      setDiaPago(prestamo.diaPago ? prestamo.diaPago.toString() : '25');
-      setMesDesde(periodo);
+  if (!prestamo || typeof document === 'undefined') return null;
 
-      const isUsd = prestamo.monedaOriginal === 'USD' || (prestamo.concepto && prestamo.concepto.includes('$'));
-      setMoneda(isUsd ? 'USD' : 'PEN');
-      if (prestamo.montoOriginal) {
-        setCuotaUSD(prestamo.montoOriginal.toString());
-      } else if (prestamo.concepto) {
-        const match = prestamo.concepto.match(/\$([0-9.]+)/);
-        setCuotaUSD(match ? match[1] : '');
-      } else {
-        setCuotaUSD('');
-      }
-      setTc(prestamo.tipoCambio ? prestamo.tipoCambio.toString() : configTc.toString());
-    }
-  }, [prestamo, periodo, configTc]);
-
-  if (!prestamo) return null;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    let cuotaSoles = parseFloat(montoCuota);
-    let conceptoFinal = concepto.trim();
-
-    if (moneda === 'USD') {
-      const usdCuota = parseFloat(cuotaUSD);
-      const tcVal = parseFloat(tc) || configTc;
-      if (isNaN(usdCuota) || usdCuota <= 0) {
-        toast.error('Ingresa la cuota en dólares');
-        return;
-      }
-      cuotaSoles = Number((usdCuota * tcVal).toFixed(2));
-      if (!conceptoFinal.includes('$')) {
-        conceptoFinal = `${conceptoFinal} ($${usdCuota} USD)`;
-      }
-    }
-
-    if (!conceptoFinal || isNaN(cuotaSoles) || cuotaSoles <= 0) {
-      toast.error('Ingresa datos válidos');
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const res = await fetch('/api/prestamos', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: prestamo.id,
-          concepto: conceptoFinal,
-          banco: banco.trim(),
-          montoTotal: montoTotal ? parseFloat(montoTotal) : undefined,
-          cuotasTotales: parseInt(cuotasTotales, 10) || undefined,
-          cuotaActual: parseInt(cuotaActual, 10) || undefined,
-          montoCuota: cuotaSoles,
-          diaPago: Math.min(31, Math.max(1, parseInt(diaPago, 10) || 25)),
-          tasaInteresAnual: parseFloat(tea),
-          mesDesde,
-        }),
-      });
-
-      if (!res.ok) throw new Error('Error al actualizar');
-      toast.success('Préstamo actualizado sin alterar pagos pasados');
-      onClose();
-      await onSuccess();
-    } catch (err: any) {
-      toast.error(err.message || 'Error al actualizar');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-foreground/25 dark:bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-card border border-border w-full max-w-lg rounded-2xl shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between pb-3 border-b border-border">
-          <h3 className="font-bold text-base text-foreground flex items-center gap-2">
-            <Pencil className="w-5 h-5 text-purple-500" />
+        <div className="flex items-center justify-between pb-3 border-b border-border/70">
+          <h3 className="font-semibold text-base text-foreground flex items-center gap-2">
+            <span className="w-8 h-8 rounded-xl bg-pastel-lavender-bg text-pastel-lavender-fg border border-pastel-lavender-border flex items-center justify-center">
+              <Pencil className="w-4 h-4" />
+            </span>
             <span>Editar Condiciones del Préstamo</span>
           </h3>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+            className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+            aria-label="Cerrar modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/30 text-xs space-y-1">
-          <div className="flex items-center gap-1.5 font-bold text-purple-400">
+        <div className="p-3 rounded-xl bg-pastel-lavender-bg border border-pastel-lavender-border text-xs space-y-1">
+          <div className="flex items-center gap-1.5 font-semibold text-pastel-lavender-fg">
             <Lock className="w-3.5 h-3.5" />
             <span>Edición No Retroactiva Garantizada</span>
           </div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Este ajuste solo afectará las cuotas pendientes a partir de {formatPeriodoLabel(mesDesde)}. Los pagos de meses anteriores permanecen intactos.
+          <p className="text-[11px] text-pastel-lavender-fg/90 leading-relaxed">
+            Este ajuste solo afectará las cuotas pendientes a partir de{' '}
+            {formatPeriodoLabel(form.mesDesde)}. Los pagos de meses anteriores permanecen intactos.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={form.handleSubmit} className="space-y-4 text-xs">
           <PrestamoModalFormFields
-            banco={banco}
-            setBanco={setBanco}
-            concepto={concepto}
-            setConcepto={setConcepto}
-            moneda={moneda}
-            setMoneda={setMoneda}
-            montoCuota={montoCuota}
-            setMontoCuota={setMontoCuota}
-            montoTotal={montoTotal}
-            setMontoTotal={setMontoTotal}
-            cuotaUSD={cuotaUSD}
-            setCuotaUSD={setCuotaUSD}
-            totalUSD={totalUSD}
-            setTotalUSD={setTotalUSD}
-            tc={tc}
-            setTc={setTc}
+            banco={form.banco}
+            setBanco={form.setBanco}
+            concepto={form.concepto}
+            setConcepto={form.setConcepto}
+            moneda={form.moneda}
+            setMoneda={form.setMoneda}
+            montoCuota={form.montoCuota}
+            setMontoCuota={form.setMontoCuota}
+            montoTotal={form.montoTotal}
+            setMontoTotal={form.setMontoTotal}
+            cuotaUSD={form.cuotaUSD}
+            setCuotaUSD={form.setCuotaUSD}
+            totalUSD={form.totalUSD}
+            setTotalUSD={form.setTotalUSD}
+            tc={form.tc}
+            setTc={form.setTc}
             configTc={configTc}
-            cuotasTotales={cuotasTotales}
-            setCuotasTotales={setCuotasTotales}
-            cuotaInicial={cuotaActual}
-            setCuotaInicial={setCuotaActual}
-            tea={tea}
-            setTea={setTea}
-            diaPago={diaPago}
-            setDiaPago={setDiaPago}
-            periodoInicio={mesDesde}
-            setPeriodoInicio={setMesDesde}
+            cuotasTotales={form.cuotasTotales}
+            setCuotasTotales={form.setCuotasTotales}
+            cuotaInicial={form.cuotaActual}
+            setCuotaInicial={form.setCuotaActual}
+            tea={form.tea}
+            setTea={form.setTea}
+            diaPago={form.diaPago}
+            setDiaPago={form.setDiaPago}
+            periodoInicio={form.mesDesde}
+            setPeriodoInicio={form.setMesDesde}
           />
 
-          <div className="pt-3 flex items-center justify-end gap-2 border-t border-border">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-muted-foreground hover:bg-secondary cursor-pointer"
-            >
+          <div className="pt-3 flex items-center justify-end gap-2 border-t border-border/70">
+            <button type="button" onClick={onClose} className="btn-secondary px-4 py-2">
               Cancelar
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold shadow-xs disabled:opacity-50 cursor-pointer"
-            >
-              {loading ? 'Guardando...' : 'Guardar Cambios'}
+            <button type="submit" disabled={form.loading} className="btn-primary px-5 py-2">
+              {form.loading ? 'Guardando...' : 'Guardar Cambios'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

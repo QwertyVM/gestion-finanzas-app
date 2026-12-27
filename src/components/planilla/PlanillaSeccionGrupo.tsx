@@ -34,8 +34,8 @@ export function PlanillaSeccionGrupo({
   return (
     <>
       {/* Fila separadora de sección neutra con acento pastel (respeta colorHex por categoría) */}
-      <tr className="bg-zinc-50 dark:bg-zinc-900 text-foreground">
-        <td className={`${PLANILLA_STICKY_COLS.medioBase} z-10 bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-3 py-2`}>
+      <tr className="bg-surface-subtle text-foreground">
+        <td className={`${PLANILLA_STICKY_COLS.medioBase} z-10 bg-surface-subtle border-r border-b border-border/60 px-3 py-2`}>
           <button
             type="button"
             onClick={() => onToggleColapsar(seccion.id)}
@@ -48,7 +48,7 @@ export function PlanillaSeccionGrupo({
               <ChevronDown className="w-3.5 h-3.5 text-muted-foreground group-hover/sec:text-foreground transition" />
             )}
             <span
-              className={`px-1.5 py-0.5 leading-none rounded-full text-[10px] font-semibold tabular-nums ${palette.countBadge}`}
+              className={`px-1.5 py-0.5 leading-none rounded-full text-[10px] font-semibold money-value ${palette.countBadge}`}
             >
               {seccion.filas.length}
             </span>
@@ -56,7 +56,7 @@ export function PlanillaSeccionGrupo({
         </td>
 
         <td
-          className={`${PLANILLA_STICKY_COLS.conceptoBase} z-10 bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-3 py-2`}
+          className={`${PLANILLA_STICKY_COLS.conceptoBase} z-10 bg-surface-subtle border-r border-b border-border/60 px-3 py-2`}
         >
           <button
             type="button"
@@ -73,7 +73,7 @@ export function PlanillaSeccionGrupo({
             <span className="text-xs font-semibold uppercase tracking-wider text-foreground/90 truncate">
               {seccion.titulo}
             </span>
-            <span className="sm:hidden ml-auto text-[10px] font-semibold tabular-nums text-muted-foreground">
+            <span className="sm:hidden ml-auto text-[10px] font-semibold money-value text-muted-foreground">
               {seccion.filas.length}
             </span>
           </button>
@@ -86,7 +86,7 @@ export function PlanillaSeccionGrupo({
               ? `Saldo pendiente por cancelar en ${seccion.titulo}`
               : undefined
           }
-          className={`${PLANILLA_STICKY_COLS.deudaBase} z-10 bg-zinc-50 dark:bg-zinc-900 border-r border-b border-border/60 px-2.5 py-2 text-right text-xs font-semibold tabular-nums whitespace-nowrap`}
+          className={`${PLANILLA_STICKY_COLS.deudaBase} z-10 bg-surface-subtle border-r border-b border-border/60 px-2.5 py-2 text-right text-xs font-semibold money-value whitespace-nowrap`}
         >
           {seccion.deudaRestanteTotal > 0 ? (
             <span className="inline-flex items-baseline text-foreground/90">
@@ -101,7 +101,7 @@ export function PlanillaSeccionGrupo({
           return (
             <td
               key={col.id}
-              className="border-r border-b border-border/45 px-3 py-2 text-right text-xs font-semibold tabular-nums text-foreground/85"
+              className="border-r border-b border-border/45 px-3 py-2 text-right text-xs font-semibold money-value text-foreground/85"
             >
               {subtotal > 0 ? (
                 <span className="inline-flex items-baseline whitespace-nowrap">

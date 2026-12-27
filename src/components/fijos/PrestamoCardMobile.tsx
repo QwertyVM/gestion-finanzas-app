@@ -3,6 +3,7 @@
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
 import { DetalleItemData } from '@/components/modals/ModalDetalleGasto';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Pencil, Trash2 } from 'lucide-react';
 
 interface PrestamoCardMobileProps {
@@ -55,10 +56,10 @@ export function PrestamoCardMobile({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200/50">
+            <StatusBadge tone="lavender" size="xs">
               {p.banco}
-            </span>
-            <span className="text-[11px] text-muted-foreground font-mono">
+            </StatusBadge>
+            <span className="text-[11px] text-muted-foreground money-value">
               {p.tasaInteresAnual}% TEA
             </span>
             <span className="text-[10px] text-muted-foreground">
@@ -71,19 +72,19 @@ export function PrestamoCardMobile({
         <div className="text-right shrink-0">
           {isUSD ? (
             <div>
-              <span className="font-mono font-bold text-xs sm:text-sm text-foreground tabular-nums flex items-center justify-end gap-1">
+              <span className="money-value font-bold text-xs sm:text-sm text-foreground flex items-center justify-end gap-1">
                 ${cuotaUSD.toFixed(2)}
-                <span className="text-[9px] font-sans px-1 py-0.2 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <StatusBadge tone="mint" size="xs">
                   USD
-                </span>
+                </StatusBadge>
               </span>
-              <span className="text-[10px] text-muted-foreground block font-mono">
+              <span className="text-[10px] text-muted-foreground block money-value">
                 ≈ {formatMoney(p.montoCuota, moneda)}
               </span>
             </div>
           ) : (
             <div>
-              <span className="font-mono font-bold text-xs sm:text-sm text-foreground tabular-nums block">
+              <span className="money-value font-bold text-xs sm:text-sm text-foreground block">
                 {formatMoney(p.montoCuota, moneda)}
               </span>
               <span className="text-[10px] text-muted-foreground block">cuota base</span>
@@ -98,16 +99,14 @@ export function PrestamoCardMobile({
           <span>
             Cuota {p.cuotaActual} de {p.cuotasTotales}
           </span>
-          <span className={`font-semibold ${esCompletado ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`}>
+          <span className={`font-semibold ${esCompletado ? 'text-pastel-mint-fg' : 'text-foreground'}`}>
             {esCompletado ? '100% Amortizado' : `${progreso}% amortizado`}
           </span>
         </div>
         <div className="w-full bg-muted/80 rounded-full h-1.5 overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${
-              esCompletado
-                ? 'bg-emerald-500 dark:bg-emerald-400'
-                : 'bg-purple-600 dark:bg-purple-500'
+              esCompletado ? 'bg-pastel-mint-fg' : 'bg-pastel-lavender-fg'
             }`}
             style={{ width: `${Math.min(progreso, 100)}%` }}
           />
@@ -115,8 +114,8 @@ export function PrestamoCardMobile({
       </div>
 
       {/* Fila 3: Acciones Base */}
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/30" onClick={(e) => e.stopPropagation()}>
-        <span className="text-[10px] text-muted-foreground font-mono">
+      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/35" onClick={(e) => e.stopPropagation()}>
+        <span className="text-[10px] text-muted-foreground money-value">
           Total: {p.montoTotal ? formatMoney(p.montoTotal, moneda) : '—'}
         </span>
 
@@ -124,7 +123,7 @@ export function PrestamoCardMobile({
           <button
             type="button"
             onClick={() => onEditarBase(p)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition"
+            className="btn-secondary px-2.5 py-1"
             title="Editar condiciones del préstamo"
           >
             <Pencil className="w-3 h-3" />
@@ -134,7 +133,7 @@ export function PrestamoCardMobile({
           <button
             type="button"
             onClick={() => onEliminar(p.id, p.concepto)}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-rose-500 transition"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-pastel-rose-fg hover:bg-pastel-rose-bg transition cursor-pointer"
             title="Eliminar préstamo base"
           >
             <Trash2 className="w-3.5 h-3.5" />

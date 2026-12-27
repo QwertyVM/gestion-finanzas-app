@@ -20,34 +20,30 @@ const STATUS_STYLE: Record<
 > = {
   PAGADO: {
     headerBg: 'bg-[var(--sheet-status-pagado-bg)]',
-    borderTop: 'border-t-[3px] border-t-emerald-500',
-    titleText: 'text-emerald-950 dark:text-emerald-200',
-    pillClass:
-      'bg-emerald-100/90 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-700/60',
+    borderTop: 'border-t-[3px] border-t-pastel-mint-fg',
+    titleText: 'text-pastel-mint-fg',
+    pillClass: 'bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border',
     icon: CheckCircle2,
   },
   EN_PLAZO: {
     headerBg: 'bg-[var(--sheet-status-plazo-bg)]',
-    borderTop: 'border-t-[3px] border-t-amber-400 dark:border-t-amber-500',
-    titleText: 'text-amber-950 dark:text-amber-200',
-    pillClass:
-      'bg-amber-100/90 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 border border-amber-200/80 dark:border-amber-700/60',
+    borderTop: 'border-t-[3px] border-t-pastel-amber-fg',
+    titleText: 'text-pastel-amber-fg',
+    pillClass: 'bg-pastel-amber-bg text-pastel-amber-fg border border-pastel-amber-border',
     icon: Clock,
   },
   ATRASADO: {
     headerBg: 'bg-[var(--sheet-status-atrasado-bg)]',
-    borderTop: 'border-t-[3px] border-t-rose-500',
-    titleText: 'text-rose-950 dark:text-rose-200',
-    pillClass:
-      'bg-rose-100/90 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200 border border-rose-200/80 dark:border-rose-700/60',
+    borderTop: 'border-t-[3px] border-t-pastel-rose-fg',
+    titleText: 'text-pastel-rose-fg',
+    pillClass: 'bg-pastel-rose-bg text-pastel-rose-fg border border-pastel-rose-border',
     icon: AlertCircle,
   },
   PROXIMO: {
     headerBg: 'bg-[var(--sheet-status-proximo-bg)]',
-    borderTop: 'border-t-[3px] border-t-zinc-300 dark:border-t-zinc-700',
-    titleText: 'text-zinc-700 dark:text-zinc-300',
-    pillClass:
-      'bg-zinc-200/75 text-zinc-600 dark:bg-zinc-800/80 dark:text-zinc-400 border border-zinc-300/70 dark:border-zinc-700/70',
+    borderTop: 'border-t-[3px] border-t-border',
+    titleText: 'text-muted-foreground',
+    pillClass: 'bg-muted text-muted-foreground border border-border/80',
     icon: MinusCircle,
   },
 };
@@ -67,12 +63,10 @@ export function PlanillaColumnaHeaderCell({ col }: PlanillaColumnaHeaderCellProp
       <div
         className={`flex items-center justify-center gap-1 text-xs font-semibold tracking-wide uppercase ${style.titleText}`}
       >
-        {esExtra && (
-          <Sparkles className="w-3 h-3 text-amber-500 dark:text-amber-400 shrink-0" />
-        )}
+        {esExtra && <Sparkles className="w-3 h-3 text-pastel-amber-fg shrink-0" />}
         <span>{col.label}</span>
         {col.esPeriodoActual && (
-          <span className="px-1.5 py-0.5 rounded-full bg-sky-600 text-white dark:bg-sky-500 dark:text-zinc-950 text-[9px] font-bold leading-none tracking-wider shrink-0">
+          <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold leading-none tracking-wider shrink-0">
             ACTUAL
           </span>
         )}

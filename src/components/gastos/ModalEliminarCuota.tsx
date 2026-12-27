@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { formatMoney, formatPeriodoLabel } from '@/lib/utils';
 import { AlertTriangle, Trash2 } from 'lucide-react';
 
@@ -23,13 +24,13 @@ export function ModalEliminarCuota({
   onEliminarSoloMes,
   onEliminarTodaLaSerie,
 }: ModalEliminarCuotaProps) {
-  if (!gasto) return null;
+  if (!gasto || typeof document === 'undefined') return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-foreground/25 dark:bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-card border border-border w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-200">
         <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl bg-rose-500/10 text-rose-500 border border-rose-500/20">
+          <div className="p-3 rounded-2xl bg-pastel-rose-bg text-pastel-rose-fg border border-pastel-rose-border">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
@@ -42,8 +43,8 @@ export function ModalEliminarCuota({
           </div>
         </div>
 
-        <p className="text-xs text-foreground/90 leading-relaxed bg-secondary/40 p-3 rounded-xl border border-border">
-          Este gasto forma parte de una compra en <strong>{gasto.totalCuotas} cuotas</strong> ({formatMoney(gasto.monto, moneda)}/mes). ¿Qué deseas eliminar?
+        <p className="text-xs text-foreground/90 leading-relaxed bg-surface-subtle p-3 rounded-xl border border-border/70">
+          Este gasto forma parte de una compra en <strong>{gasto.totalCuotas} cuotas</strong> (<span className="money-value">{formatMoney(gasto.monto, moneda)}</span>/mes). ¿Qué deseas eliminar?
         </p>
 
         <div className="space-y-2 pt-1">
@@ -51,7 +52,7 @@ export function ModalEliminarCuota({
             type="button"
             disabled={eliminando}
             onClick={onEliminarSoloMes}
-            className="w-full py-2.5 px-4 rounded-xl border border-border hover:bg-secondary text-foreground text-xs font-semibold flex items-center justify-between transition disabled:opacity-50"
+            className="w-full py-2.5 px-4 rounded-xl border border-border hover:bg-muted/60 text-foreground text-xs font-semibold flex items-center justify-between transition disabled:opacity-50 cursor-pointer"
           >
             <span>Eliminar SOLO la cuota de este mes ({formatPeriodoLabel(periodo)})</span>
             <span className="text-[10px] text-muted-foreground font-normal">Conserva los demás meses</span>
@@ -61,13 +62,13 @@ export function ModalEliminarCuota({
             type="button"
             disabled={eliminando}
             onClick={onEliminarTodaLaSerie}
-            className="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-between shadow-xs transition disabled:opacity-50"
+            className="w-full py-2.5 px-4 rounded-xl bg-destructive hover:opacity-95 text-destructive-foreground text-xs font-bold flex items-center justify-between shadow-xs transition disabled:opacity-50 cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Trash2 className="w-4 h-4" />
               <span>Eliminar TODA la compra completa</span>
             </div>
-            <span className="text-[10px] text-rose-100 font-medium">Todas las cuotas de todos los meses</span>
+            <span className="text-[10px] opacity-85 font-medium">Todas las cuotas de todos los meses</span>
           </button>
         </div>
 
@@ -76,12 +77,13 @@ export function ModalEliminarCuota({
             type="button"
             disabled={eliminando}
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition"
+            className="btn-secondary px-4 py-2"
           >
             Cancelar
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

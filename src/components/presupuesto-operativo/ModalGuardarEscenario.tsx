@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Sparkles, X, Check } from 'lucide-react';
 
 interface ModalGuardarEscenarioProps {
@@ -16,9 +17,9 @@ export function ModalGuardarEscenario({
 }: ModalGuardarEscenarioProps) {
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
-  const [icono, setIcono] = useState('Sparkles');
+  const [icono] = useState('Sparkles');
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,12 +30,12 @@ export function ModalGuardarEscenario({
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="w-full max-w-sm bg-card border border-border/80 rounded-2xl p-5 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-border/60">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+        <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-pastel-indigo-bg text-pastel-indigo-fg border border-pastel-indigo-border flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -45,7 +46,7 @@ export function ModalGuardarEscenario({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+            className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -62,7 +63,7 @@ export function ModalGuardarEscenario({
               placeholder="Ej: Verano / Vacaciones, Mes Austero"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
+              className="w-full text-xs px-3 py-2 rounded-xl border border-input bg-background text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/40"
             />
           </div>
 
@@ -75,22 +76,18 @@ export function ModalGuardarEscenario({
               placeholder="Ej: Reduce ocio y prioriza despensa para viajes"
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
+              className="w-full text-xs px-3 py-2 rounded-xl border border-input bg-background text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/40"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
-            >
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60">
+            <button type="button" onClick={onClose} className="btn-secondary px-3 py-1.5">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={!nombre.trim()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold hover:opacity-90 disabled:opacity-40 cursor-pointer"
+              className="btn-primary px-3.5 py-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Guardar Preset</span>
@@ -98,6 +95,7 @@ export function ModalGuardarEscenario({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

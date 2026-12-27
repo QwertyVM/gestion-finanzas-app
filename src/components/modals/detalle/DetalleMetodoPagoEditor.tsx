@@ -35,10 +35,10 @@ export function DetalleMetodoPagoEditor({
         <button
           type="button"
           onClick={() => onChangeMetodoSel('EFECTIVO_DEBITO')}
-          className={`py-1.5 px-2 rounded-lg text-center text-xs font-medium border transition ${
+          className={`py-1.5 px-2 rounded-lg text-center text-xs font-medium border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             metodoSel === 'EFECTIVO_DEBITO'
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-300 font-semibold'
-              : 'bg-muted/40 border-border text-muted-foreground hover:text-foreground'
+              ? 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border font-semibold'
+              : 'bg-surface-subtle border-border text-muted-foreground hover:text-foreground'
           }`}
         >
           Efectivo
@@ -46,10 +46,10 @@ export function DetalleMetodoPagoEditor({
         <button
           type="button"
           onClick={() => onChangeMetodoSel('TRANSFERENCIA')}
-          className={`py-1.5 px-2 rounded-lg text-center text-xs font-medium border transition ${
+          className={`py-1.5 px-2 rounded-lg text-center text-xs font-medium border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             metodoSel === 'TRANSFERENCIA'
-              ? 'bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300 border-cyan-300 font-semibold'
-              : 'bg-muted/40 border-border text-muted-foreground hover:text-foreground'
+              ? 'bg-pastel-sky-bg text-pastel-sky-fg border-pastel-sky-border font-semibold'
+              : 'bg-surface-subtle border-border text-muted-foreground hover:text-foreground'
           }`}
         >
           Transferencia
@@ -57,10 +57,10 @@ export function DetalleMetodoPagoEditor({
         <button
           type="button"
           onClick={() => onChangeMetodoSel('TARJETA_CREDITO')}
-          className={`py-1.5 px-2 rounded-lg text-center text-xs font-medium border transition ${
+          className={`py-1.5 px-2 rounded-lg text-center text-xs font-medium border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             metodoSel === 'TARJETA_CREDITO'
-              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-300 font-semibold'
-              : 'bg-muted/40 border-border text-muted-foreground hover:text-foreground'
+              ? 'bg-pastel-indigo-bg text-pastel-indigo-fg border-pastel-indigo-border font-semibold'
+              : 'bg-surface-subtle border-border text-muted-foreground hover:text-foreground'
           }`}
         >
           Tarjeta
@@ -71,7 +71,7 @@ export function DetalleMetodoPagoEditor({
         <select
           value={tarjetaSel}
           onChange={(e) => onChangeTarjetaSel(e.target.value)}
-          className="w-full px-2.5 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground outline-none"
+          className="w-full px-2.5 py-1.5 rounded-lg bg-surface-subtle/60 border border-input text-xs text-foreground outline-none focus:ring-2 focus:ring-ring"
         >
           {tarjetas.map((t) => (
             <option key={t.id} value={t.id}>
@@ -87,26 +87,17 @@ export function DetalleMetodoPagoEditor({
             type="checkbox"
             checked={aplicarFuturos}
             onChange={(e) => onChangeAplicarFuturos?.(e.target.checked)}
-            className="rounded border-border"
+            className="rounded border-input text-primary focus:ring-ring"
           />
           <span>Aplicar también a meses futuros</span>
         </label>
       )}
 
       <div className="flex items-center justify-end gap-1.5 pt-1">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-2.5 py-1 rounded text-[11px] text-muted-foreground hover:text-foreground"
-        >
+        <button type="button" onClick={onCancel} className="btn-secondary px-2.5 py-1 text-[11px]">
           Cancelar
         </button>
-        <button
-          type="button"
-          disabled={savingMetodo}
-          onClick={onSave}
-          className="px-3 py-1 rounded-md bg-foreground text-background text-[11px] font-semibold hover:opacity-90 disabled:opacity-50"
-        >
+        <button type="button" disabled={savingMetodo} onClick={onSave} className="btn-primary px-3 py-1 text-[11px]">
           {savingMetodo ? 'Guardando...' : 'Guardar'}
         </button>
       </div>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
 import { GripVertical, CheckSquare, Square } from 'lucide-react';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { SeccionEgresoDetalleCell } from './SeccionEgresoDetalleCell';
 import { SeccionEgresoAcciones } from './SeccionEgresoAcciones';
 
@@ -50,8 +51,10 @@ export function SeccionEgresoFila({
 
   const subtextoLimpio = showCuotaColumn
     ? esPrestamo
-      ? (item.banco || item.subtexto?.replace(/Cuota\s+\d+\/\d+\s*·?\s*/i, '').replace(/\s*\([^)]*\)/, '') || '')
-      : (item.tarjetaNombre || item.subtexto?.replace(/·?\s*Cuota\s+\d+\/\d+/i, '') || '')
+      ? item.banco ||
+        item.subtexto?.replace(/Cuota\s+\d+\/\d+\s*·?\s*/i, '').replace(/\s*\([^)]*\)/, '') ||
+        ''
+      : item.tarjetaNombre || item.subtexto?.replace(/·?\s*Cuota\s+\d+\/\d+/i, '') || ''
     : item.subtexto;
 
   return (
@@ -63,11 +66,12 @@ export function SeccionEgresoFila({
       onDragEnd={onDragEnd}
       onDrop={(e) => onDrop(item.id, e)}
       onClick={() => onSelectItem(item)}
-      className={`group transition-colors cursor-pointer hover:bg-muted/30 dark:hover:bg-muted/20 ${isSelected ? 'bg-muted/50' : ''
-        } ${dragOverId === item.id ? 'border-t-2 border-t-primary bg-primary/10' : ''} ${draggedId === item.id ? 'opacity-40' : ''
-        }`}
+      className={`group transition-colors cursor-pointer hover:bg-muted/35 ${
+        isSelected ? 'bg-primary-soft/35' : ''
+      } ${dragOverId === item.id ? 'border-t-2 border-t-primary bg-primary/10' : ''} ${
+        draggedId === item.id ? 'opacity-40' : ''
+      }`}
     >
-      {/* 1. Drag Handle */}
       <td
         className="py-2.5 pl-4 pr-1 text-center cursor-grab active:cursor-grabbing text-muted-foreground/30 group-hover:text-muted-foreground transition-colors"
         onClick={(e) => e.stopPropagation()}
@@ -76,23 +80,21 @@ export function SeccionEgresoFila({
         <GripVertical className="w-3.5 h-3.5 mx-auto" />
       </td>
 
-      {/* 2. Checkbox */}
       <td className="py-2.5 px-1 text-center" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={() => onToggleSelectGasto(item.id, item.monto)}
-          className="text-muted-foreground/60 hover:text-foreground transition p-0.5 inline-flex"
+          className="text-muted-foreground/60 hover:text-foreground transition p-0.5 inline-flex cursor-pointer"
           aria-label={isSelected ? `Deseleccionar ${item.concepto}` : `Seleccionar ${item.concepto}`}
         >
           {isSelected ? (
-            <CheckSquare className="w-3.5 h-3.5 text-foreground" />
+            <CheckSquare className="w-3.5 h-3.5 text-primary" />
           ) : (
             <Square className="w-3.5 h-3.5" />
           )}
         </button>
       </td>
 
-      {/* 3. Concepto & Detalle */}
       <SeccionEgresoDetalleCell
         item={item}
         subtextoLimpio={subtextoLimpio}
@@ -100,58 +102,47 @@ export function SeccionEgresoFila({
         onAsignarIngreso={onAsignarIngreso}
       />
 
-      {/* 4. Cuota */}
       {showCuotaColumn && (
         <td className="py-2.5 px-2 text-center whitespace-nowrap">
           {item.cuotaActual ? (
-            <span
-              className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold font-mono border ${esPrestamo
-                  ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200/80 dark:border-purple-800/40'
-                  : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/40'
-                }`}
+            <StatusBadge
+              tone={esPrestamo ? 'lavender' : 'indigo'}
+              size="sm"
+              className="money-value rounded-md"
             >
               Cuota {item.cuotaActual} de {cuotaTotal}
-            </span>
+            </StatusBadge>
           ) : (
             <span className="text-muted-foreground/40 text-xs">—</span>
           )}
         </td>
       )}
 
-      {/* 5. Estado: Badge semántico interactivo de 1 Clic */}
       <td className="py-2.5 px-2 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
-          onClick={() => {
-            const nuevo = isPagado ? 'PENDIENTE' : 'PAGADO';
-            onToggleEstadoItem(item, nuevo);
-          }}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition-all active:scale-95 cursor-pointer hover:opacity-90 ${
+          onClick={() => onToggleEstadoItem(item, isPagado ? 'PENDIENTE' : 'PAGADO')}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition-all active:scale-95 cursor-pointer hover:opacity-85 ${
             isAdelantado
-              ? 'bg-indigo-50/90 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-300/80 dark:border-indigo-800/50'
+              ? 'bg-pastel-lavender-bg text-pastel-lavender-fg border-pastel-lavender-border'
               : isPagado
-              ? 'bg-emerald-50/90 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-800/50'
-              : 'bg-amber-50/90 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border-amber-300/80 dark:border-amber-800/50'
+                ? 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border'
+                : 'bg-pastel-amber-bg text-pastel-amber-fg border-pastel-amber-border'
           }`}
           title={isPagado ? 'Click para marcar como Pendiente' : 'Click para marcar como Pagado'}
         >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isAdelantado ? 'bg-indigo-500' : isPagado ? 'bg-emerald-500' : 'bg-amber-500'
-            }`}
-          />
+          <span className="w-1.5 h-1.5 rounded-full bg-current" />
           <span>{isAdelantado ? 'Adelantado' : isPagado ? 'Pagado' : 'Pendiente'}</span>
         </button>
       </td>
 
-      {/* 6. Soles (S/) */}
-      <td className="py-2.5 px-3 text-right whitespace-nowrap font-mono tabular-nums">
+      <td className="py-2.5 px-3 text-right whitespace-nowrap money-value">
         {item.monedaOriginal === 'USD' ? (
           <span
-            className="text-muted-foreground/70 font-normal text-xs inline-flex items-center gap-0.5 justify-end"
+            className="text-muted-foreground font-normal text-xs inline-flex items-center gap-0.5 justify-end"
             title={`Equivalente al TC ${item.tipoCambio || 4.0}`}
           >
-            <span className="text-[10px] text-muted-foreground/50">≈</span>
+            <span className="text-[10px] text-muted-foreground/60">≈</span>
             {formatMoney(item.monto, moneda)}
           </span>
         ) : (
@@ -161,12 +152,13 @@ export function SeccionEgresoFila({
         )}
       </td>
 
-      {/* 7. Dólares ($) */}
-      <td className="py-2.5 px-3 text-right whitespace-nowrap font-mono tabular-nums">
+      <td className="py-2.5 px-3 text-right whitespace-nowrap money-value">
         {item.monedaOriginal === 'USD' ? (
           <span className="font-bold text-foreground text-xs sm:text-sm">
             {formatMoney(
-              item.montoOriginal != null ? item.montoOriginal : item.monto / (item.tipoCambio || 4.0),
+              item.montoOriginal != null
+                ? item.montoOriginal
+                : item.monto / (item.tipoCambio || 4.0),
               '$'
             )}
           </span>
@@ -175,13 +167,12 @@ export function SeccionEgresoFila({
         )}
       </td>
 
-      {/* 8. Acción */}
-          <SeccionEgresoAcciones
-            item={item}
-            isPagado={isPagado}
-            isAdelantado={isAdelantado}
-            onToggleEstadoItem={onToggleEstadoItem}
-          />
-        </tr>
-        );
+      <SeccionEgresoAcciones
+        item={item}
+        isPagado={isPagado}
+        isAdelantado={isAdelantado}
+        onToggleEstadoItem={onToggleEstadoItem}
+      />
+    </tr>
+  );
 }

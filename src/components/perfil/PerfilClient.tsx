@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useFinanzas } from '@/context/FinanzasContext';
 import { PerfilHeaderCard } from './PerfilHeaderCard';
 import { PerfilParametrosForm } from './PerfilParametrosForm';
+import { PageHeader } from '@/components/common/PageHeader';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
@@ -98,15 +99,11 @@ export function PerfilClient() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
-          Mi Perfil
-        </h1>
-        <p className="text-xs text-muted-foreground">
-          Información de tu cuenta, identidad y parámetros de cálculo financiero.
-        </p>
-      </div>
+    <div className="max-w-5xl mx-auto space-y-6 pb-12">
+      <PageHeader
+        title="Mi Perfil"
+        description="Información de tu cuenta, identidad y parámetros de cálculo financiero."
+      />
 
       <PerfilHeaderCard usuario={usuarioActual} />
 

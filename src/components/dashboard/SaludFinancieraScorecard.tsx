@@ -4,191 +4,149 @@ import React from 'react';
 import type { SaludFinancieraKPIs } from '@/lib/finanzas-service';
 import { formatMoney } from '@/lib/utils';
 import { Scale, PiggyBank, CreditCard, AlertTriangle } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { StatusBadge, type PastelTone } from '@/components/common/StatusBadge';
 
 interface SaludFinancieraScorecardProps {
   salud?: SaludFinancieraKPIs;
   moneda: string;
 }
 
+const getBadgeTone = (estado: string): PastelTone => {
+  switch (estado) {
+    case 'OPTIMO':
+    case 'FLEXIBLE':
+    case 'SALUDABLE':
+    case 'SUPERAVIT':
+      return 'mint';
+    case 'PRECAUCION':
+    case 'MODERADO':
+    case 'CUMPLIDO':
+      return 'amber';
+    default:
+      return 'rose';
+  }
+};
+
 export function SaludFinancieraScorecard({ salud, moneda }: SaludFinancieraScorecardProps) {
   if (!salud) return null;
 
   const { dti, rigidez, ahorro, dependenciaCredito } = salud;
-
-  const badgeColor = (estado: string) => {
-    switch (estado) {
-      case 'OPTIMO':
-      case 'FLEXIBLE':
-      case 'SALUDABLE':
-      case 'SUPERAVIT':
-        return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
-      case 'PRECAUCION':
-      case 'MODERADO':
-      case 'CUMPLIDO':
-        return 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25';
-      case 'CRITICO':
-      case 'DEFICIT':
-      case 'ALTO':
-      default:
-        return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25';
-    }
-  };
-
   const esSaludGlobalOptima = dti.estado === 'OPTIMO' && rigidez.estado !== 'CRITICO';
+
+  const ratios = [
+    {
+      key: 'dti',
+      icon: <Scale className="w-3.5 h-3.5 text-primary" />,
+      label: 'Endeudamiento (DTI)',
+      title: 'Debt to Income: Porcentaje de tus ingresos destinado al pago de préstamos y cuotas',
+      badge: dti.label,
+      tone: getBadgeTone(dti.estado),
+      porcentaje: dti.porcentaje,
+      metaLabel: 'Límite: < 30%',
+      barWidth: Math.min(100, (dti.porcentaje / 40) * 100),
+      barColor: dti.porcentaje > 35 ? 'bg-pastel-rose-fg' : dti.porcentaje > 25 ? 'bg-pastel-amber-fg' : 'bg-pastel-mint-fg',
+      footerLabel: 'Deudas del mes:',
+      footerValue: formatMoney(dti.totalDeudas, moneda),
+    },
+    {
+      key: 'rigidez',
+      icon: <AlertTriangle className="w-3.5 h-3.5 text-pastel-amber-fg" />,
+      label: 'Rigidez de Flujo',
+      title: 'Porcentaje de tus ingresos atado a gastos fijos y deudas que no puedes cancelar de inmediato',
+      badge: rigidez.label,
+      tone: getBadgeTone(rigidez.estado),
+      porcentaje: rigidez.porcentaje,
+      metaLabel: 'Límite: < 65%',
+      barWidth: Math.min(100, (rigidez.porcentaje / 80) * 100),
+      barColor: rigidez.porcentaje > 75 ? 'bg-pastel-rose-fg' : rigidez.porcentaje > 65 ? 'bg-pastel-amber-fg' : 'bg-pastel-mint-fg',
+      footerLabel: 'Comprometido:',
+      footerValue: formatMoney(rigidez.totalComprometido, moneda),
+    },
+    {
+      key: 'ahorro',
+      icon: <PiggyBank className="w-3.5 h-3.5 text-pastel-mint-fg" />,
+      label: 'Tasa de Ahorro',
+      badge: ahorro.estado === 'SUPERAVIT' ? 'Superávit' : ahorro.estado === 'CUMPLIDO' ? 'Cumplido' : 'Déficit',
+      tone: getBadgeTone(ahorro.estado),
+      porcentaje: ahorro.tasaAhorro,
+      metaLabel: `Meta: ${formatMoney(ahorro.metaAhorro, moneda)}`,
+      barWidth: Math.min(100, Math.max(0, ahorro.tasaAhorro)),
+      barColor: 'bg-pastel-mint-fg',
+      footerLabel: 'Disponible neto:',
+      footerValue: formatMoney(ahorro.disponibleNeto, moneda),
+    },
+    {
+      key: 'tc',
+      icon: <CreditCard className="w-3.5 h-3.5 text-pastel-indigo-fg" />,
+      label: 'Uso de Tarjeta (TC)',
+      badge: dependenciaCredito.label,
+      tone: getBadgeTone(dependenciaCredito.estado),
+      porcentaje: dependenciaCredito.porcentaje,
+      metaLabel: 'del egreso total',
+      barWidth: Math.min(100, dependenciaCredito.porcentaje),
+      barColor: dependenciaCredito.porcentaje > 70 ? 'bg-pastel-amber-fg' : 'bg-pastel-indigo-fg',
+      footerLabel: 'Efectivo/Débito:',
+      footerValue: formatMoney(dependenciaCredito.totalDebitoEfectivo, moneda),
+    },
+  ];
 
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Ratios Financieros Clave (Banca & Consultoría)
+            Ratios Financieros Clave (Banca &amp; Consultoría)
           </h2>
-          <span
-            className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
-              esSaludGlobalOptima
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-            }`}
+          <StatusBadge
+            tone={esSaludGlobalOptima ? 'mint' : 'amber'}
+            size="xs"
+            dot
+            className="uppercase tracking-wider"
           >
-            {esSaludGlobalOptima ? '● Salud Financiera Estable' : '▲ Monitoreo de Alerta'}
-          </span>
+            {esSaludGlobalOptima ? 'Salud Financiera Estable' : 'Monitoreo de Alerta'}
+          </StatusBadge>
         </div>
         <span className="text-[11px] text-muted-foreground font-medium">Metas bancarias recomendadas</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {/* 1. DTI */}
-        <div className="bg-card border border-border/80 rounded-2xl p-4 shadow-2xs space-y-3 hover:border-border transition-all">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5" title="Debt to Income: Porcentaje de tus ingresos destinado al pago de préstamos y cuotas">
-              <Scale className="w-3.5 h-3.5 text-primary" />
-              <span>Endeudamiento (DTI)</span>
-            </span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${badgeColor(dti.estado)}`}>
-              {dti.label}
-            </span>
-          </div>
+        {ratios.map((item) => (
+          <SurfaceCard key={item.key} variant="interactive" padding="sm" className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="text-xs text-muted-foreground font-medium flex items-center gap-1.5"
+                title={item.title}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </span>
+              <StatusBadge tone={item.tone} size="xs">
+                {item.badge}
+              </StatusBadge>
+            </div>
 
-          <div className="space-y-1">
-            <div className="flex items-baseline justify-between">
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-nums">
-                {dti.porcentaje}%
+            <div className="space-y-1">
+              <div className="flex items-baseline justify-between">
+                <div className="text-2xl font-bold text-foreground money-value">
+                  {item.porcentaje}%
+                </div>
+                <span className="text-[11px] text-muted-foreground font-medium">{item.metaLabel}</span>
               </div>
-              <span className="text-[11px] text-muted-foreground font-medium">Límite: &lt; 30%</span>
-            </div>
-            {/* Micro barra de ratio */}
-            <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
-              <div 
-                style={{ width: `${Math.min(100, (dti.porcentaje / 40) * 100)}%` }} 
-                className={`h-full rounded-full ${dti.porcentaje > 35 ? 'bg-rose-500' : dti.porcentaje > 25 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-              />
-            </div>
-          </div>
-
-          <div className="text-[11px] text-muted-foreground pt-1.5 border-t border-border/50 flex justify-between">
-            <span>Deudas del mes:</span>
-            <span className="font-mono font-semibold text-foreground">{formatMoney(dti.totalDeudas, moneda)}</span>
-          </div>
-        </div>
-
-        {/* 2. Rigidez Financiera */}
-        <div className="bg-card border border-border/80 rounded-2xl p-4 shadow-2xs space-y-3 hover:border-border transition-all">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5" title="Porcentaje de tus ingresos atado a gastos fijos y deudas que no puedes cancelar de inmediato">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-              <span>Rigidez de Flujo</span>
-            </span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${badgeColor(rigidez.estado)}`}>
-              {rigidez.label}
-            </span>
-          </div>
-
-          <div className="space-y-1">
-            <div className="flex items-baseline justify-between">
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-nums">
-                {rigidez.porcentaje}%
+              <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
+                <div
+                  style={{ width: `${item.barWidth}%` }}
+                  className={`h-full rounded-full transition-all ${item.barColor}`}
+                />
               </div>
-              <span className="text-[11px] text-muted-foreground font-medium">Límite: &lt; 65%</span>
             </div>
-            <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
-              <div 
-                style={{ width: `${Math.min(100, (rigidez.porcentaje / 80) * 100)}%` }} 
-                className={`h-full rounded-full ${rigidez.porcentaje > 75 ? 'bg-rose-500' : rigidez.porcentaje > 65 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-              />
+
+            <div className="text-[11px] text-muted-foreground pt-1.5 border-t border-border/50 flex justify-between">
+              <span>{item.footerLabel}</span>
+              <span className="money-value font-semibold text-foreground">{item.footerValue}</span>
             </div>
-          </div>
-
-          <div className="text-[11px] text-muted-foreground pt-1.5 border-t border-border/50 flex justify-between">
-            <span>Comprometido:</span>
-            <span className="font-mono font-semibold text-foreground">{formatMoney(rigidez.totalComprometido, moneda)}</span>
-          </div>
-        </div>
-
-        {/* 3. Tasa de Ahorro */}
-        <div className="bg-card border border-border/80 rounded-2xl p-4 shadow-2xs space-y-3 hover:border-border transition-all">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-              <PiggyBank className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Tasa de Ahorro</span>
-            </span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${badgeColor(ahorro.estado)}`}>
-              {ahorro.estado === 'SUPERAVIT' ? 'Superávit' : ahorro.estado === 'CUMPLIDO' ? 'Cumplido' : 'Déficit'}
-            </span>
-          </div>
-
-          <div className="space-y-1">
-            <div className="flex items-baseline justify-between">
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-nums">
-                {ahorro.tasaAhorro}%
-              </div>
-              <span className="text-[11px] text-muted-foreground font-medium">Meta: {formatMoney(ahorro.metaAhorro, moneda)}</span>
-            </div>
-            <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
-              <div 
-                style={{ width: `${Math.min(100, Math.max(0, ahorro.tasaAhorro))}%` }} 
-                className="h-full rounded-full bg-emerald-500"
-              />
-            </div>
-          </div>
-
-          <div className="text-[11px] text-muted-foreground pt-1.5 border-t border-border/50 flex justify-between">
-            <span>Disponible neto:</span>
-            <span className="font-mono font-semibold text-foreground">{formatMoney(ahorro.disponibleNeto, moneda)}</span>
-          </div>
-        </div>
-
-        {/* 4. Dependencia Tarjeta de Crédito */}
-        <div className="bg-card border border-border/80 rounded-2xl p-4 shadow-2xs space-y-3 hover:border-border transition-all">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-              <CreditCard className="w-3.5 h-3.5 text-indigo-500" />
-              <span>Uso de Tarjeta (TC)</span>
-            </span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${badgeColor(dependenciaCredito.estado)}`}>
-              {dependenciaCredito.label}
-            </span>
-          </div>
-
-          <div className="space-y-1">
-            <div className="flex items-baseline justify-between">
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-nums">
-                {dependenciaCredito.porcentaje}%
-              </div>
-              <span className="text-[11px] text-muted-foreground font-medium">del egreso total</span>
-            </div>
-            <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
-              <div 
-                style={{ width: `${Math.min(100, dependenciaCredito.porcentaje)}%` }} 
-                className={`h-full rounded-full ${dependenciaCredito.porcentaje > 70 ? 'bg-amber-500' : 'bg-indigo-500'}`}
-              />
-            </div>
-          </div>
-
-          <div className="text-[11px] text-muted-foreground pt-1.5 border-t border-border/50 flex justify-between">
-            <span>Efectivo/Débito:</span>
-            <span className="font-mono font-semibold text-foreground">{formatMoney(dependenciaCredito.totalDebitoEfectivo, moneda)}</span>
-          </div>
-        </div>
+          </SurfaceCard>
+        ))}
       </div>
     </div>
   );

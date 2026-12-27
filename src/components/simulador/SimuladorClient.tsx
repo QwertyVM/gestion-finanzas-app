@@ -6,6 +6,7 @@ import { simularPrepago } from '@/lib/prepayment-calculator';
 import { SimuladorEmptyState } from './SimuladorEmptyState';
 import { SimuladorConfigPanel } from './SimuladorConfigPanel';
 import { SimuladorResultadosPanel } from './SimuladorResultadosPanel';
+import { PageHeader } from '@/components/common/PageHeader';
 
 export function SimuladorClient() {
   const { resumen } = useFinanzas();
@@ -38,15 +39,11 @@ export function SimuladorClient() {
     : null;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Simulador de Prepagos
-        </h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Calcula el ahorro en intereses y tiempo al amortizar capital en tus créditos.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Simulador de Prepagos"
+        description="Calcula el ahorro en intereses y tiempo al amortizar capital en tus créditos."
+      />
 
       {!prestamo ? (
         <SimuladorEmptyState />

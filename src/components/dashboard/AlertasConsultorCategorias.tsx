@@ -4,6 +4,8 @@ import React from 'react';
 import type { SaludFinancieraKPIs } from '@/lib/finanzas-service';
 import { formatMoney } from '@/lib/utils';
 import { Home, ShoppingCart, PieChart, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface AlertasConsultorCategoriasProps {
   alertas?: SaludFinancieraKPIs['alertasCategorias'];
@@ -16,7 +18,7 @@ export function AlertasConsultorCategorias({ alertas, moneda }: AlertasConsultor
   const { ratioVivienda, ratioAlimentacion, concentracionTop3, fugasHormiga } = alertas;
 
   return (
-    <div className="bg-card border border-border/80 rounded-xl p-5 shadow-xs space-y-4">
+    <SurfaceCard padding="md" className="space-y-4">
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Diagnóstico de Categorías &amp; Fugas de Capital
@@ -28,62 +30,50 @@ export function AlertasConsultorCategorias({ alertas, moneda }: AlertasConsultor
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Ratio Vivienda */}
-        <div className="p-3.5 rounded-lg border border-border/60 bg-muted/20 space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
+        <SurfaceCard variant="subtle" padding="sm" className="rounded-xl space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-medium text-muted-foreground flex items-center gap-1.5">
-              <Home className="w-3.5 h-3.5 text-emerald-500" /> Vivienda
+              <Home className="w-3.5 h-3.5 text-pastel-mint-fg" /> Vivienda
             </span>
-            <span
-              className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-                ratioVivienda.estado === 'OPTIMO'
-                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
-              }`}
-            >
+            <StatusBadge tone={ratioVivienda.estado === 'OPTIMO' ? 'mint' : 'rose'} size="xs">
               {ratioVivienda.porcentaje}% del ingreso
-            </span>
+            </StatusBadge>
           </div>
-          <div className="text-base font-bold font-mono text-foreground">
+          <div className="text-base font-bold money-value text-foreground">
             {formatMoney(ratioVivienda.monto, moneda)}
           </div>
           <p className="text-[11px] text-muted-foreground leading-tight">
             {ratioVivienda.aviso}
           </p>
-        </div>
+        </SurfaceCard>
 
         {/* Ratio Alimentación */}
-        <div className="p-3.5 rounded-lg border border-border/60 bg-muted/20 space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
+        <SurfaceCard variant="subtle" padding="sm" className="rounded-xl space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-medium text-muted-foreground flex items-center gap-1.5">
-              <ShoppingCart className="w-3.5 h-3.5 text-amber-500" /> Alimentación
+              <ShoppingCart className="w-3.5 h-3.5 text-pastel-amber-fg" /> Alimentación
             </span>
-            <span
-              className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-                ratioAlimentacion.estado === 'OPTIMO'
-                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-              }`}
-            >
+            <StatusBadge tone={ratioAlimentacion.estado === 'OPTIMO' ? 'mint' : 'amber'} size="xs">
               {ratioAlimentacion.porcentaje}% del ingreso
-            </span>
+            </StatusBadge>
           </div>
-          <div className="text-base font-bold font-mono text-foreground">
+          <div className="text-base font-bold money-value text-foreground">
             {formatMoney(ratioAlimentacion.monto, moneda)}
           </div>
           <p className="text-[11px] text-muted-foreground leading-tight">
             {ratioAlimentacion.aviso}
           </p>
-        </div>
+        </SurfaceCard>
 
         {/* Concentración Pareto */}
-        <div className="p-3.5 rounded-lg border border-border/60 bg-muted/20 space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
+        <SurfaceCard variant="subtle" padding="sm" className="rounded-xl space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-medium text-muted-foreground flex items-center gap-1.5">
-              <PieChart className="w-3.5 h-3.5 text-indigo-500" /> Pareto Top 3
+              <PieChart className="w-3.5 h-3.5 text-pastel-indigo-fg" /> Pareto Top 3
             </span>
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
+            <StatusBadge tone="indigo" size="xs">
               {concentracionTop3.porcentaje}%
-            </span>
+            </StatusBadge>
           </div>
           <div className="text-xs font-semibold text-foreground truncate">
             {concentracionTop3.nombres.join(', ') || 'Sin datos'}
@@ -91,25 +81,25 @@ export function AlertasConsultorCategorias({ alertas, moneda }: AlertasConsultor
           <p className="text-[11px] text-muted-foreground leading-tight">
             {concentracionTop3.aviso}
           </p>
-        </div>
+        </SurfaceCard>
 
         {/* Fugas Hormiga */}
-        <div className="p-3.5 rounded-lg border border-border/60 bg-muted/20 space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
+        <SurfaceCard variant="subtle" padding="sm" className="rounded-xl space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-medium text-muted-foreground flex items-center gap-1.5">
-              <AlertCircle className="w-3.5 h-3.5 text-purple-500" /> Fugas Hormiga
+              <AlertCircle className="w-3.5 h-3.5 text-pastel-lavender-fg" /> Fugas Hormiga
             </span>
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+            <StatusBadge tone={fugasHormiga.length > 0 ? 'lavender' : 'neutral'} size="xs">
               {fugasHormiga.length > 0 ? `${fugasHormiga.length} detectadas` : 'Controlado'}
-            </span>
+            </StatusBadge>
           </div>
           {fugasHormiga.length === 0 ? (
-            <div className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium pt-1">
+            <div className="flex items-center gap-1 text-xs text-pastel-mint-fg font-medium pt-1">
               <CheckCircle2 className="w-3.5 h-3.5" /> Sin fugas recurrentes
             </div>
           ) : (
             <div className="space-y-1">
-              <div className="text-xs font-bold text-foreground font-mono">
+              <div className="text-xs font-bold text-foreground money-value">
                 {formatMoney(fugasHormiga[0].total, moneda)} ({fugasHormiga[0].categoria})
               </div>
               <p className="text-[11px] text-muted-foreground leading-tight">
@@ -117,8 +107,8 @@ export function AlertasConsultorCategorias({ alertas, moneda }: AlertasConsultor
               </p>
             </div>
           )}
-        </div>
+        </SurfaceCard>
       </div>
-    </div>
+    </SurfaceCard>
   );
 }

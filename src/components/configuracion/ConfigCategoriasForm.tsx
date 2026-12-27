@@ -3,6 +3,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import type { CategoriaItem } from './hooks/useConfiguracionManager';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
 
 interface ConfigCategoriasFormProps {
   editandoCat: CategoriaItem | null;
@@ -30,17 +31,17 @@ export function ConfigCategoriasForm({
   onGuardarCategoria,
 }: ConfigCategoriasFormProps) {
   return (
-    <div className="bg-card border border-border/80 rounded-xl p-4 shadow-xs">
+    <SurfaceCard padding="md">
       <form onSubmit={onGuardarCategoria} className="space-y-3 text-xs">
-        <div className="flex items-center justify-between pb-1 border-b border-border/60">
-          <span className="font-medium text-foreground text-xs block">
+        <div className="flex items-center justify-between pb-2 border-b border-border/70">
+          <span className="font-semibold text-foreground text-xs block">
             {editandoCat ? `Editar Categoría "${editandoCat.nombre}"` : 'Nueva Categoría'}
           </span>
           {editandoCat && (
             <button
               type="button"
               onClick={onCancelarEdicionCat}
-              className="text-muted-foreground hover:text-foreground text-[11px] flex items-center gap-1 cursor-pointer"
+              className="btn-secondary px-2.5 py-1 text-[11px]"
             >
               <X className="w-3.5 h-3.5" /> Cancelar
             </button>
@@ -48,26 +49,26 @@ export function ConfigCategoriasForm({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          <div className="space-y-1">
-            <label className="text-muted-foreground">Nombre</label>
+          <div className="space-y-1.5">
+            <label className="text-muted-foreground block">Nombre</label>
             <input
               type="text"
               required
               placeholder="ej. Alimentación, Transporte"
               value={nombreCat}
               onChange={(e) => setNombreCat(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg bg-background border border-border outline-none focus:border-foreground text-foreground text-xs"
+              className="w-full px-3 py-1.5 rounded-xl bg-surface-subtle/60 border border-input outline-none focus:ring-2 focus:ring-ring text-foreground text-xs"
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-muted-foreground">Color</label>
+          <div className="space-y-1.5">
+            <label className="text-muted-foreground block">Color</label>
             <div className="flex items-center gap-2">
               <input
                 type="color"
                 value={colorCat}
                 onChange={(e) => setColorCat(e.target.value)}
-                className="w-6 h-6 rounded border border-border cursor-pointer bg-transparent"
+                className="w-7 h-7 rounded-lg border border-input cursor-pointer bg-transparent"
               />
               <span className="font-mono text-[11px] text-muted-foreground">{colorCat}</span>
             </div>
@@ -79,7 +80,7 @@ export function ConfigCategoriasForm({
                 type="checkbox"
                 checked={esFijoCat}
                 onChange={(e) => setEsFijoCat(e.target.checked)}
-                className="w-3.5 h-3.5 rounded border-border"
+                className="w-3.5 h-3.5 rounded border-input text-primary focus:ring-ring"
               />
               <span className="text-xs text-muted-foreground">Es Costo Fijo</span>
             </label>
@@ -87,15 +88,11 @@ export function ConfigCategoriasForm({
         </div>
 
         <div className="flex justify-end pt-1">
-          <button
-            type="submit"
-            disabled={savingCat}
-            className="py-1.5 px-3.5 rounded-lg bg-foreground text-background font-medium text-xs hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
-          >
+          <button type="submit" disabled={savingCat} className="btn-primary px-4 py-2">
             {savingCat ? 'Guardando...' : editandoCat ? 'Actualizar Categoría' : '+ Agregar Categoría'}
           </button>
         </div>
       </form>
-    </div>
+    </SurfaceCard>
   );
 }

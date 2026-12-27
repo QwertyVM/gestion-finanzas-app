@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Landmark, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { PrestamoModalFormFields } from './PrestamoModalFormFields';
@@ -35,7 +36,7 @@ export function ModalCrearPrestamo({
   const [periodoInicio, setPeriodoInicio] = useState(periodo);
   const [loading, setLoading] = useState(false);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,19 +99,23 @@ export function ModalCrearPrestamo({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-foreground/25 dark:bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-card border border-border w-full max-w-lg rounded-2xl shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between pb-3 border-b border-border">
-          <h3 className="font-bold text-base text-foreground flex items-center gap-2">
-            <Landmark className="w-5 h-5 text-purple-500" />
+        <div className="flex items-center justify-between pb-3 border-b border-border/70">
+          <h3 className="font-semibold text-base text-foreground flex items-center gap-2">
+            <span className="w-8 h-8 rounded-xl bg-pastel-lavender-bg text-pastel-lavender-fg border border-pastel-lavender-border flex items-center justify-center">
+              <Landmark className="w-4 h-4" />
+            </span>
             <span>Registrar Nuevo Préstamo Bancario</span>
           </h3>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+            className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+            aria-label="Cerrar modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -145,24 +150,25 @@ export function ModalCrearPrestamo({
             setPeriodoInicio={setPeriodoInicio}
           />
 
-          <div className="pt-3 flex items-center justify-end gap-2 border-t border-border">
+          <div className="pt-3 flex items-center justify-end gap-2 border-t border-border/70">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-muted-foreground hover:bg-secondary cursor-pointer"
+              className="btn-secondary px-4 py-2"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold shadow-xs disabled:opacity-50 cursor-pointer"
+              className="btn-primary px-5 py-2"
             >
               {loading ? 'Guardando...' : 'Crear Préstamo'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

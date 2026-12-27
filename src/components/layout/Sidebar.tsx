@@ -1,17 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
+import React, { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useFinanzas } from '@/context/FinanzasContext';
 import { useTheme } from 'next-themes';
-import {
-  Wallet,
-  X,
-  Plus,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { SidebarBrandHeader } from './SidebarBrandHeader';
 import { SidebarNavLinks } from './SidebarNavLinks';
 import { SidebarPeriodSelector } from './SidebarPeriodSelector';
 import { SidebarMobileHeader } from './SidebarMobileHeader';
@@ -41,11 +35,24 @@ export function Sidebar({
     prefetchMesAnterior,
     prefetchMesSiguiente,
     openRecordModal,
-    usuarioActual,
-    cerrarSesion,
   } = useFinanzas();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
 
   const mesActual = parseInt(periodo.split('-')[1], 10);
   const esMesEspecial = mesActual === 7 || mesActual === 12 || mesActual === 3;
@@ -57,7 +64,7 @@ export function Sidebar({
         : '';
 
   const handleLinkClick = () => setMobileOpen(false);
-  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
+  const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
 
   const renderContent = (isCompact: boolean) => (
     <div
@@ -66,51 +73,12 @@ export function Sidebar({
       }`}
     >
       <div className="space-y-4">
-        <div
-          className={`flex items-center pt-0.5 ${
-            isCompact ? 'flex-col gap-2.5' : 'justify-between px-1.5'
-          }`}
-        >
-          <Link
-            href="/"
-            onClick={handleLinkClick}
-            className="flex items-center gap-2.5 group"
-            title="FinanzApp — Inicio"
-          >
-            <div className="w-8 h-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs transition-transform group-hover:scale-105 shrink-0">
-              <Wallet className="w-4 h-4" />
-            </div>
-            {!isCompact && (
-              <div>
-                <span className="font-semibold text-sm tracking-tight text-foreground block leading-none">
-                  Finanzas
-                </span>
-                <span className="text-[11px] text-muted-foreground font-normal">
-                  Control Personal
-                </span>
-              </div>
-            )}
-          </Link>
-
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="hidden md:inline-flex p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
-            title={isCompact ? 'Expandir barra lateral ([)' : 'Colapsar barra lateral ([)'}
-            aria-label={isCompact ? 'Expandir barra lateral' : 'Colapsar barra lateral'}
-          >
-            {isCompact ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            className="md:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
-            aria-label="Cerrar menú"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        <SidebarBrandHeader
+          compact={isCompact}
+          onLinkClick={handleLinkClick}
+          onToggleCollapse={onToggleCollapse}
+          onCloseMobile={() => setMobileOpen(false)}
+        />
 
         <button
           type="button"
@@ -120,7 +88,7 @@ export function Sidebar({
           }}
           title="Nuevo Registro (atajo: N)"
           aria-label="Nuevo Registro"
-          className={`flex items-center rounded-xl bg-primary text-primary-foreground font-semibold text-xs shadow-xs hover:opacity-95 active:scale-98 transition cursor-pointer ${
+          className={`btn-primary ${
             isCompact ? 'w-10 h-10 mx-auto justify-center' : 'w-full justify-between px-3 py-2.5'
           }`}
         >
@@ -129,7 +97,7 @@ export function Sidebar({
             {!isCompact && <span>Nuevo Registro</span>}
           </div>
           {!isCompact && (
-            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] bg-white/20 dark:bg-black/20 rounded-md font-mono font-medium">
+            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] bg-primary-foreground/15 text-primary-foreground rounded-md font-mono font-medium">
               N
             </kbd>
           )}
@@ -163,15 +131,16 @@ export function Sidebar({
   return (
     <>
       <SidebarMobileHeader
+        pathname={pathname}
+        periodo={periodo}
         onOpenMenu={() => setMobileOpen(true)}
-        usuarioActual={usuarioActual}
-        cerrarSesion={cerrarSesion}
-        theme={theme}
+        theme={resolvedTheme}
         setTheme={setTheme}
       />
 
       <aside
-        className={`hidden md:fixed md:inset-y-0 md:left-0 md:flex md:flex-col border-r border-border/75 bg-card/90 backdrop-blur-md z-30 transition-[width] duration-200 ease-out ${
+        aria-label="Barra lateral de navegación"
+        className={`hidden md:fixed md:inset-y-0 md:left-0 md:flex md:flex-col border-r border-border/80 bg-card/95 backdrop-blur-md z-30 transition-[width] duration-200 ease-out ${
           collapsed ? 'md:w-[72px]' : 'md:w-60'
         }`}
       >
@@ -179,12 +148,18 @@ export function Sidebar({
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú de navegación"
+          className="fixed inset-0 z-50 md:hidden flex"
+        >
           <div
-            className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-foreground/25 dark:bg-black/60 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
           />
-          <aside className="relative flex flex-col w-64 max-w-[82vw] bg-card border-r border-border h-full shadow-xl z-10 animate-in slide-in-from-left duration-200">
+          <aside className="relative flex flex-col w-64 max-w-[82vw] bg-card border-r border-border h-full shadow-xl z-10 animate-in slide-in-from-left">
             {renderContent(false)}
           </aside>
         </div>

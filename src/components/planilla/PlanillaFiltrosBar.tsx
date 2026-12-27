@@ -68,10 +68,10 @@ export function PlanillaFiltrosBar({
               value={filtroMedio}
               onChange={(e) => onChangeFiltroMedio(e.target.value)}
               aria-label="Filtrar por medio de pago"
-              className={`h-8 pl-8 pr-7 rounded-lg text-xs font-medium border transition cursor-pointer appearance-none focus:outline-none focus:ring-1 focus:ring-ring ${
+              className={`h-8 pl-8 pr-7 rounded-lg text-xs font-medium border transition cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-ring ${
                 filtroMedio !== 'TODOS'
-                  ? 'bg-sky-50/80 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 font-semibold'
-                  : 'bg-muted/40 border-border/60 text-foreground hover:bg-muted/70'
+                  ? 'bg-pastel-indigo-bg border-pastel-indigo-border text-pastel-indigo-fg font-semibold'
+                  : 'bg-surface-subtle border-border/70 text-foreground hover:bg-muted/70'
               }`}
             >
               <option value="TODOS">Todos los medios</option>

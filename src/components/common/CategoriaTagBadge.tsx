@@ -17,28 +17,39 @@ export function CategoriaTagBadge({
   const is20 = cat.includes('20');
 
   const badgeStyle = is50
-    ? 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/60'
+    ? 'bg-pastel-sky-bg text-pastel-sky-fg border-pastel-sky-border'
     : is30
-      ? 'bg-teal-50 text-teal-700 border-teal-200/80 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800/60'
+      ? 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border'
       : is20
-        ? 'bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/60'
-        : 'bg-muted text-muted-foreground border-border/60';
+        ? 'bg-pastel-lavender-bg text-pastel-lavender-fg border-pastel-lavender-border'
+        : 'bg-muted/85 text-muted-foreground border-border/75';
 
   const dotColor =
-    categoriaColor || (is50 ? '#0284c7' : is30 ? '#0d9488' : is20 ? '#7c3aed' : '#64748b');
+    categoriaColor ||
+    (is50
+      ? 'var(--pastel-sky-fg)'
+      : is30
+        ? 'var(--pastel-mint-fg)'
+        : is20
+          ? 'var(--pastel-lavender-fg)'
+          : 'var(--muted-foreground)');
 
   const cleanTag = tag ? tag.replace(/^#+/, '').trim() : null;
 
   return (
     <span className="inline-flex items-center gap-1.5 shrink-0 flex-wrap">
       <span
-        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 ${badgeStyle}`}
+        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 leading-snug ${badgeStyle}`}
       >
-        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
+        <span
+          className="w-1.5 h-1.5 rounded-full shrink-0"
+          style={{ backgroundColor: dotColor }}
+          aria-hidden="true"
+        />
         <span>{cat}</span>
       </span>
       {cleanTag && (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-muted/80 text-foreground/80 border border-border/60 shrink-0">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-muted/85 text-foreground/85 border border-border/70 shrink-0 leading-snug">
           #{cleanTag}
         </span>
       )}

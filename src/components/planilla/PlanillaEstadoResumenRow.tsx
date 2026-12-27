@@ -44,28 +44,28 @@ export function PlanillaEstadoResumenRow({
       ? {
           icon: Check,
           stickyBg: 'bg-[var(--sheet-filter-pagado-bg)]',
-          cellBg: 'bg-[var(--sheet-filter-pagado-bg)] text-emerald-800 dark:text-emerald-300',
-          iconClass: 'text-emerald-600 dark:text-emerald-400',
+          cellBg: 'bg-[var(--sheet-filter-pagado-bg)] text-pastel-mint-fg',
+          iconClass: 'text-pastel-mint-fg',
         }
       : !tieneFiltroTextoOMedio && filtroEstado === 'ADELANTADO'
       ? {
           icon: Zap,
           stickyBg: 'bg-[var(--sheet-filter-adelanto-bg)]',
-          cellBg: 'bg-[var(--sheet-filter-adelanto-bg)] text-violet-800 dark:text-violet-300',
-          iconClass: 'text-violet-600 dark:text-violet-400',
+          cellBg: 'bg-[var(--sheet-filter-adelanto-bg)] text-pastel-lavender-fg',
+          iconClass: 'text-pastel-lavender-fg',
         }
       : !tieneFiltroTextoOMedio && filtroEstado === 'PENDIENTE'
       ? {
           icon: Clock,
           stickyBg: 'bg-[var(--sheet-filter-pendiente-bg)]',
-          cellBg: 'bg-[var(--sheet-filter-pendiente-bg)] text-amber-800 dark:text-amber-300',
-          iconClass: 'text-amber-600 dark:text-amber-400',
+          cellBg: 'bg-[var(--sheet-filter-pendiente-bg)] text-pastel-amber-fg',
+          iconClass: 'text-pastel-amber-fg',
         }
       : {
           icon: Filter,
           stickyBg: 'bg-[var(--sheet-filter-default-bg)]',
-          cellBg: 'bg-[var(--sheet-filter-default-bg)] text-sky-900 dark:text-sky-200',
-          iconClass: 'text-sky-600 dark:text-sky-400',
+          cellBg: 'bg-[var(--sheet-filter-default-bg)] text-pastel-indigo-fg',
+          iconClass: 'text-pastel-indigo-fg',
         };
 
   const Icon = config.icon;

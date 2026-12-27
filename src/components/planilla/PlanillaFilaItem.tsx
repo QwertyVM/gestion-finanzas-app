@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { PlanillaCelda, PlanillaColumna, PlanillaFila } from '@/lib/finanzas/planilla-types';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { formatSheetNumber, formatUsdBadge, PLANILLA_STICKY_COLS } from './helpers';
 import { PlanillaCeldaMonto } from './PlanillaCeldaMonto';
 
@@ -29,13 +30,13 @@ export function PlanillaFilaItem({
   const deuda = fila.deudaRestante;
 
   return (
-    <tr className="group hover:bg-zinc-50 dark:hover:bg-zinc-900/60 transition-colors">
+    <tr className="group hover:bg-surface-subtle transition-colors">
       {/* Col A: Medio de Pago (Sticky en >= sm) */}
       <td
-        className={`${PLANILLA_STICKY_COLS.medioBase} z-10 bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/40 px-3 py-2 align-middle transition-colors`}
+        className={`${PLANILLA_STICKY_COLS.medioBase} z-10 bg-card group-hover:bg-surface-subtle border-r border-b border-border/45 px-3 py-2 align-middle transition-colors`}
         title={fila.medioPagoSublabel || fila.medioPagoLabel}
       >
-        <span className="inline-flex items-center gap-1.5 max-w-full px-2 py-0.5 rounded-md text-[11px] font-medium tracking-wide bg-zinc-100/80 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border border-border/60">
+        <span className="inline-flex items-center gap-1.5 max-w-full px-2 py-0.5 rounded-md text-[11px] font-medium tracking-wide bg-muted text-foreground/85 border border-border/70">
           {tieneDotColor && (
             <span
               className="w-1.5 h-1.5 rounded-full shrink-0"
@@ -48,7 +49,7 @@ export function PlanillaFilaItem({
 
       {/* Col B: Concepto + badge USD inline (y medio/deuda compacta en < lg) */}
       <td
-        className={`${PLANILLA_STICKY_COLS.conceptoBase} z-10 bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/45 px-3 py-2 text-sm text-foreground align-middle transition-colors`}
+        className={`${PLANILLA_STICKY_COLS.conceptoBase} z-10 bg-card group-hover:bg-surface-subtle border-r border-b border-border/45 px-3 py-2 text-sm text-foreground align-middle transition-colors`}
         title={fila.subtexto ? `${fila.concepto} · ${fila.subtexto}` : fila.concepto}
       >
         <div className="flex items-center justify-between gap-2 min-w-0">
@@ -56,13 +57,13 @@ export function PlanillaFilaItem({
             {fila.concepto}
           </span>
           {usdTexto && (
-            <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 leading-none rounded text-[10px] font-semibold tabular-nums bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/75 dark:border-teal-800/60">
+            <StatusBadge tone="sky" size="xs" className="money-value shrink-0">
               {usdTexto}
-            </span>
+            </StatusBadge>
           )}
         </div>
         {/* Micro-línea responsive (< lg): medio de pago (< sm) + deuda restante (< lg) */}
-        <div className="lg:hidden flex items-center gap-1.5 mt-0.5 text-[10px] text-muted-foreground truncate tabular-nums">
+        <div className="lg:hidden flex items-center gap-1.5 mt-0.5 text-[10px] text-muted-foreground truncate money-value">
           <span className="sm:hidden inline-flex items-center gap-1 truncate">
             {tieneDotColor && (
               <span
@@ -73,7 +74,7 @@ export function PlanillaFilaItem({
             <span className="truncate">{fila.medioPagoLabel}</span>
           </span>
           {deuda && (
-            <span className="shrink-0 text-amber-700 dark:text-amber-300 font-medium">
+            <span className="shrink-0 text-pastel-amber-fg font-medium">
               {deuda.montoRestante > 0
                 ? `Resta ${moneda} ${formatSheetNumber(deuda.montoRestante)} (${deuda.cuotasPendientes}/${deuda.cuotasTotales})`
                 : 'Liquidado'}
@@ -84,7 +85,7 @@ export function PlanillaFilaItem({
 
       {/* Col C: Por cancelar (Sticky en >= lg para no asfixiar pantallas md) */}
       <td
-        className={`${PLANILLA_STICKY_COLS.deudaBase} z-10 bg-card group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b border-border/55 px-2.5 py-1.5 text-right align-middle transition-colors`}
+        className={`${PLANILLA_STICKY_COLS.deudaBase} z-10 bg-card group-hover:bg-surface-subtle border-r border-b border-border/55 px-2.5 py-1.5 text-right align-middle transition-colors`}
         title={
           deuda
             ? deuda.montoRestante > 0
@@ -95,7 +96,7 @@ export function PlanillaFilaItem({
       >
         {deuda ? (
           deuda.montoRestante > 0 ? (
-            <div className="tabular-nums leading-tight">
+            <div className="money-value leading-tight">
               <div className="text-[12.5px] font-semibold text-foreground whitespace-nowrap">
                 <span className="text-[10px] font-normal text-muted-foreground/75 mr-1">{moneda}</span>
                 {formatSheetNumber(deuda.montoRestante)}
@@ -105,9 +106,9 @@ export function PlanillaFilaItem({
               </div>
             </div>
           ) : (
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+            <StatusBadge tone="mint" size="xs">
               Liquidado
-            </span>
+            </StatusBadge>
           )
         ) : null}
       </td>

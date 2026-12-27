@@ -3,6 +3,7 @@
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
 import { DetalleItemData } from '@/components/modals/ModalDetalleGasto';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Check } from 'lucide-react';
 
 interface CuotaTarjetaCardMobileProps {
@@ -68,42 +69,33 @@ export function CuotaTarjetaCardMobile({
         </div>
 
         <div className="text-right shrink-0">
-          <span className="font-mono font-bold text-xs text-foreground tabular-nums block">
+          <span className="money-value font-bold text-xs text-foreground block">
             {formatMoney(c.monto, moneda)}
           </span>
-          <span className="text-indigo-600 dark:text-indigo-400 font-semibold font-mono bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.2 rounded text-[10px] border border-indigo-200/50 inline-block mt-0.5">
+          <StatusBadge tone="indigo" size="xs" className="mt-0.5 money-value">
             Cuota {c.cuotaActual}/{c.totalCuotas}
-          </span>
+          </StatusBadge>
         </div>
       </div>
 
       {/* Fila 2: Estado Badge + Acciones */}
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/30" onClick={(e) => e.stopPropagation()}>
-        <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
-            isAdelantado
-              ? 'bg-indigo-50/80 text-indigo-700 border-indigo-200/60 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/40'
-              : isPagado
-                ? 'bg-emerald-50/80 text-emerald-700 border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40'
-                : 'bg-amber-50/80 text-amber-700 border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/40'
-          }`}
+      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/35" onClick={(e) => e.stopPropagation()}>
+        <StatusBadge
+          tone={isAdelantado ? 'lavender' : isPagado ? 'mint' : 'amber'}
+          size="xs"
+          dot
         >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isAdelantado ? 'bg-indigo-500' : isPagado ? 'bg-emerald-500' : 'bg-amber-500'
-            }`}
-          />
           {isAdelantado ? 'Adelantado' : isPagado ? 'Pagado' : 'Pendiente'}
-        </span>
+        </StatusBadge>
 
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             disabled={isLoading}
             onClick={() => onToggleEstado(c.id, isAdelantado ? 'PENDIENTE' : 'ADELANTADO')}
-            className={`h-7 px-2 rounded-lg text-[11px] transition font-medium ${
+            className={`h-7 px-2 rounded-lg text-[11px] transition font-medium cursor-pointer ${
               isAdelantado
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 font-semibold'
+                ? 'bg-pastel-lavender-bg text-pastel-lavender-fg font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
             }`}
           >
@@ -114,10 +106,10 @@ export function CuotaTarjetaCardMobile({
             type="button"
             disabled={isLoading}
             onClick={() => onToggleEstado(c.id, isPagado ? 'PENDIENTE' : 'PAGADO')}
-            className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1 ${
+            className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1 cursor-pointer ${
               isPagado
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40'
-                : 'bg-foreground text-background hover:opacity-85 shadow-xs'
+                ? 'bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border'
+                : 'bg-primary text-primary-foreground hover:opacity-95 shadow-2xs'
             }`}
           >
             {isPagado && <Check className="w-3 h-3 stroke-[2.5]" />}

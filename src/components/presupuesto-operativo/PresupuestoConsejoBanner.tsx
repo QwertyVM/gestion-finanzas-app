@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Lightbulb, History, Info } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
 
 interface PresupuestoConsejoBannerProps {
   consejoConsultor: string;
@@ -17,9 +18,9 @@ export function PresupuestoConsejoBanner({
   benchmarkHistorico,
 }: PresupuestoConsejoBannerProps) {
   return (
-    <div className="p-4 rounded-xl bg-muted/20 border border-border/70 space-y-3 shadow-2xs">
+    <SurfaceCard variant="subtle" padding="sm" className="space-y-3">
       <div className="flex items-start gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+        <div className="w-7 h-7 rounded-lg bg-pastel-amber-bg text-pastel-amber-fg border border-pastel-amber-border flex items-center justify-center shrink-0 mt-0.5">
           <Lightbulb className="w-4 h-4" />
         </div>
         <div className="space-y-1">
@@ -43,6 +44,6 @@ export function PresupuestoConsejoBanner({
           <span>Tip: Usa débito o transferencias para comidas y gasolina para no ciclar deuda de tarjeta.</span>
         </div>
       </div>
-    </div>
+    </SurfaceCard>
   );
 }

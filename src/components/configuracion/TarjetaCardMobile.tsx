@@ -4,6 +4,7 @@ import React from 'react';
 import { Pencil, Trash2, Layers, CheckCircle2 } from 'lucide-react';
 import { formatMoney } from '@/lib/utils';
 import type { TarjetaTableItem } from './TarjetasTable';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface TarjetaCardMobileProps {
   t: TarjetaTableItem;
@@ -26,13 +27,12 @@ export function TarjetaCardMobile({
   const fijos = t.cantidadCostosFijos ?? 0;
 
   return (
-    <div className="p-3.5 border-b border-border/40 last:border-b-0 space-y-2.5">
-      {/* Fila 1: Color dot + Nombre + Banco + Últimos 4 */}
+    <div className="p-3.5 border-b border-border/50 last:border-b-0 space-y-2.5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <span
-            className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10 dark:border-white/10 shadow-xs"
-            style={{ backgroundColor: t.color || '#2563eb' }}
+            className="w-3.5 h-3.5 rounded-full shrink-0 border border-border shadow-xs"
+            style={{ backgroundColor: t.color || '#6366f1' }}
           />
           <div className="min-w-0">
             <h4 className="font-semibold text-xs text-foreground truncate">{t.nombre}</h4>
@@ -49,29 +49,28 @@ export function TarjetaCardMobile({
         </div>
 
         <div className="text-right shrink-0">
-          <span className="font-mono font-bold text-xs text-foreground tabular-nums block">
+          <span className="font-bold text-xs text-foreground money-value block">
             {formatMoney(t.totalPeriodo || 0, moneda)}
           </span>
           {(t.totalSiguientePeriodo || 0) > 0 && (
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-[10px] text-muted-foreground money-value block">
               Próx: {formatMoney(t.totalSiguientePeriodo || 0, moneda)}
             </span>
           )}
         </div>
       </div>
 
-      {/* Fila 2: Registros asociados + Días corte/pago */}
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <div>
           {tieneRegistros ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <StatusBadge tone="sky" size="xs">
               <Layers className="w-3 h-3" />
               <span>{compras} compras · {fijos} fijos</span>
-            </span>
+            </StatusBadge>
           ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] text-muted-foreground bg-muted/60 border border-border/40">
+            <StatusBadge tone="neutral" size="xs">
               Sin registros
-            </span>
+            </StatusBadge>
           )}
         </div>
 
@@ -80,17 +79,16 @@ export function TarjetaCardMobile({
         </div>
       </div>
 
-      {/* Fila 3: Estado Activa + Botones Editar / Eliminar */}
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/30">
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-border/40">
+        <StatusBadge tone="mint" size="xs">
           <CheckCircle2 className="w-3 h-3" /> Activa
-        </span>
+        </StatusBadge>
 
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onEdit(t)}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title="Editar tarjeta"
             aria-label={`Editar ${t.nombre}`}
           >
@@ -101,7 +99,7 @@ export function TarjetaCardMobile({
             type="button"
             disabled={deletingId === t.id}
             onClick={() => onDelete(t.id, t.nombre)}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-rose-600 hover:bg-rose-500/10 transition disabled:opacity-50"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-pastel-rose-fg hover:bg-pastel-rose-bg transition disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title={tieneRegistros ? 'Eliminar tarjeta y registros asociados' : 'Eliminar tarjeta'}
             aria-label={`Eliminar ${t.nombre}`}
           >

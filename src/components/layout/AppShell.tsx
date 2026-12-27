@@ -16,7 +16,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isLoginPage) {
     return (
       <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-foreground">
-        <main className="min-h-screen flex items-center justify-center p-4">
+        <main id="main-content" className="min-h-screen flex items-center justify-center p-4">
           {children}
         </main>
       </div>
@@ -25,6 +25,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-foreground">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-xl focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        Saltar al contenido principal
+      </a>
+
       {/* Barra Lateral Navegación Desktop + Header Móvil */}
       <Sidebar
         collapsed={sidebarState.effectiveCollapsed}
@@ -41,7 +48,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }`}
       >
         <main
-          className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-7 pb-24 md:pb-28 min-w-0 ${
+          id="main-content"
+          className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-24 md:pb-28 min-w-0 ${
             pathname === '/planilla' ? 'max-w-[1680px]' : 'max-w-7xl'
           }`}
         >

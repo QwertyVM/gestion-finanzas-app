@@ -6,6 +6,7 @@ import { useConfiguracionManager } from './hooks/useConfiguracionManager';
 import { ConfigParametrosSection } from './ConfigParametrosSection';
 import { ConfigSeguridadSection } from './ConfigSeguridadSection';
 import { ConfigCategoriasSection } from './ConfigCategoriasSection';
+import { PageHeader } from '@/components/common/PageHeader';
 
 export function ConfiguracionClient() {
   const {
@@ -53,15 +54,11 @@ export function ConfiguracionClient() {
   } = useConfiguracionManager();
 
   return (
-    <div className="space-y-6 max-w-5xl animate-in fade-in duration-200">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          Configuración del Sistema
-        </h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Sueldo base, tipo de cambio USD, meta de ahorro y tarjetas.
-        </p>
-      </div>
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <PageHeader
+        title="Configuración del Sistema"
+        description="Sueldo base, tipo de cambio USD, meta de ahorro, seguridad y tarjetas."
+      />
 
       <ConfigParametrosSection
         sueldoBase={sueldoBase}

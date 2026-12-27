@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { KeyRound, ShieldCheck, Lock } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface ConfigSeguridadSectionProps {
   usuarioNombre?: string | null;
@@ -26,11 +28,14 @@ export function ConfigSeguridadSection({
   savingPin,
   onSubmit,
 }: ConfigSeguridadSectionProps) {
+  const pinInputClass =
+    'w-full px-3 py-2 rounded-xl bg-surface-subtle/60 border border-input outline-none focus:ring-2 focus:ring-ring text-foreground font-mono text-center tracking-widest text-xs transition';
+
   return (
-    <div className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500">
+    <SurfaceCard padding="md" className="space-y-4">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-pastel-indigo-bg text-pastel-indigo-fg border border-pastel-indigo-border">
             <KeyRound className="w-4 h-4" />
           </div>
           <div>
@@ -38,19 +43,23 @@ export function ConfigSeguridadSection({
               Seguridad & PIN de Acceso
             </h2>
             <p className="text-[11px] text-muted-foreground">
-              Credenciales personales para <strong className="text-foreground">{usuarioNombre || 'tu perfil'}</strong>. PIN inicial por defecto: <code className="font-mono bg-secondary px-1 py-0.5 rounded text-foreground">1234</code>.
+              Credenciales personales para <strong className="text-foreground">{usuarioNombre || 'tu perfil'}</strong>. PIN inicial por defecto:{' '}
+              <code className="font-mono bg-surface-subtle border border-border/70 px-1.5 py-0.5 rounded text-foreground">
+                1234
+              </code>
+              .
             </p>
           </div>
         </div>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+        <StatusBadge tone="mint" size="xs">
           <ShieldCheck className="w-3 h-3" /> Protegido
-        </span>
+        </StatusBadge>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-3 text-xs pt-1">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="space-y-1">
-            <label className="font-medium text-muted-foreground">
+          <div className="space-y-1.5">
+            <label className="font-medium text-muted-foreground block">
               PIN Actual:
             </label>
             <input
@@ -59,12 +68,12 @@ export function ConfigSeguridadSection({
               value={pinActual}
               onChange={(e) => setPinActual(e.target.value.replace(/\D/g, ''))}
               placeholder="Ej: 1234"
-              className="w-full px-3 py-1.5 rounded-lg bg-background border border-border outline-none focus:border-foreground text-foreground font-mono text-center tracking-widest text-xs"
+              className={pinInputClass}
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="font-medium text-muted-foreground">
+          <div className="space-y-1.5">
+            <label className="font-medium text-muted-foreground block">
               Nuevo PIN (4 a 6 dígitos):
             </label>
             <input
@@ -74,12 +83,12 @@ export function ConfigSeguridadSection({
               value={nuevoPin}
               onChange={(e) => setNuevoPin(e.target.value.replace(/\D/g, ''))}
               placeholder="••••"
-              className="w-full px-3 py-1.5 rounded-lg bg-background border border-border outline-none focus:border-foreground text-foreground font-mono text-center tracking-widest text-xs"
+              className={pinInputClass}
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="font-medium text-muted-foreground">
+          <div className="space-y-1.5">
+            <label className="font-medium text-muted-foreground block">
               Confirmar Nuevo PIN:
             </label>
             <input
@@ -89,22 +98,18 @@ export function ConfigSeguridadSection({
               value={confirmarNuevoPin}
               onChange={(e) => setConfirmarNuevoPin(e.target.value.replace(/\D/g, ''))}
               placeholder="••••"
-              className="w-full px-3 py-1.5 rounded-lg bg-background border border-border outline-none focus:border-foreground text-foreground font-mono text-center tracking-widest text-xs"
+              className={pinInputClass}
             />
           </div>
         </div>
 
         <div className="flex justify-end pt-1">
-          <button
-            type="submit"
-            disabled={savingPin || !nuevoPin}
-            className="py-1.5 px-4 rounded-lg bg-foreground text-background font-medium text-xs hover:opacity-90 transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shadow-xs"
-          >
+          <button type="submit" disabled={savingPin || !nuevoPin} className="btn-primary px-4 py-2">
             <Lock className="w-3.5 h-3.5" />
             <span>{savingPin ? 'Actualizando...' : 'Actualizar PIN de Acceso'}</span>
           </button>
         </div>
       </form>
-    </div>
+    </SurfaceCard>
   );
 }

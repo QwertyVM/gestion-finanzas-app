@@ -9,6 +9,7 @@ import { ExecutiveTagsExplorer, type EgresoItemTag } from './ExecutiveTagsExplor
 import { Copy, Check, Hash, Sparkles } from 'lucide-react';
 import { formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
 
 interface ExecutiveTabTagsProps {
   clasificaciones: ClasificacionStats[];
@@ -93,10 +94,10 @@ export function ExecutiveTabTags({
         <button
           type="button"
           onClick={handleCopiarResumen}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/80 bg-card hover:bg-muted text-foreground text-xs font-semibold shadow-2xs transition active:scale-95 cursor-pointer"
+          className="btn-secondary px-3 py-1.5"
           title="Copiar desglose para Notion, Excel o WhatsApp"
         >
-          {copiado ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+          {copiado ? <Check className="w-3.5 h-3.5 text-pastel-mint-fg" /> : <Copy className="w-3.5 h-3.5" />}
           <span>{copiado ? 'Copiado' : 'Copiar Resumen'}</span>
         </button>
       </div>
@@ -110,10 +111,10 @@ export function ExecutiveTabTags({
 
       {/* Micro-Nube Visual de #Tags Proporcionales */}
       {tagsAgrupados.length > 0 && (
-        <div className="bg-card border border-border/80 rounded-2xl p-4 shadow-2xs space-y-2.5">
+        <SurfaceCard padding="sm" className="space-y-2.5">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="font-semibold text-foreground flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+              <Sparkles className="w-3.5 h-3.5 text-pastel-indigo-fg" />
               Nube Visual de Etiquetas (#tags del mes)
             </span>
             <span>{tagsAgrupados.length} etiquetas activas</span>
@@ -124,20 +125,20 @@ export function ExecutiveTabTags({
               return (
                 <span
                   key={item.tag}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-mono font-medium border transition ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs money-value font-medium border transition ${
                     esTop
-                      ? 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200 border-indigo-200/80 font-bold'
-                      : 'bg-muted/40 text-muted-foreground border-border/60 hover:text-foreground hover:bg-muted/70'
+                      ? 'bg-pastel-indigo-bg text-pastel-indigo-fg border-pastel-indigo-border font-bold'
+                      : 'bg-surface-subtle text-muted-foreground border-border/70 hover:text-foreground hover:bg-muted/70'
                   }`}
                   title={`${item.count} gastos · Total: ${formatMoney(item.total, moneda)}`}
                 >
                   <span>#{item.tag}</span>
-                  <span className="text-[10px] opacity-70">({formatMoney(item.total, moneda)})</span>
+                  <span className="text-[10px] opacity-80">({formatMoney(item.total, moneda)})</span>
                 </span>
               );
             })}
           </div>
-        </div>
+        </SurfaceCard>
       )}
 
       <ExecutiveTagsFlexibility

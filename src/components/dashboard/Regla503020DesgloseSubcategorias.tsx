@@ -4,6 +4,8 @@ import React from 'react';
 import type { Subcategoria503020Item } from '@/lib/finanzas-service';
 import { formatMoney } from '@/lib/utils';
 import { X, Tag, Layers, Sparkles, ArrowRight } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface Regla503020DesgloseSubcategoriasProps {
   titulo: string;
@@ -18,7 +20,6 @@ interface Regla503020DesgloseSubcategoriasProps {
 export function Regla503020DesgloseSubcategorias({
   titulo,
   subcategorias = [],
-  montoTotal,
   moneda,
   colorKey,
   onCerrar,
@@ -26,19 +27,16 @@ export function Regla503020DesgloseSubcategorias({
 }: Regla503020DesgloseSubcategoriasProps) {
   const colorStyles = {
     sky: {
-      border: 'border-sky-200 dark:border-sky-900/60',
-      bg: 'bg-sky-50/40 dark:bg-sky-950/20',
-      accent: 'text-sky-700 dark:text-sky-300',
+      container: 'border-pastel-sky-border bg-pastel-sky-bg/40',
+      accent: 'text-pastel-sky-fg',
     },
     teal: {
-      border: 'border-teal-200 dark:border-teal-900/60',
-      bg: 'bg-teal-50/40 dark:bg-teal-950/20',
-      accent: 'text-teal-700 dark:text-teal-300',
+      container: 'border-pastel-mint-border bg-pastel-mint-bg/40',
+      accent: 'text-pastel-mint-fg',
     },
     purple: {
-      border: 'border-purple-200 dark:border-purple-900/60',
-      bg: 'bg-purple-50/40 dark:bg-purple-950/20',
-      accent: 'text-purple-700 dark:text-purple-300',
+      container: 'border-pastel-lavender-border bg-pastel-lavender-bg/40',
+      accent: 'text-pastel-lavender-fg',
     },
   }[colorKey];
 
@@ -46,24 +44,23 @@ export function Regla503020DesgloseSubcategorias({
   const otrasSubcategorias = subcategorias.filter((s) => !s.esSuperavit && !s.tag.toLowerCase().includes('superávit'));
 
   return (
-    <div
-      className={`p-3.5 rounded-xl border ${colorStyles.border} ${colorStyles.bg} space-y-3 animate-in fade-in duration-200`}
-    >
+    <SurfaceCard padding="sm" className={`${colorStyles.container} space-y-3 animate-in fade-in duration-200`}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Layers className={`w-3.5 h-3.5 ${colorStyles.accent}`} />
           <h3 className={`text-xs font-bold uppercase tracking-wider ${colorStyles.accent}`}>
             {titulo}
           </h3>
-          <span className="text-[10px] font-mono text-muted-foreground">
+          <span className="text-[10px] money-value text-muted-foreground">
             ({subcategorias.length} {subcategorias.length === 1 ? 'subcategoría' : 'subcategorías'})
           </span>
         </div>
         <button
           type="button"
           onClick={onCerrar}
-          className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition cursor-pointer"
+          className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition cursor-pointer"
           title="Cerrar desglose"
+          aria-label="Cerrar desglose"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -71,9 +68,9 @@ export function Regla503020DesgloseSubcategorias({
 
       {/* Banner Especial de Superávit no asignado */}
       {itemSuperavit && (
-        <div className="p-3 rounded-lg border border-amber-300/80 dark:border-amber-700/60 bg-amber-50/70 dark:bg-amber-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="p-3 rounded-xl border border-pastel-amber-border bg-pastel-amber-bg/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-start sm:items-center gap-2.5">
-            <div className="w-7 h-7 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+            <div className="w-7 h-7 rounded-lg bg-pastel-amber-bg text-pastel-amber-fg border border-pastel-amber-border flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -81,9 +78,9 @@ export function Regla503020DesgloseSubcategorias({
                 <span className="text-xs font-bold text-foreground">
                   Superávit / Disponible Neto
                 </span>
-                <span className="text-[10px] bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full font-semibold border border-amber-500/30">
+                <StatusBadge tone="amber" size="xs">
                   {itemSuperavit.porcentaje}% del bloque · Liquidez Libre
-                </span>
+                </StatusBadge>
               </div>
               <p className="text-[11px] text-muted-foreground mt-0.5">
                 Capital no gastado. Asígnalo a tu Fondo de Emergencia, Inversiones o Prepagar Deuda para evitar fugas.
@@ -92,14 +89,14 @@ export function Regla503020DesgloseSubcategorias({
           </div>
 
           <div className="flex items-center gap-2.5 self-end sm:self-auto shrink-0">
-            <span className="font-mono font-bold text-sm text-foreground tabular-nums">
+            <span className="money-value font-bold text-sm text-foreground">
               {formatMoney(itemSuperavit.monto, moneda)}
             </span>
             {onAsignarSuperavit && (
               <button
                 type="button"
                 onClick={() => onAsignarSuperavit(itemSuperavit.monto)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-foreground text-background text-xs font-medium hover:opacity-90 transition active:scale-95 shadow-2xs cursor-pointer"
+                className="btn-primary px-2.5 py-1.5"
                 title="Crear registro de ahorro o inversión con este monto"
               >
                 <span>Asignar a Meta</span>
@@ -120,7 +117,7 @@ export function Regla503020DesgloseSubcategorias({
           {otrasSubcategorias.map((sub) => (
             <div
               key={sub.tag}
-              className="p-2 rounded-lg bg-card/80 border border-border/60 flex items-center justify-between gap-2 shadow-2xs"
+              className="p-2.5 rounded-xl bg-card/90 border border-border/70 flex items-center justify-between gap-2 shadow-2xs"
             >
               <div className="flex items-center gap-1.5 min-w-0">
                 <Tag className="w-3 h-3 text-muted-foreground shrink-0" />
@@ -133,13 +130,13 @@ export function Regla503020DesgloseSubcategorias({
                   </span>
                 </div>
               </div>
-              <span className="font-mono font-bold text-xs text-foreground shrink-0 tabular-nums">
+              <span className="money-value font-bold text-xs text-foreground shrink-0">
                 {formatMoney(sub.monto, moneda)}
               </span>
             </div>
           ))}
         </div>
       )}
-    </div>
+    </SurfaceCard>
   );
 }

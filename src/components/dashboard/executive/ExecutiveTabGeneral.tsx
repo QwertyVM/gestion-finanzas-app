@@ -8,6 +8,7 @@ import { Regla503020Card } from '@/components/dashboard/Regla503020Card';
 import { ExecutiveGeneralKpis } from './ExecutiveGeneralKpis';
 import { ExecutiveGeneralCharts } from './ExecutiveGeneralCharts';
 import { ExecutiveLoansSection } from './ExecutiveLoansSection';
+import { ExecutiveTarjetasDeudaSection } from './ExecutiveTarjetasDeudaSection';
 
 interface ExecutiveTabGeneralProps {
   resumen: ResumenFinanciero;
@@ -58,6 +59,12 @@ export function ExecutiveTabGeneral({
       {resumen.resumenDivisas?.tieneMultiplesMonedas && (
         <ResumenDivisasCard divisas={resumen.resumenDivisas} moneda={moneda} />
       )}
+
+      {/* 2B. DEUDA POR TARJETA DE CRÉDITO (SOLES Y DÓLARES) */}
+      <ExecutiveTarjetasDeudaSection
+        resumenTarjetas={resumen.resumenTarjetasDeuda}
+        moneda={moneda}
+      />
 
       {/* 3. DIAGNÓSTICO SALUD FINANCIERA */}
       <SaludFinancieraScorecard salud={resumen.saludFinanciera} moneda={moneda} />

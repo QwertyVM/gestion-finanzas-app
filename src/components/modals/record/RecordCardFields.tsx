@@ -41,14 +41,14 @@ export function RecordCardFields({
   previewTarjeta,
 }: RecordCardFieldsProps) {
   return (
-    <div className="p-3 rounded-xl bg-secondary/35 border border-border/70 space-y-2">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <div className="p-3 rounded-xl bg-surface-subtle border border-border/70 space-y-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div className="space-y-1">
           <span className="text-[11px] font-medium text-muted-foreground">Tarjeta:</span>
           <select
             value={tarjetaId}
             onChange={(e) => setTarjetaId(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg bg-background border border-border/80 text-foreground text-xs outline-none focus:border-foreground"
+            className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-input text-foreground text-xs outline-none focus:ring-2 focus:ring-ring"
           >
             {tarjetas.map((t) => (
               <option key={t.id} value={t.id}>
@@ -64,7 +64,7 @@ export function RecordCardFields({
             <select
               value={totalCuotas}
               onChange={(e) => setTotalCuotas(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg bg-background border border-border/80 text-foreground text-xs outline-none focus:border-foreground font-medium"
+              className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-input text-foreground text-xs outline-none focus:ring-2 focus:ring-ring font-medium"
             >
               <option value="1">1 cuota (Directo)</option>
               <option value="2">2 cuotas</option>
@@ -80,9 +80,9 @@ export function RecordCardFields({
       </div>
 
       {previewTarjeta && (
-        <div className="text-[11px] text-muted-foreground bg-background/60 p-2 rounded-lg border border-border/50 flex items-center justify-between">
+        <div className="text-[11px] text-muted-foreground bg-card p-2 rounded-lg border border-border/60 flex items-center justify-between">
           <span>Se liquidará en:</span>
-          <strong className="text-foreground font-mono">
+          <strong className="text-foreground money-value">
             Fin de {formatPeriodoLabel(previewTarjeta.periodoPago)}
           </strong>
         </div>

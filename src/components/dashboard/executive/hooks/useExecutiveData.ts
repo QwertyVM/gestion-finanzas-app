@@ -25,10 +25,10 @@ export function useExecutiveData(resumen: ResumenFinanciero | null, periodo: str
     if (resumen.totalesPorClasificacion) {
       const tot = resumen.totalesPorClasificacion;
       return [
-        { name: 'Costos Fijos', value: tot.fijos, color: '#0284c7', dot: 'bg-sky-500' },
-        { name: 'Préstamos Bancarios', value: tot.prestamos, color: '#7c3aed', dot: 'bg-purple-500' },
-        { name: 'Cuotas de Tarjeta', value: tot.cuotas, color: '#4f46e5', dot: 'bg-indigo-500' },
-        { name: 'Compras & Variables', value: tot.variables, color: '#0d9488', dot: 'bg-teal-500' },
+        { name: 'Costos Fijos', value: tot.fijos, color: 'var(--chart-fixed)', dot: 'bg-pastel-indigo-fg' },
+        { name: 'Préstamos Bancarios', value: tot.prestamos, color: 'var(--chart-loan)', dot: 'bg-pastel-lavender-fg' },
+        { name: 'Cuotas de Tarjeta', value: tot.cuotas, color: 'var(--chart-installment)', dot: 'bg-pastel-amber-fg' },
+        { name: 'Compras & Variables', value: tot.variables, color: 'var(--chart-variable)', dot: 'bg-pastel-rose-fg' },
       ].filter((item) => item.value > 0);
     }
 
@@ -69,10 +69,10 @@ export function useExecutiveData(resumen: ResumenFinanciero | null, periodo: str
     }
 
     return [
-      { name: 'Costos Fijos', value: Number(totalFijos.toFixed(2)), color: '#0284c7', dot: 'bg-sky-500' },
-      { name: 'Préstamos Bancarios', value: Number(totalPrestamosCuotas.toFixed(2)), color: '#7c3aed', dot: 'bg-purple-500' },
-      { name: 'Recurrentes', value: Number(totalRecurrentes.toFixed(2)), color: '#f59e0b', dot: 'bg-amber-500' },
-      { name: 'Variables', value: Number(totalVariables.toFixed(2)), color: '#0d9488', dot: 'bg-teal-500' },
+      { name: 'Costos Fijos', value: Number(totalFijos.toFixed(2)), color: 'var(--chart-fixed)', dot: 'bg-pastel-indigo-fg' },
+      { name: 'Préstamos Bancarios', value: Number(totalPrestamosCuotas.toFixed(2)), color: 'var(--chart-loan)', dot: 'bg-pastel-lavender-fg' },
+      { name: 'Recurrentes', value: Number(totalRecurrentes.toFixed(2)), color: 'var(--chart-installment)', dot: 'bg-pastel-amber-fg' },
+      { name: 'Variables', value: Number(totalVariables.toFixed(2)), color: 'var(--chart-variable)', dot: 'bg-pastel-rose-fg' },
     ].filter((item) => item.value > 0);
   }, [resumen]);
 

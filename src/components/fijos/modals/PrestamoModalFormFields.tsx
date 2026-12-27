@@ -76,7 +76,7 @@ export function PrestamoModalFormFields({
             placeholder="Ej: BCP, Interbank, BBVA"
             value={banco}
             onChange={(e) => setBanco(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-purple-500 text-foreground"
+            className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground"
           />
         </div>
 
@@ -90,7 +90,7 @@ export function PrestamoModalFormFields({
             placeholder="Ej: Préstamo Personal"
             value={concepto}
             onChange={(e) => setConcepto(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-purple-500 text-foreground"
+            className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground"
           />
         </div>
       </div>
@@ -122,7 +122,7 @@ export function PrestamoModalFormFields({
             required
             value={cuotasTotales}
             onChange={(e) => setCuotasTotales(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-purple-500 text-foreground"
+            className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground money-value"
           />
         </div>
 
@@ -136,7 +136,7 @@ export function PrestamoModalFormFields({
             required
             value={cuotaInicial}
             onChange={(e) => setCuotaInicial(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-purple-500 text-foreground"
+            className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground money-value"
           />
         </div>
       </div>
@@ -154,7 +154,7 @@ export function PrestamoModalFormFields({
             value={diaPago}
             onChange={(e) => setDiaPago ? setDiaPago(e.target.value) : undefined}
             placeholder="Ej: 25"
-            className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-purple-500 text-foreground font-mono font-medium text-xs"
+            className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground money-value font-medium text-xs"
           />
         </div>
 
@@ -168,7 +168,7 @@ export function PrestamoModalFormFields({
             required
             value={tea}
             onChange={(e) => setTea(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-purple-500 text-foreground text-xs"
+            className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-input outline-none focus:ring-2 focus:ring-ring text-foreground text-xs money-value"
           />
         </div>
 

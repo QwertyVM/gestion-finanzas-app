@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { formatMoney } from '@/lib/utils';
-import { ArrowUpRight, TrendingUp, TrendingDown, Wallet, Landmark } from 'lucide-react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
 
 interface ExecutiveGeneralKpisProps {
   totalIngresos: number;
@@ -31,21 +31,21 @@ export function ExecutiveGeneralKpis({
   moneda,
 }: ExecutiveGeneralKpisProps) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {/* 1. Ingresos */}
       <Link
         href="/finanzas-mes"
-        className="group bg-card hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 border border-emerald-500/20 rounded-2xl p-4 shadow-2xs space-y-1.5 transition active:scale-[0.98] cursor-pointer"
+        className="group surface-card-interactive p-4 space-y-2 hover:bg-pastel-mint-bg/40 border-pastel-mint-border/60"
         title="Ver ingresos en Finanzas del Mes"
       >
         <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-pastel-mint-fg" />
             Ingresos
           </span>
-          <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-emerald-600 transition" />
+          <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-pastel-mint-fg transition" />
         </div>
-        <div className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-mono tabular-nums">
+        <div className="text-xl sm:text-2xl font-bold text-foreground money-value">
           {formatMoney(totalIngresos, moneda)}
         </div>
         <span className="text-[11px] text-muted-foreground block">
@@ -56,24 +56,24 @@ export function ExecutiveGeneralKpis({
       {/* 2. Egresos */}
       <Link
         href="/finanzas-mes"
-        className="group bg-card hover:bg-sky-50/30 dark:hover:bg-sky-950/20 border border-sky-500/20 rounded-2xl p-4 shadow-2xs space-y-1.5 transition active:scale-[0.98] cursor-pointer"
+        className="group surface-card-interactive p-4 space-y-2 hover:bg-pastel-sky-bg/40 border-pastel-sky-border/60"
         title="Gestionar egresos en Finanzas del Mes"
       >
         <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-sky-500" />
+            <span className="w-2 h-2 rounded-full bg-pastel-sky-fg" />
             Egresos
           </span>
-          <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-sky-600 transition" />
+          <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-pastel-sky-fg transition" />
         </div>
-        <div className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-mono tabular-nums">
+        <div className="text-xl sm:text-2xl font-bold text-foreground money-value">
           {formatMoney(totalEgresos, moneda)}
         </div>
         <div className="text-[11px] text-muted-foreground flex items-center gap-1 flex-wrap">
           <span>{formatMoney(totalPendiente, moneda)} pendientes</span>
           {totalAdelantado > 0 && (
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">
-              · ⚡ {formatMoney(totalAdelantado, moneda)}
+            <span className="inline-flex items-center gap-0.5 text-pastel-amber-fg font-semibold">
+              · <Sparkles className="w-2.5 h-2.5" /> {formatMoney(totalAdelantado, moneda)}
             </span>
           )}
         </div>
@@ -82,21 +82,27 @@ export function ExecutiveGeneralKpis({
       {/* 3. Dinero Libre */}
       <Link
         href="/presupuesto-operativo"
-        className="group bg-card hover:bg-indigo-50/30 dark:hover:bg-indigo-950/20 border border-indigo-500/20 rounded-2xl p-4 shadow-2xs space-y-1.5 transition active:scale-[0.98] cursor-pointer"
+        className={`group surface-card-interactive p-4 space-y-2 ${
+          disponibleEsPositivo
+            ? 'hover:bg-pastel-indigo-bg/40 border-pastel-indigo-border/60'
+            : 'hover:bg-pastel-rose-bg/40 border-pastel-rose-border/70'
+        }`}
         title="Distribuir remanente en Presupuesto Operativo"
       >
         <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-indigo-500" />
+            <span
+              className={`w-2 h-2 rounded-full ${
+                disponibleEsPositivo ? 'bg-pastel-indigo-fg' : 'bg-pastel-rose-fg'
+              }`}
+            />
             Dinero Libre
           </span>
-          <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-indigo-600 transition" />
+          <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-pastel-indigo-fg transition" />
         </div>
         <div
-          className={`text-xl sm:text-2xl font-bold tracking-tight font-mono tabular-nums ${
-            disponibleEsPositivo
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : 'text-rose-600 dark:text-rose-400'
+          className={`text-xl sm:text-2xl font-bold money-value ${
+            disponibleEsPositivo ? 'text-pastel-mint-fg' : 'text-pastel-rose-fg'
           }`}
         >
           {formatMoney(disponibleNeto, moneda)}
@@ -109,21 +115,22 @@ export function ExecutiveGeneralKpis({
       {/* 4. Deuda en Préstamos */}
       <Link
         href="/fijos-y-prestamos"
-        className="group bg-card hover:bg-purple-50/30 dark:hover:bg-purple-950/20 border border-purple-500/20 rounded-2xl p-4 shadow-2xs space-y-1.5 transition active:scale-[0.98] cursor-pointer"
+        className="group surface-card-interactive p-4 space-y-2 hover:bg-pastel-lavender-bg/40 border-pastel-lavender-border/60"
         title="Ver préstamos y cronogramas de amortización"
       >
         <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-purple-500" />
+            <span className="w-2 h-2 rounded-full bg-pastel-lavender-fg" />
             Deuda Total
           </span>
-          <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-purple-600 transition" />
+          <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-pastel-lavender-fg transition" />
         </div>
-        <div className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-mono tabular-nums">
+        <div className="text-xl sm:text-2xl font-bold text-foreground money-value">
           {formatMoney(deudaTotalConsolidada, moneda)}
         </div>
         <span className="text-[11px] text-muted-foreground block">
-          {prestamosActivosCount} {prestamosActivosCount === 1 ? 'crédito activo' : 'créditos activos'}
+          {prestamosActivosCount}{' '}
+          {prestamosActivosCount === 1 ? 'crédito activo' : 'créditos activos'}
         </span>
       </Link>
     </div>

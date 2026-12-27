@@ -81,16 +81,18 @@ export function ResumenHeroKpis({
           {/* 3. Derecha: Acciones rápidas para registrar */}
           <div className="flex items-center justify-center sm:justify-end gap-2">
             <button
+              type="button"
               onClick={() => openRecordModal('INGRESO')}
-              className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-lg bg-foreground text-background font-medium text-xs hover:opacity-90 transition active:scale-95 shadow-2xs cursor-pointer"
+              className="btn-primary h-9 px-3.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Ingreso</span>
             </button>
 
             <button
+              type="button"
               onClick={() => openRecordModal('GASTO')}
-              className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-lg bg-background hover:bg-muted text-foreground border border-border/80 font-medium text-xs transition active:scale-95 shadow-2xs cursor-pointer"
+              className="btn-secondary h-9 px-3.5"
             >
               <Minus className="w-3.5 h-3.5 text-muted-foreground" />
               <span>Gasto</span>
@@ -109,14 +111,14 @@ export function ResumenHeroKpis({
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${
                   disponibleEsPositivo
-                    ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30 dark:text-emerald-300'
-                    : 'bg-rose-500/10 text-rose-700 border-rose-500/30 dark:text-rose-300'
+                    ? 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border'
+                    : 'bg-pastel-rose-bg text-pastel-rose-fg border-pastel-rose-border'
                 }`}
               >
                 {disponibleEsPositivo ? 'Disponible Real' : 'Déficit Proyectado'}
               </span>
             </div>
-            <div className="text-3xl sm:text-4xl font-extrabold tracking-tight font-mono tabular-nums text-foreground">
+            <div className="text-3xl sm:text-4xl font-extrabold tracking-tight money-value text-foreground">
               {formatMoney(disponibleNeto, moneda)}
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -130,11 +132,11 @@ export function ResumenHeroKpis({
               <span className="text-xs font-semibold text-muted-foreground tracking-tight">
                 Total Ingresos
               </span>
-              <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+              <span className="text-[10px] font-semibold bg-pastel-mint-bg text-pastel-mint-fg px-2 py-0.5 rounded-full border border-pastel-mint-border">
                 {cantidadIngresos} {cantidadIngresos === 1 ? 'fuente' : 'fuentes'}
               </span>
             </div>
-            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
+            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground money-value">
               {formatMoney(totalIngresos, moneda)}
             </div>
             <p className="text-[11px] text-muted-foreground">
@@ -149,8 +151,8 @@ export function ResumenHeroKpis({
                 Total Egresos
               </span>
               {totalAdelantado > 0 && (
-                <span className="text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                  <Sparkles className="w-2.5 h-2.5 text-amber-500" />
+                <span className="text-[10px] font-medium bg-pastel-amber-bg text-pastel-amber-fg border border-pastel-amber-border px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                  <Sparkles className="w-2.5 h-2.5" />
                   <span>{formatMoney(totalAdelantado, moneda)} adelantado</span>
                 </span>
               )}

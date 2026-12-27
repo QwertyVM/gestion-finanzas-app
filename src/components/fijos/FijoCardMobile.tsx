@@ -6,6 +6,7 @@ import { DetalleItemData } from '@/components/modals/ModalDetalleGasto';
 import { FijoMetodoPagoSelector } from './FijoMetodoPagoSelector';
 import { Pencil, Trash2 } from 'lucide-react';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface FijoCardMobileProps {
   cf: any;
@@ -76,18 +77,18 @@ export function FijoCardMobile({
         <div className="text-right shrink-0">
           {isUSD ? (
             <div>
-              <span className="font-mono font-bold text-xs text-foreground tabular-nums flex items-center justify-end gap-1">
+              <span className="money-value font-bold text-xs text-foreground flex items-center justify-end gap-1">
                 ${montoUSD.toFixed(2)}
-                <span className="text-[9px] font-sans px-1 py-0.2 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <StatusBadge tone="mint" size="xs">
                   USD
-                </span>
+                </StatusBadge>
               </span>
-              <span className="text-[10px] text-muted-foreground font-mono block">
+              <span className="text-[10px] text-muted-foreground money-value block">
                 ≈ {formatMoney(cf.monto, moneda)}
               </span>
             </div>
           ) : (
-            <span className="font-mono font-bold text-xs text-foreground tabular-nums block">
+            <span className="money-value font-bold text-xs text-foreground block">
               {formatMoney(cf.monto, moneda)}
             </span>
           )}
@@ -108,16 +109,16 @@ export function FijoCardMobile({
       </div>
 
       {/* Fila 3: Acciones Base (Plantilla Concurrente) */}
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/30" onClick={(e) => e.stopPropagation()}>
-        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/35" onClick={(e) => e.stopPropagation()}>
+        <StatusBadge tone="indigo" size="xs">
           Plantilla concurrente
-        </span>
+        </StatusBadge>
 
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onEditarBase(cf)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition"
+            className="btn-secondary px-2.5 py-1"
             title="Editar costo fijo base"
           >
             <Pencil className="w-3 h-3" />
@@ -127,7 +128,7 @@ export function FijoCardMobile({
           <button
             type="button"
             onClick={() => onEliminar(cf.id, cf.concepto)}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-rose-500 transition"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-pastel-rose-fg hover:bg-pastel-rose-bg transition cursor-pointer"
             title="Eliminar costo fijo base"
           >
             <Trash2 className="w-3.5 h-3.5" />

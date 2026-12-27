@@ -3,6 +3,7 @@
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
 
 export interface DistribucionItem {
   name: string;
@@ -38,7 +39,7 @@ export function ExecutiveDonutDistribucion({
           <span className="font-semibold text-foreground">{data.name}</span>
         </div>
         <div className="mt-1 flex items-baseline justify-between gap-2 text-[11px]">
-          <span className="font-mono font-bold text-foreground">{formatMoney(data.value, moneda)}</span>
+          <span className="money-value font-bold text-foreground">{formatMoney(data.value, moneda)}</span>
           <span className="text-muted-foreground font-medium">({porcentaje}%)</span>
         </div>
         {onSelectSlice && (
@@ -51,7 +52,7 @@ export function ExecutiveDonutDistribucion({
   };
 
   return (
-    <div className="lg:col-span-5 bg-card border border-border/80 rounded-2xl p-5 shadow-2xs space-y-4 flex flex-col justify-between">
+    <SurfaceCard padding="md" className="lg:col-span-5 space-y-4 flex flex-col justify-between">
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Distribución de Egresos
@@ -76,7 +77,11 @@ export function ExecutiveDonutDistribucion({
               className="cursor-pointer outline-none"
             >
               {distribucionEgresos.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} className="transition-all hover:opacity-80 cursor-pointer" />
+                <Cell
+                  key={`cell-${index}`}
+                  fill={entry.color || 'var(--chart-fixed)'}
+                  className="transition-all hover:opacity-80 cursor-pointer"
+                />
               ))}
             </Pie>
             <Tooltip content={<CustomPieTooltip />} />
@@ -94,7 +99,7 @@ export function ExecutiveDonutDistribucion({
               y="56%"
               textAnchor="middle"
               dominantBaseline="middle"
-              className="fill-foreground text-xs font-semibold font-mono"
+              className="fill-foreground text-xs font-semibold money-value"
             >
               {formatMoney(totalEgresos, moneda)}
             </text>
@@ -102,27 +107,27 @@ export function ExecutiveDonutDistribucion({
         </ResponsiveContainer>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-border/40">
+      <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-border/50">
         {distribucionEgresos.map((item) => {
           const porcentaje = totalEgresos > 0 ? Math.round((item.value / totalEgresos) * 100) : 0;
           return (
             <div
               key={item.name}
               onClick={() => onSelectSlice?.(item.name)}
-              className={`p-2 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/40 transition active:scale-95 ${
+              className={`p-2.5 rounded-xl bg-surface-subtle hover:bg-muted/70 border border-border/60 transition active:scale-95 ${
                 onSelectSlice ? 'cursor-pointer' : ''
               }`}
               title="Filtrar por esta clasificación"
             >
               <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />
-                <span className="truncate font-medium text-foreground/80">{item.name}</span>
+                <span className="truncate font-medium text-foreground/85">{item.name}</span>
               </div>
               <div className="flex items-baseline justify-between mt-1">
-                <span className="font-mono font-semibold text-foreground text-xs">
+                <span className="money-value font-semibold text-foreground text-xs">
                   {formatMoney(item.value, moneda)}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-mono">
+                <span className="text-[10px] text-muted-foreground money-value">
                   {porcentaje}%
                 </span>
               </div>
@@ -130,6 +135,6 @@ export function ExecutiveDonutDistribucion({
           );
         })}
       </div>
-    </div>
+    </SurfaceCard>
   );
 }

@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import type { SaludFinancieraKPIs } from '@/lib/finanzas-service';
 import { Sparkles } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Regla503020DesgloseSubcategorias } from './Regla503020DesgloseSubcategorias';
 import { Regla503020CubetaCard } from './Regla503020CubetaCard';
 import { Regla503020CapitalLibreCard } from './Regla503020CapitalLibreCard';
@@ -28,7 +30,7 @@ export function Regla503020Card({ regla, moneda, onAsignarMeta }: Regla503020Car
   } = regla;
 
   return (
-    <div className="bg-card border border-border/80 rounded-xl p-5 shadow-xs space-y-4">
+    <SurfaceCard padding="md" className="space-y-4">
       {/* Encabezado */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -36,13 +38,13 @@ export function Regla503020Card({ regla, moneda, onAsignarMeta }: Regla503020Car
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Distribución 50 / 30 / 20 &amp; Capital Libre
             </h2>
-            <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-semibold">
+            <StatusBadge tone="indigo" size="xs">
               Benchmark Real
-            </span>
+            </StatusBadge>
             {esModeloAdaptativoDeuda && (
-              <span className="text-[10px] bg-purple-500/10 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full font-semibold border border-purple-500/20">
+              <StatusBadge tone="lavender" size="xs">
                 Modelo Adaptativo a Deuda Activa
-              </span>
+              </StatusBadge>
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -62,7 +64,7 @@ export function Regla503020Card({ regla, moneda, onAsignarMeta }: Regla503020Car
           {necesidades.porcentaje > 0 && (
             <div
               style={{ width: `${Math.min(100, Math.max(4, necesidades.porcentaje))}%` }}
-              className="h-full bg-sky-500 rounded-l-full transition-all duration-500 cursor-pointer"
+              className="h-full bg-pastel-sky-fg rounded-l-full transition-all duration-500 cursor-pointer"
               onClick={() => setCubetaSeleccionada(cubetaSeleccionada === 'necesidades' ? null : 'necesidades')}
               title={`Necesidades: ${necesidades.porcentaje}%`}
             />
@@ -70,7 +72,7 @@ export function Regla503020Card({ regla, moneda, onAsignarMeta }: Regla503020Car
           {deseos.porcentaje > 0 && (
             <div
               style={{ width: `${Math.min(100, Math.max(4, deseos.porcentaje))}%` }}
-              className="h-full bg-teal-500 transition-all duration-500 cursor-pointer"
+              className="h-full bg-pastel-mint-fg transition-all duration-500 cursor-pointer"
               onClick={() => setCubetaSeleccionada(cubetaSeleccionada === 'deseos' ? null : 'deseos')}
               title={`Deseos: ${deseos.porcentaje}%`}
             />
@@ -78,8 +80,9 @@ export function Regla503020Card({ regla, moneda, onAsignarMeta }: Regla503020Car
           {ahorroYDeuda.porcentaje > 0 && (
             <div
               style={{ width: `${Math.min(100, Math.max(4, ahorroYDeuda.porcentaje))}%` }}
-              className={`h-full bg-purple-500 transition-all duration-500 cursor-pointer ${capitalLibre?.porcentaje <= 0 ? 'rounded-r-full' : ''
-                }`}
+              className={`h-full bg-pastel-lavender-fg transition-all duration-500 cursor-pointer ${
+                capitalLibre?.porcentaje <= 0 ? 'rounded-r-full' : ''
+              }`}
               onClick={() => setCubetaSeleccionada(cubetaSeleccionada === 'ahorroYDeuda' ? null : 'ahorroYDeuda')}
               title={`Deuda & Ahorro Real: ${ahorroYDeuda.porcentaje}%`}
             />
@@ -87,12 +90,12 @@ export function Regla503020Card({ regla, moneda, onAsignarMeta }: Regla503020Car
           {capitalLibre && capitalLibre.porcentaje > 0 && (
             <div
               style={{ width: `${Math.min(100, Math.max(4, capitalLibre.porcentaje))}%` }}
-              className="h-full bg-amber-500 rounded-r-full transition-all duration-500 cursor-pointer"
-              title={`Capital Libre: ${capitalLibre.porcentaje}% (S/ ${capitalLibre.monto.toFixed(2)})`}
+              className="h-full bg-pastel-amber-fg rounded-r-full transition-all duration-500 cursor-pointer"
+              title={`Capital Libre: ${capitalLibre.porcentaje}%`}
             />
           )}
         </div>
-        <div className="flex justify-between text-[10px] text-muted-foreground px-1 font-mono">
+        <div className="flex justify-between text-[10px] text-muted-foreground px-1 money-value">
           <span>0%</span>
           <span>50%</span>
           <span>100%</span>
@@ -164,13 +167,13 @@ export function Regla503020Card({ regla, moneda, onAsignarMeta }: Regla503020Car
       )}
 
       {/* CONSEJO CONSULTOR */}
-      <div className="p-3 rounded-lg bg-muted/40 border border-border/40 flex items-start gap-2.5">
+      <SurfaceCard variant="subtle" padding="sm" className="rounded-xl flex items-start gap-2.5">
         <Sparkles className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <p className="text-xs text-muted-foreground leading-relaxed">
           <strong className="text-foreground font-semibold">Diagnóstico Consultor: </strong>
           {diagnostico}
         </p>
-      </div>
-    </div>
+      </SurfaceCard>
+    </SurfaceCard>
   );
 }

@@ -80,15 +80,15 @@ export function EscenariosSelectorBar({
             <div
               key={esc.id}
               onClick={() => onSeleccionarEscenario(esc.id)}
-              className={`p-3 rounded-lg border text-left transition cursor-pointer flex flex-col justify-between space-y-1.5 group relative ${
+              className={`p-3 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between space-y-1.5 group relative ${
                 isActivo
-                  ? 'bg-foreground text-background border-foreground shadow-xs font-semibold'
-                  : 'bg-muted/30 border-border/60 hover:border-border text-foreground hover:bg-muted/60'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs font-semibold'
+                  : 'bg-surface-subtle border-border/70 hover:border-border text-foreground hover:bg-muted/60'
               }`}
             >
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2 min-w-0">
-                  <IconComponent className={`w-3.5 h-3.5 shrink-0 ${isActivo ? 'text-background' : 'text-primary'}`} />
+                  <IconComponent className={`w-3.5 h-3.5 shrink-0 ${isActivo ? 'text-primary-foreground' : 'text-primary'}`} />
                   <span className="text-xs font-semibold truncate">{esc.nombre}</span>
                 </div>
 
@@ -102,24 +102,24 @@ export function EscenariosSelectorBar({
                       }}
                       title="Eliminar este preset"
                       className={`p-1 rounded opacity-0 group-hover:opacity-100 transition cursor-pointer ${
-                        isActivo ? 'hover:bg-background/20 text-background' : 'hover:bg-destructive/10 text-destructive'
+                        isActivo ? 'hover:bg-primary-foreground/20 text-primary-foreground' : 'hover:bg-destructive/10 text-destructive'
                       }`}
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
                   )}
                   {isActivo && (
-                    <span className="text-[10px] bg-background/20 px-1.5 py-0.2 rounded font-normal">
+                    <span className="text-[10px] bg-primary-foreground/20 text-primary-foreground px-1.5 py-0.5 rounded-md font-medium">
                       Activo
                     </span>
                   )}
                 </div>
               </div>
 
-              <p className={`text-[10px] line-clamp-2 leading-relaxed ${isActivo ? 'text-background/80' : 'text-muted-foreground'}`}>
+              <p className={`text-[10px] line-clamp-2 leading-relaxed ${isActivo ? 'text-primary-foreground/85' : 'text-muted-foreground'}`}>
                 {esc.descripcion || 'Preset personalizado de usuario.'}
               </p>
-            </div >
+            </div>
           );
 })}
       </div >

@@ -27,11 +27,11 @@ export function PlanillaCeldaMonto({
   const esColExtra = columna.tipoIngreso !== 'SUELDO';
   const colTint =
     columna.estadoPago === 'PROXIMO'
-      ? 'bg-zinc-50/45 dark:bg-zinc-900/25'
+      ? 'bg-surface-subtle/50'
       : esColExtra
-      ? 'bg-amber-50/20 dark:bg-amber-950/10'
+      ? 'bg-[var(--sheet-extra-bg)]/45'
       : columna.esPeriodoActual
-      ? 'bg-sky-50/15 dark:bg-sky-950/10'
+      ? 'bg-[var(--sheet-current-bg)]/45'
       : '';
 
   if (!celda) {
@@ -48,19 +48,19 @@ export function PlanillaCeldaMonto({
   const esPendienteAtrasado = !esPagado && !esAdelantado && columna.estadoPago === 'ATRASADO';
 
   const cellStateBg = esAdelantado
-    ? 'bg-violet-50/75 dark:bg-violet-950/35'
+    ? 'bg-pastel-lavender-bg/75'
     : esPagado
-    ? 'bg-emerald-50/60 dark:bg-emerald-950/25'
+    ? 'bg-pastel-mint-bg/65'
     : esPendienteAtrasado
-    ? 'bg-rose-50/45 dark:bg-rose-950/20'
+    ? 'bg-pastel-rose-bg/55'
     : colTint;
 
   const textClass = esAdelantado
-    ? 'text-violet-700 dark:text-violet-300 line-through decoration-violet-400/70'
+    ? 'text-pastel-lavender-fg line-through decoration-pastel-lavender-fg/60'
     : esPagado
-    ? 'text-emerald-800 dark:text-emerald-300'
+    ? 'text-pastel-mint-fg'
     : esPendienteAtrasado
-    ? 'text-rose-800 dark:text-rose-300'
+    ? 'text-pastel-rose-fg'
     : 'text-foreground';
 
   const cuotaTexto =
@@ -81,8 +81,8 @@ export function PlanillaCeldaMonto({
       <div
         className={`group/cell w-full rounded-md flex items-center justify-between gap-1 transition-all ${
           isSelected
-            ? 'ring-2 ring-foreground/80 bg-accent shadow-sm'
-            : 'hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'
+            ? 'ring-2 ring-ring bg-accent shadow-xs'
+            : 'hover:bg-foreground/[0.04] dark:hover:bg-white/[0.06]'
         }`}
       >
         {/* Micro-botón 1-clic visible en táctiles y con estado loading por celda */}
@@ -91,7 +91,7 @@ export function PlanillaCeldaMonto({
             className="pl-1.5 py-1 inline-flex items-center shrink-0"
             title="Adelantado (no resta al Resto)"
           >
-            <Zap className="w-3 h-3 text-violet-600 dark:text-violet-400" />
+            <Zap className="w-3 h-3 text-pastel-lavender-fg" />
           </span>
         ) : (
           <button
@@ -105,8 +105,8 @@ export function PlanillaCeldaMonto({
             aria-label={esPagado ? 'Marcar como pendiente' : 'Marcar como pagado'}
             className={`ml-1 w-4 h-4 rounded flex items-center justify-center shrink-0 transition cursor-pointer disabled:cursor-wait ${
               esPagado
-                ? 'bg-emerald-600/15 dark:bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600/25'
-                : 'border border-border/75 text-muted-foreground/35 opacity-60 sm:opacity-35 sm:group-hover/cell:opacity-100 focus:opacity-100 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400'
+                ? 'bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border hover:opacity-85'
+                : 'border border-border/75 text-muted-foreground/35 opacity-60 sm:opacity-35 sm:group-hover/cell:opacity-100 focus:opacity-100 hover:border-pastel-mint-fg hover:text-pastel-mint-fg'
             }`}
           >
             {isMutating ? (
@@ -123,7 +123,7 @@ export function PlanillaCeldaMonto({
           title={tooltip}
           disabled={isMutating}
           onClick={(e) => onSelectCelda(celda, e.currentTarget.getBoundingClientRect())}
-          className="flex-1 px-1.5 py-1 flex items-center justify-end gap-1.5 text-sm tabular-nums cursor-pointer min-w-0 disabled:opacity-70"
+          className="flex-1 px-1.5 py-1 flex items-center justify-end gap-1.5 text-sm money-value cursor-pointer min-w-0 disabled:opacity-70"
         >
           {cuotaTexto && (
             <span className="text-[10px] font-medium text-muted-foreground/80 bg-muted/70 px-1 py-0.5 leading-none rounded shrink-0">

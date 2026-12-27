@@ -13,9 +13,9 @@ interface PlanillaCellEstadoButtonsProps {
 }
 
 const ESTADOS = [
-  { id: 'PENDIENTE', label: 'Pendiente', icon: Clock, cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40' },
-  { id: 'PAGADO', label: 'Pagado', icon: Check, cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40' },
-  { id: 'ADELANTADO', label: 'Adelanto', icon: Zap, cls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/40' },
+  { id: 'PENDIENTE', label: 'Pendiente', icon: Clock, cls: 'bg-pastel-amber-bg text-pastel-amber-fg border-pastel-amber-border' },
+  { id: 'PAGADO', label: 'Pagado', icon: Check, cls: 'bg-pastel-mint-bg text-pastel-mint-fg border-pastel-mint-border' },
+  { id: 'ADELANTADO', label: 'Adelanto', icon: Zap, cls: 'bg-pastel-lavender-bg text-pastel-lavender-fg border-pastel-lavender-border' },
 ] as const;
 
 export function PlanillaCellEstadoButtons({
@@ -68,7 +68,7 @@ export function PlanillaCellEstadoButtons({
                   onClick={() => onReasignarIngreso(celda, ing.id)}
                   className={`px-2 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer ${
                     isSelected
-                      ? 'bg-foreground text-background border-foreground'
+                      ? 'bg-primary text-primary-foreground border-primary'
                       : 'border-border text-muted-foreground hover:text-foreground hover:bg-muted/60'
                   }`}
                 >

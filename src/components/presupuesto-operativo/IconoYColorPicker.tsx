@@ -32,9 +32,9 @@ export function IconoYColorPicker({
                 type="button"
                 onClick={() => onChangeIcono(item.key)}
                 title={item.label}
-                className={`p-1.5 rounded-md flex items-center justify-center transition cursor-pointer ${
+                className={`p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${
                   isSelected
-                    ? 'bg-foreground text-background shadow-xs'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'hover:bg-muted text-muted-foreground hover:text-foreground'
                 }`}
               >

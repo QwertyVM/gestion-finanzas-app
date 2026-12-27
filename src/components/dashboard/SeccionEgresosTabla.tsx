@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Plus } from 'lucide-react';
+import { TableShell } from '@/components/common/TableShell';
 import { SeccionEgresoCardMobile } from './SeccionEgresoCardMobile';
 import { SeccionEgresosDesktopTable } from './SeccionEgresosDesktopTable';
 import { SeccionEgresosHeader } from './SeccionEgresosHeader';
@@ -66,7 +67,7 @@ export function SeccionEgresosTabla({
   const esBusqueda = Boolean(busquedaTexto.trim());
 
   return (
-      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xs transition-all">
+      <TableShell className="transition-all">
         {/* Header de Sección */}
         <SeccionEgresosHeader
           seccion={seccion}
@@ -79,7 +80,7 @@ export function SeccionEgresosTabla({
         {/* Contenido de la Sección */}
         {!estaColapsada && (
           items.length === 0 ? (
-            <div className="p-6 text-center text-xs text-muted-foreground bg-muted/10 space-y-2">
+            <div className="p-6 text-center text-xs text-muted-foreground bg-surface-subtle/50 space-y-2.5">
               {esBusqueda ? (
                 <p>No se encontraron compromisos en {seccion?.titulo?.toLowerCase() || 'esta sección'} que coincidan con &ldquo;{busquedaTexto}&rdquo;.</p>
               ) : (
@@ -88,7 +89,7 @@ export function SeccionEgresosTabla({
                   <button
                     type="button"
                     onClick={onAgregarItem}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-medium hover:opacity-90 transition active:scale-95 shadow-2xs cursor-pointer"
+                    className="btn-primary px-3.5 py-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Agregar primer compromiso</span>
@@ -137,6 +138,6 @@ export function SeccionEgresosTabla({
             </>
           )
         )}
-      </div>
+      </TableShell>
       );
 }

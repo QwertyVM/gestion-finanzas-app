@@ -62,7 +62,7 @@ export function DetalleTagSelector({
           <button
             type="button"
             onClick={handleStartEdit}
-            className="text-[10px] text-indigo-500 hover:text-indigo-600 font-medium flex items-center gap-1 transition cursor-pointer"
+            className="text-[10px] text-pastel-indigo-fg hover:underline font-semibold flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
           >
             <Edit2 className="w-2.5 h-2.5" />
             <span>Cambiar</span>
@@ -73,11 +73,11 @@ export function DetalleTagSelector({
       {!editando ? (
         <div className="flex items-center gap-2">
           {tag ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-muted/60 text-foreground border border-border/50">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-surface-subtle text-foreground border border-border/70">
               #{tag}
             </span>
           ) : (
-            <span className="text-muted-foreground/60 italic text-xs">Sin minitag específico</span>
+            <span className="text-muted-foreground/70 italic text-xs">Sin minitag específico</span>
           )}
         </div>
       ) : (
@@ -87,7 +87,7 @@ export function DetalleTagSelector({
             value={tagInput}
             onChange={(e) => setTagInput(e.target.value)}
             placeholder="Ej: Supermercado, Alquiler, Delivery..."
-            className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background text-foreground text-xs font-medium focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+            className="w-full px-2.5 py-1.5 rounded-lg border border-input bg-surface-subtle/60 text-foreground text-xs font-medium focus:ring-2 focus:ring-ring focus:outline-none"
             autoFocus
           />
 
@@ -100,10 +100,10 @@ export function DetalleTagSelector({
                   key={sug}
                   type="button"
                   onClick={() => setTagInput(isSelected ? '' : sug)}
-                  className={`text-[10px] px-2 py-0.5 rounded-full border transition cursor-pointer ${
+                  className={`text-[10px] px-2 py-0.5 rounded-full border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     isSelected
-                      ? 'bg-foreground text-background border-foreground font-semibold'
-                      : 'bg-muted/40 text-muted-foreground border-border/50 hover:text-foreground'
+                      ? 'bg-pastel-indigo-bg text-pastel-indigo-fg border-pastel-indigo-border font-semibold'
+                      : 'bg-surface-subtle text-muted-foreground border-border/70 hover:text-foreground'
                   }`}
                 >
                   #{sug}
@@ -118,7 +118,7 @@ export function DetalleTagSelector({
                 type="checkbox"
                 checked={aplicarSerie}
                 onChange={(e) => setAplicarSerie(e.target.checked)}
-                className="rounded border-border text-indigo-600 focus:ring-0"
+                className="rounded border-input text-primary focus:ring-ring"
               />
               <span>Aplicar minitag a todas las cuotas</span>
             </label>
@@ -129,16 +129,16 @@ export function DetalleTagSelector({
               type="button"
               onClick={handleCancel}
               disabled={saving}
-              className="px-2.5 py-1 rounded-md border border-border text-muted-foreground hover:bg-muted text-[11px] transition cursor-pointer"
+              className="btn-secondary px-2.5 py-1 text-[11px]"
             >
-              <X className="w-3 h-3 inline mr-1" />
+              <X className="w-3 h-3 inline mr-0.5" />
               Cancelar
             </button>
             <button
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-2.5 py-1 rounded-md bg-indigo-600 text-white font-medium hover:bg-indigo-700 text-[11px] flex items-center gap-1 transition disabled:opacity-50 cursor-pointer"
+              className="btn-primary px-2.5 py-1 text-[11px]"
             >
               {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
               Guardar

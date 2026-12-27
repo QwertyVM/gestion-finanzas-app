@@ -2,6 +2,7 @@ export * from './types';
 export * from './clasificacion';
 export * from './cache';
 export * from './calculo-divisas';
+export * from './calculo-tarjetas';
 export * from './calculo-categorias';
 export * from './calculo-salud';
 export * from './cuotas-service';

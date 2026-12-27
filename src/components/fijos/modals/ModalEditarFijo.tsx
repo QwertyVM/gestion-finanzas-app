@@ -1,17 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { createPortal } from 'react-dom';
 import { Home, X } from 'lucide-react';
-import { toast } from 'sonner';
 import { FijoFormFields } from './FijoFormFields';
-import { getCurrentPeriodo, formatPeriodoLabel } from '@/lib/utils';
-
-interface TarjetaItem {
-  id: string;
-  nombre: string;
-  banco?: string;
-  diaCorte?: number;
-}
+import { formatPeriodoLabel } from '@/lib/utils';
+import { useEditarFijoForm, type TarjetaItem } from './useEditarFijoForm';
 
 interface ModalEditarFijoProps {
   costoFijo: any | null;
@@ -31,197 +25,89 @@ export function ModalEditarFijo({
   tarjetas,
   onSuccess,
 }: ModalEditarFijoProps) {
-  const [concepto, setConcepto] = useState('');
-  const [monedaItem, setMonedaItem] = useState<'PEN' | 'USD'>('PEN');
-  const [monto, setMonto] = useState('');
-  const [montoUSD, setMontoUSD] = useState('');
-  const [tc, setTc] = useState(configTc.toString());
-  const [mesDesde, setMesDesde] = useState(periodo);
-  const [mesFin, setMesFin] = useState('');
-  const [diaVencimiento, setDiaVencimiento] = useState(30);
-  const [metodoPago, setMetodoPago] = useState<'EFECTIVO_DEBITO' | 'TRANSFERENCIA' | 'TARJETA_CREDITO'>('EFECTIVO_DEBITO');
-  const [tarjetaId, setTarjetaId] = useState('');
-  const [categoriaId, setCategoriaId] = useState('');
-  const [tag, setTag] = useState('');
-  const [categorias, setCategorias] = useState<Array<{ id: string; nombre: string }>>([]);
-  const [loading, setLoading] = useState(false);
+  const form = useEditarFijoForm({
+    costoFijo,
+    periodo,
+    configTc,
+    tarjetas,
+    onClose,
+    onSuccess,
+  });
 
-  useEffect(() => {
-    fetch('/api/categorias')
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data)) setCategorias(data);
-      })
-      .catch(() => {});
-  }, []);
+  if (!costoFijo || typeof document === 'undefined') return null;
 
-  useEffect(() => {
-    if (costoFijo) {
-      setConcepto(costoFijo.concepto || '');
-      setMonedaItem(costoFijo.monedaOriginal === 'USD' ? 'USD' : 'PEN');
-      if (costoFijo.monedaOriginal === 'USD') {
-        setMontoUSD(costoFijo.montoOriginal?.toString() || '');
-        setTc(costoFijo.tipoCambio?.toString() || configTc.toString());
-        setMonto(costoFijo.monto?.toString() || '');
-      } else {
-        setMonto(costoFijo.monto?.toString() || '');
-        setMontoUSD('');
-        setTc(configTc.toString());
-      }
-      const targetMetodo = costoFijo.metodoPago || 'EFECTIVO_DEBITO';
-      const targetTarjetaId = costoFijo.tarjetaId || (tarjetas[0]?.id || '');
-      const tarjetaSeleccionada = tarjetas.find((t) => t.id === targetTarjetaId);
+  const diaCorte = tarjetas.find((t) => t.id === form.tarjetaId)?.diaCorte || 10;
 
-      let mesInicioDefault = periodo;
-      const hoy = new Date();
-      const currentPeriod = getCurrentPeriodo();
-
-      // Si el gasto se paga con tarjeta de crédito y hoy ya pasó el día de corte (ej. día 10),
-      // la facturación del periodo actual ya cerró, por lo que el cambio no puede ser retroactivo
-      // y debe entrar en vigencia a partir del siguiente mes.
-      if (targetMetodo === 'TARJETA_CREDITO') {
-        const diaCorte = tarjetaSeleccionada?.diaCorte || 10;
-        if (periodo <= currentPeriod && hoy.getDate() > diaCorte) {
-          const prox = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1);
-          mesInicioDefault = `${prox.getFullYear()}-${String(prox.getMonth() + 1).padStart(2, '0')}`;
-        }
-      }
-
-      setMesDesde(mesInicioDefault);
-      setMesFin(costoFijo.mesFin || '');
-      setDiaVencimiento(costoFijo.diaVencimiento || 30);
-      setMetodoPago(targetMetodo);
-      setTarjetaId(targetTarjetaId);
-      setCategoriaId(costoFijo.categoriaId || '');
-      setTag(costoFijo.tag || '');
-    }
-  }, [costoFijo, periodo, configTc, tarjetas]);
-
-  if (!costoFijo) return null;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setLoading(true);
-      let montoFinal = parseFloat(monto) || 0;
-      let montoOriginalFinal: number | null = null;
-      let tcFinal: number | null = null;
-
-      if (monedaItem === 'USD') {
-        const usdVal = parseFloat(montoUSD) || 0;
-        const tcVal = parseFloat(tc) || configTc;
-        montoOriginalFinal = usdVal;
-        tcFinal = tcVal;
-        montoFinal = Number((usdVal * tcVal).toFixed(2));
-      }
-
-      if (montoFinal <= 0) {
-        toast.error('El monto debe ser mayor a 0');
-        return;
-      }
-
-      const res = await fetch('/api/fijos', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: costoFijo.id,
-          concepto,
-          monto: montoFinal,
-          monedaOriginal: monedaItem,
-          montoOriginal: montoOriginalFinal,
-          tipoCambio: tcFinal,
-          diaVencimiento: diaVencimiento || 30,
-          mesDesde,
-          mesFin: mesFin || null,
-          metodoPago,
-          tarjetaId: metodoPago === 'TARJETA_CREDITO' ? tarjetaId : null,
-          categoriaId: categoriaId || null,
-          tag: tag ? tag.trim() : null,
-        }),
-      });
-
-      if (!res.ok) throw new Error('Error al actualizar costo fijo');
-      toast.success('Costo fijo actualizado');
-      onClose();
-      await onSuccess();
-    } catch (err: any) {
-      toast.error(err.message || 'Error al actualizar');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-foreground/25 dark:bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-card border border-border w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between pb-3 border-b border-border">
-          <h3 className="font-bold text-base text-foreground flex items-center gap-2">
-            <Home className="w-5 h-5 text-sky-500" />
+        <div className="flex items-center justify-between pb-3 border-b border-border/70">
+          <h3 className="font-semibold text-base text-foreground flex items-center gap-2">
+            <span className="w-8 h-8 rounded-xl bg-pastel-sky-bg text-pastel-sky-fg border border-pastel-sky-border flex items-center justify-center">
+              <Home className="w-4 h-4" />
+            </span>
             <span>Editar Costo Fijo</span>
           </h3>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+            className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+            aria-label="Cerrar modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={form.handleSubmit} className="space-y-4 text-xs">
           <FijoFormFields
-            concepto={concepto}
-            setConcepto={setConcepto}
-            moneda={monedaItem}
-            setMoneda={setMonedaItem}
-            monto={monto}
-            setMonto={setMonto}
-            montoUSD={montoUSD}
-            setMontoUSD={setMontoUSD}
-            tc={tc}
-            setTc={setTc}
+            concepto={form.concepto}
+            setConcepto={form.setConcepto}
+            moneda={form.monedaItem}
+            setMoneda={form.setMonedaItem}
+            monto={form.monto}
+            setMonto={form.setMonto}
+            montoUSD={form.montoUSD}
+            setMontoUSD={form.setMontoUSD}
+            tc={form.tc}
+            setTc={form.setTc}
             configTc={configTc}
-            mesInicio={mesDesde}
-            setMesInicio={setMesDesde}
-            mesFin={mesFin}
-            setMesFin={setMesFin}
-            diaVencimiento={diaVencimiento}
-            setDiaVencimiento={setDiaVencimiento}
-            metodoPago={metodoPago}
-            setMetodoPago={setMetodoPago}
-            tarjetaId={tarjetaId}
-            setTarjetaId={setTarjetaId}
+            mesInicio={form.mesDesde}
+            setMesInicio={form.setMesDesde}
+            mesFin={form.mesFin}
+            setMesFin={form.setMesFin}
+            diaVencimiento={form.diaVencimiento}
+            setDiaVencimiento={form.setDiaVencimiento}
+            metodoPago={form.metodoPago}
+            setMetodoPago={form.setMetodoPago}
+            tarjetaId={form.tarjetaId}
+            setTarjetaId={form.setTarjetaId}
             tarjetas={tarjetas}
-            categoriaId={categoriaId}
-            setCategoriaId={setCategoriaId}
-            tag={tag}
-            setTag={setTag}
-            categorias={categorias}
+            categoriaId={form.categoriaId}
+            setCategoriaId={form.setCategoriaId}
+            tag={form.tag}
+            setTag={form.setTag}
+            categorias={form.categorias}
           />
 
-          {metodoPago === 'TARJETA_CREDITO' && mesDesde > periodo && (
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] leading-relaxed">
-              💡 <strong>Corte de facturación cerrado:</strong> El corte de tarjeta de {formatPeriodoLabel(periodo)} ya cerró (día {tarjetas.find((t) => t.id === tarjetaId)?.diaCorte || 10}). Por tanto, el cambio no es retroactivo y comenzará a regir en <strong>{formatPeriodoLabel(mesDesde)}</strong>.
+          {form.metodoPago === 'TARJETA_CREDITO' && form.mesDesde > periodo && (
+            <div className="p-3 rounded-xl bg-pastel-amber-bg border border-pastel-amber-border text-pastel-amber-fg text-[11px] leading-relaxed">
+              <strong>Corte de facturación cerrado:</strong> El corte de tarjeta de{' '}
+              {formatPeriodoLabel(periodo)} ya cerró (día {diaCorte}). El cambio comenzará a regir
+              en <strong>{formatPeriodoLabel(form.mesDesde)}</strong>.
             </div>
           )}
 
-          <div className="pt-3 flex items-center justify-end gap-2 border-t border-border">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-muted-foreground hover:bg-secondary cursor-pointer"
-            >
+          <div className="pt-3 flex items-center justify-end gap-2 border-t border-border/70">
+            <button type="button" onClick={onClose} className="btn-secondary px-4 py-2">
               Cancelar
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold shadow-xs disabled:opacity-50 cursor-pointer"
-            >
-              {loading ? 'Guardando...' : 'Guardar Cambios'}
+            <button type="submit" disabled={form.loading} className="btn-primary px-5 py-2">
+              {form.loading ? 'Guardando...' : 'Guardar Cambios'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -17,21 +17,31 @@ export function UserMenu({ compact = false, popoverPosition = 'bottom' }: UserMe
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!open) return;
+
     const handleClickOutside = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
 
   if (!usuarioActual) {
     return (
       <Link
         href="/login"
         title="Iniciar sesión"
-        className={`flex items-center justify-center gap-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-95 transition shadow-xs ${
+        className={`flex items-center justify-center gap-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-95 transition shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           compact ? 'w-9 h-9' : 'px-2.5 py-1.5'
         }`}
       >
@@ -47,16 +57,18 @@ export function UserMenu({ compact = false, popoverPosition = 'bottom' }: UserMe
   );
 
   const popoverClasses =
-    popoverPosition === 'top'
-      ? 'bottom-full left-0 mb-2'
-      : 'top-full right-0 mt-2';
+    popoverPosition === 'top' ? 'bottom-full left-0 mb-2' : 'top-full right-0 mt-2';
+
+  const avatarBg = usuarioActual.color || 'var(--primary)';
 
   return (
     <div className="relative" ref={menuRef}>
       <button
         type="button"
-        onClick={() => setOpen(!open)}
-        className={`flex items-center rounded-xl border border-border/75 bg-card hover:bg-muted/70 hover:border-border transition active:scale-98 shadow-2xs cursor-pointer ${
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className={`flex items-center rounded-xl border border-border/80 bg-card hover:bg-muted/70 hover:border-border transition active:scale-98 shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           compact ? 'p-1 justify-center' : 'gap-2 p-1 pl-1.5 pr-2'
         }`}
         title={usuarioActual.nombre}
@@ -76,7 +88,7 @@ export function UserMenu({ compact = false, popoverPosition = 'bottom' }: UserMe
         ) : (
           <div
             className="w-6 h-6 rounded-lg flex items-center justify-center text-white text-[11px] font-bold shadow-xs shrink-0"
-            style={{ backgroundColor: usuarioActual.color || '#6366f1' }}
+            style={{ backgroundColor: avatarBg }}
           >
             <User className="w-3.5 h-3.5" />
           </div>
@@ -91,6 +103,7 @@ export function UserMenu({ compact = false, popoverPosition = 'bottom' }: UserMe
               className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${
                 open ? 'rotate-180' : ''
               }`}
+              aria-hidden="true"
             />
           </>
         )}
@@ -98,9 +111,11 @@ export function UserMenu({ compact = false, popoverPosition = 'bottom' }: UserMe
 
       {open && (
         <div
-          className={`absolute ${popoverClasses} w-56 bg-popover border border-border rounded-2xl p-1.5 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-1`}
+          role="menu"
+          aria-label="Opciones de cuenta"
+          className={`absolute ${popoverClasses} w-56 bg-popover border border-border rounded-2xl p-1.5 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1`}
         >
-          <div className="p-2.5 rounded-xl bg-muted/50 border border-border/50">
+          <div className="p-2.5 rounded-xl bg-surface-subtle border border-border/60">
             <span className="text-[10px] font-medium text-muted-foreground block">
               Cuenta Conectada
             </span>
@@ -110,7 +125,8 @@ export function UserMenu({ compact = false, popoverPosition = 'bottom' }: UserMe
               </span>
               <span
                 className="w-2.5 h-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: usuarioActual.color || '#6366f1' }}
+                style={{ backgroundColor: avatarBg }}
+                aria-hidden="true"
               />
             </div>
             {usuarioActual.email && (
@@ -122,8 +138,9 @@ export function UserMenu({ compact = false, popoverPosition = 'bottom' }: UserMe
 
           <Link
             href="/perfil"
+            role="menuitem"
             onClick={() => setOpen(false)}
-            className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-foreground hover:bg-muted transition text-left"
+            className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-foreground hover:bg-muted transition text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <UserCheck className="w-3.5 h-3.5 text-primary" />
             <span>Mi Perfil Financiero</span>
@@ -131,22 +148,24 @@ export function UserMenu({ compact = false, popoverPosition = 'bottom' }: UserMe
 
           <Link
             href="/configuracion"
+            role="menuitem"
             onClick={() => setOpen(false)}
-            className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-foreground hover:bg-muted transition text-left"
+            className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-foreground hover:bg-muted transition text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Settings className="w-3.5 h-3.5 text-muted-foreground" />
             <span>Configuración General</span>
           </Link>
 
-          <div className="h-px bg-border/80 my-1" />
+          <div className="h-px bg-border/80 my-1" role="separator" />
 
           <button
             type="button"
+            role="menuitem"
             onClick={() => {
               cerrarSesion();
               setOpen(false);
             }}
-            className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition text-left cursor-pointer"
+            className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-semibold text-pastel-rose-fg hover:bg-pastel-rose-bg transition text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Cerrar sesión</span>

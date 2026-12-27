@@ -38,7 +38,7 @@ export function PrestamoAcciones({
         type="button"
         onClick={() => onEliminar(prestamoId, conceptoCompleto)}
         disabled={isLoading}
-        className="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+        className="p-1.5 rounded-lg hover:bg-pastel-rose-bg text-muted-foreground hover:text-pastel-rose-fg transition cursor-pointer"
         title="Eliminar préstamo de la plantilla concurrente"
         aria-label="Eliminar préstamo"
       >

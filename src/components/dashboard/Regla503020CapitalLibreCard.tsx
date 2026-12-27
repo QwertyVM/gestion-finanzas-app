@@ -4,6 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { formatMoney } from '@/lib/utils';
 import { Sparkles, Shield, PiggyBank, Smile, ArrowRight, Gauge } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface DistribucionRecomendada {
   deuda: number;
@@ -36,25 +38,25 @@ export function Regla503020CapitalLibreCard({
   const { monto, porcentaje, sugerencia, distribucionRecomendada } = capitalLibre;
 
   return (
-    <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-gradient-to-br from-amber-50/80 to-amber-100/40 dark:from-amber-950/40 dark:to-amber-900/20 shadow-xs space-y-3">
+    <SurfaceCard padding="sm" className="border-pastel-amber-border bg-pastel-amber-bg/45 space-y-3">
       {/* Cabecera del Card */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-amber-200/60 dark:border-amber-800/40">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-pastel-amber-border/70">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-pastel-amber-bg text-pastel-amber-fg border border-pastel-amber-border flex items-center justify-center shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-pastel-amber-fg">
                 Capital Libre Disponible
               </h3>
-              <span className="text-[10px] bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full font-semibold border border-amber-500/30">
+              <StatusBadge tone="amber" size="xs">
                 Por Asignar
-              </span>
+              </StatusBadge>
               {esModeloAdaptativoDeuda && (
-                <span className="text-[10px] bg-purple-500/10 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full font-semibold border border-purple-500/20">
+                <StatusBadge tone="lavender" size="xs">
                   Prioridad: Desendeudamiento
-                </span>
+                </StatusBadge>
               )}
             </div>
             <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -64,10 +66,10 @@ export function Regla503020CapitalLibreCard({
         </div>
 
         <div className="text-right self-end sm:self-auto">
-          <div className="text-xl sm:text-2xl font-bold font-mono text-foreground tracking-tight">
+          <div className="text-xl sm:text-2xl font-bold money-value text-foreground">
             {formatMoney(monto, moneda)}
           </div>
-          <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+          <span className="text-[11px] font-semibold text-pastel-amber-fg">
             {porcentaje}% del ingreso neto
           </span>
         </div>
@@ -90,9 +92,9 @@ export function Regla503020CapitalLibreCard({
             <button
               type="button"
               onClick={() => onAsignarMeta('DEUDA', distribucionRecomendada.deuda)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-card hover:bg-muted text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-800 text-xs font-semibold shadow-2xs transition active:scale-95 cursor-pointer"
+              className="btn-secondary px-2.5 py-1.5 text-pastel-lavender-fg border-pastel-lavender-border bg-card"
             >
-              <Shield className="w-3.5 h-3.5 text-purple-600" />
+              <Shield className="w-3.5 h-3.5" />
               <span>Amortizar Deuda ({formatMoney(distribucionRecomendada.deuda, moneda)})</span>
             </button>
           )}
@@ -101,9 +103,9 @@ export function Regla503020CapitalLibreCard({
             <button
               type="button"
               onClick={() => onAsignarMeta('EMERGENCIA', distribucionRecomendada.ahorroEmergencia)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-card hover:bg-muted text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 text-xs font-semibold shadow-2xs transition active:scale-95 cursor-pointer"
+              className="btn-secondary px-2.5 py-1.5 text-pastel-mint-fg border-pastel-mint-border bg-card"
             >
-              <PiggyBank className="w-3.5 h-3.5 text-emerald-600" />
+              <PiggyBank className="w-3.5 h-3.5" />
               <span>Fondo Tranquilidad ({formatMoney(distribucionRecomendada.ahorroEmergencia, moneda)})</span>
             </button>
           )}
@@ -112,9 +114,9 @@ export function Regla503020CapitalLibreCard({
             <button
               type="button"
               onClick={() => onAsignarMeta('ESTILO_VIDA', distribucionRecomendada.estiloVida)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-card hover:bg-muted text-teal-700 dark:text-teal-300 border border-teal-300 dark:border-teal-800 text-xs font-semibold shadow-2xs transition active:scale-95 cursor-pointer"
+              className="btn-secondary px-2.5 py-1.5 text-pastel-sky-fg border-pastel-sky-border bg-card"
             >
-              <Smile className="w-3.5 h-3.5 text-teal-600" />
+              <Smile className="w-3.5 h-3.5" />
               <span>Estilo de Vida ({formatMoney(distribucionRecomendada.estiloVida, moneda)})</span>
             </button>
           )}
@@ -122,7 +124,7 @@ export function Regla503020CapitalLibreCard({
           <button
             type="button"
             onClick={() => onAsignarMeta('LIBRE', monto)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-foreground text-background text-xs font-medium hover:opacity-90 transition active:scale-95 shadow-2xs cursor-pointer ml-auto"
+            className="btn-primary px-2.5 py-1.5 ml-auto"
           >
             <span>Personalizar</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -131,19 +133,19 @@ export function Regla503020CapitalLibreCard({
       )}
 
       {/* Puente Operativo: Dinero para Vivir el Próximo Mes */}
-      <div className="pt-2 border-t border-amber-200/50 dark:border-amber-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <span className="text-xs text-amber-900 dark:text-amber-200">
-          💡 ¿Este dinero es lo que necesitas para subsistir el próximo mes (comidas, gasolina)?
+      <div className="pt-2 border-t border-pastel-amber-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <span className="text-xs text-foreground/85">
+          ¿Este dinero es lo que necesitas para subsistir el próximo mes (comidas, gasolina)?
         </span>
         <Link
           href="/presupuesto-operativo"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-xs transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
+          className="btn-primary px-3 py-1.5 shrink-0 self-start sm:self-auto"
         >
           <Gauge className="w-3.5 h-3.5" />
           <span>Planificar Dinero para Vivir</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
-    </div>
+    </SurfaceCard>
   );
 }

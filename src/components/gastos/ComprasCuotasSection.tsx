@@ -2,9 +2,11 @@
 
 import React, { useState, useMemo } from 'react';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { Layers, Search, X, ArrowUpDown, TrendingDown, Calendar, CreditCard } from 'lucide-react';
+import { SurfaceCard } from '@/components/common/SurfaceCard';
+import { EmptyState } from '@/components/common/EmptyState';
+import { Layers, Search, X, ArrowUpDown } from 'lucide-react';
 import { CompraCuotaCard } from './CompraCuotaCard';
-import { formatMoney } from '@/lib/utils';
+import { ComprasCuotasMetrics } from './ComprasCuotasMetrics';
 
 interface ComprasCuotasSectionProps {
   comprasCuotas: any[];
@@ -30,7 +32,6 @@ export function ComprasCuotasSection({
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState<SortCuotas>('relevancia');
 
-  // Métricas agregadas de compras en cuotas
   const metricasGlobales = useMemo(() => {
     const totalCompras = comprasCuotas.length;
     const totalFinanciado = comprasCuotas.reduce((acc, c) => acc + (c.montoTotal || 0), 0);
@@ -57,73 +58,29 @@ export function ComprasCuotasSection({
       if (orden === 'monto_desc') return (b.montoTotal || 0) - (a.montoTotal || 0);
       if (orden === 'progreso_desc') return (b.porcentajeProgreso || 0) - (a.porcentajeProgreso || 0);
       if (orden === 'cuotas_restantes') return (a.cuotasRestantes || 0) - (b.cuotasRestantes || 0);
-      return 0; // relevancia original
+      return 0;
     });
   }, [comprasCuotas, busqueda, orden]);
 
   return (
     <div className="space-y-4">
-      {/* Resumen Global de Cuotas Activas */}
       {comprasCuotas.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3 rounded-xl bg-card border border-indigo-500/30 shadow-2xs space-y-1">
-            <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400 text-[11px]">
-              <span className="font-semibold">Cuota Total / Mes</span>
-              <CreditCard className="w-3.5 h-3.5" />
-            </div>
-            <div className="font-mono font-bold text-sm sm:text-base text-foreground tabular-nums">
-              {formatMoney(metricasGlobales.cuotaMensualSuma, moneda)}
-            </div>
-            <span className="text-[10px] text-muted-foreground block">
-              Impacto fijo mensual en tarjeta
-            </span>
-          </div>
-
-          <div className="p-3 rounded-xl bg-card border border-border/70 shadow-2xs space-y-1">
-            <div className="flex items-center justify-between text-muted-foreground text-[11px]">
-              <span className="font-medium">Total Financiado</span>
-              <Layers className="w-3.5 h-3.5 opacity-60" />
-            </div>
-            <div className="font-mono font-bold text-sm sm:text-base text-foreground tabular-nums">
-              {formatMoney(metricasGlobales.totalFinanciado, moneda)}
-            </div>
-            <span className="text-[10px] text-muted-foreground block">
-              Suma original de compras diferidas
-            </span>
-          </div>
-
-          <div className="p-3 rounded-xl bg-card border border-border/70 shadow-2xs space-y-1">
-            <div className="flex items-center justify-between text-muted-foreground text-[11px]">
-              <span className="font-medium">Compras Diferidas</span>
-              <Calendar className="w-3.5 h-3.5 opacity-60" />
-            </div>
-            <div className="font-mono font-bold text-sm sm:text-base text-foreground tabular-nums">
-              {metricasGlobales.totalCompras} compras
-            </div>
-            <span className="text-[10px] text-muted-foreground block">
-              En ciclo de amortización
-            </span>
-          </div>
-
-          <div className="p-3 rounded-xl bg-card border border-border/70 shadow-2xs space-y-1">
-            <div className="flex items-center justify-between text-muted-foreground text-[11px]">
-              <span className="font-medium">Cuotas por Liquidar</span>
-              <TrendingDown className="w-3.5 h-3.5 opacity-60" />
-            </div>
-            <div className="font-mono font-bold text-sm sm:text-base text-foreground tabular-nums">
-              {metricasGlobales.totalCuotasRestantes} cuotas
-            </div>
-            <span className="text-[10px] text-muted-foreground block">
-              Pendientes en el tiempo
-            </span>
-          </div>
-        </div>
+        <ComprasCuotasMetrics
+          totalCompras={metricasGlobales.totalCompras}
+          totalFinanciado={metricasGlobales.totalFinanciado}
+          cuotaMensualSuma={metricasGlobales.cuotaMensualSuma}
+          totalCuotasRestantes={metricasGlobales.totalCuotasRestantes}
+          moneda={moneda}
+        />
       )}
 
-      {/* Banner explicativo con Buscador y Filtro de Ordenamiento */}
-      <div className="bg-muted/30 border border-border/70 rounded-xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <SurfaceCard
+        variant="subtle"
+        padding="sm"
+        className="flex flex-col md:flex-row md:items-center justify-between gap-3"
+      >
         <div className="flex items-start gap-3">
-          <div className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200/50 shrink-0">
+          <div className="p-2 rounded-xl bg-pastel-indigo-bg text-pastel-indigo-fg border border-pastel-indigo-border shrink-0">
             <Layers className="w-4 h-4" />
           </div>
           <div className="space-y-0.5">
@@ -136,7 +93,6 @@ export function ComprasCuotasSection({
           </div>
         </div>
 
-        {/* Buscador y Ordenamiento */}
         {comprasCuotas.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-auto sm:min-w-[200px]">
@@ -146,7 +102,7 @@ export function ComprasCuotasSection({
                 placeholder="Buscar compra o tarjeta..."
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-muted/40 border border-border/70 text-xs focus:border-foreground outline-none text-foreground placeholder:text-muted-foreground transition"
+                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-card border border-border/80 text-xs focus:ring-2 focus:ring-ring outline-none text-foreground placeholder:text-muted-foreground transition"
               />
               {busqueda && (
                 <button
@@ -160,7 +116,7 @@ export function ComprasCuotasSection({
               )}
             </div>
 
-            <div className="inline-flex items-center gap-1 bg-muted/50 p-1 rounded-lg border border-border/60 text-xs">
+            <div className="inline-flex items-center gap-1 bg-card p-1 rounded-xl border border-border/80 text-xs">
               <ArrowUpDown className="w-3 h-3 text-muted-foreground ml-1" />
               <select
                 value={orden}
@@ -176,24 +132,24 @@ export function ComprasCuotasSection({
             </div>
           </div>
         )}
-      </div>
+      </SurfaceCard>
 
       {loadingCuotas ? (
         <TableSkeleton rows={4} />
       ) : comprasCuotas.length === 0 ? (
-        <div className="bg-card border border-border/80 rounded-xl p-8 text-center space-y-1.5">
-          <Layers className="w-6 h-6 text-muted-foreground mx-auto mb-1 opacity-50" />
-          <p className="text-xs font-semibold text-foreground">No tienes compras en cuotas registradas</p>
-          <p className="text-[11px] text-muted-foreground">
-            Cuando registres una compra con tarjeta en 2 o más cuotas, aparecerá consolidada aquí.
-          </p>
-        </div>
+        <EmptyState
+          icon={<Layers className="w-5 h-5" />}
+          tone="indigo"
+          title="No tienes compras en cuotas registradas"
+          description="Cuando registres una compra con tarjeta en 2 o más cuotas, aparecerá consolidada aquí."
+        />
       ) : comprasFiltradas.length === 0 ? (
-        <div className="bg-card border border-border/80 rounded-xl p-8 text-center space-y-1.5">
-          <p className="text-xs text-muted-foreground">
-            No se encontraron compras en cuotas que coincidan con &quot;{busqueda}&quot;.
-          </p>
-        </div>
+        <EmptyState
+          icon={<Search className="w-5 h-5" />}
+          tone="neutral"
+          title="Sin coincidencias"
+          description={`No se encontraron compras en cuotas que coincidan con "${busqueda}".`}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {comprasFiltradas.map((compra) => (

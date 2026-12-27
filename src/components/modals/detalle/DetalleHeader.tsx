@@ -63,18 +63,18 @@ export function DetalleHeader({
   const renderIcono = () => {
     switch (tipo) {
       case 'FIJO':
-        return <Home className="w-4 h-4 text-sky-600 dark:text-sky-400" />;
+        return <Home className="w-4 h-4 text-pastel-sky-fg" />;
       case 'PRESTAMO':
-        return <Landmark className="w-4 h-4 text-purple-600 dark:text-purple-400" />;
+        return <Landmark className="w-4 h-4 text-pastel-lavender-fg" />;
       case 'TARJETA':
-        return <CreditCard className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />;
+        return <CreditCard className="w-4 h-4 text-pastel-indigo-fg" />;
       default:
-        return <Banknote className="w-4 h-4 text-teal-600 dark:text-teal-400" />;
+        return <Banknote className="w-4 h-4 text-pastel-mint-fg" />;
     }
   };
 
   return (
-    <div className="p-4 sm:p-5 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-3">
+    <div className="p-4 sm:p-5 border-b border-border/70 bg-surface-subtle/50 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <div className={`p-2 rounded-xl border shrink-0 ${estilo.badgeBg} ${estilo.badgeBorder}`}>
           {renderIcono()}
@@ -85,7 +85,7 @@ export function DetalleHeader({
               {getTipoLabel()}
             </span>
             {fechaRegLabel && (
-              <span className="text-[10px] text-muted-foreground/75 font-normal tabular-nums">
+              <span className="text-[10px] text-muted-foreground/80 font-normal tabular-nums">
                 · Reg. {fechaRegLabel}
               </span>
             )}
@@ -96,14 +96,14 @@ export function DetalleHeader({
                 {conceptoLimpio}
               </h2>
               {cuotaTexto && (
-                <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/60 shrink-0">
+                <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-surface-subtle text-muted-foreground border border-border/70 shrink-0">
                   {cuotaTexto}
                 </span>
               )}
               <button
                 type="button"
                 onClick={onStartEditConcepto}
-                className="p-1 rounded text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition"
+                className="p-1 rounded text-muted-foreground hover:text-foreground opacity-70 group-hover:opacity-100 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 title="Editar descripción"
                 aria-label="Editar descripción"
               >
@@ -124,13 +124,13 @@ export function DetalleHeader({
                 onChange={(e) => onChangeConceptoInput(e.target.value)}
                 disabled={savingConcepto}
                 placeholder="Descripción"
-                className="text-xs font-semibold px-2 py-1 rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary w-40 sm:w-56"
+                className="text-xs font-semibold px-2.5 py-1 rounded-lg border border-input bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring w-40 sm:w-56"
                 autoFocus
               />
               <button
                 type="submit"
                 disabled={savingConcepto || !conceptoEditInput.trim()}
-                className="p-1 rounded bg-foreground text-background hover:opacity-90 disabled:opacity-50 transition"
+                className="btn-primary p-1.5 rounded-lg"
                 title="Guardar"
               >
                 <Check className="w-3 h-3" />
@@ -139,7 +139,7 @@ export function DetalleHeader({
                 type="button"
                 disabled={savingConcepto}
                 onClick={onCancelEditConcepto}
-                className="p-1 rounded bg-muted text-muted-foreground hover:text-foreground transition"
+                className="btn-secondary p-1.5 rounded-lg"
                 title="Cancelar"
               >
                 <X className="w-3 h-3" />
@@ -152,7 +152,7 @@ export function DetalleHeader({
       <button
         type="button"
         onClick={onClose}
-        className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition shrink-0"
+        className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title="Cerrar detalle"
         aria-label="Cerrar detalle"
       >

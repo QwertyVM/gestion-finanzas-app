@@ -4,6 +4,7 @@ import React from 'react';
 import { formatFechaLarga, formatFechaRegistro, formatMoney, limpiarConceptoCuota } from '@/lib/utils';
 import { Trash2 } from 'lucide-react';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface GastoSiguienteCardMobileProps {
   gasto: any;
@@ -27,7 +28,7 @@ export function GastoSiguienteCardMobile({
   return (
     <div
       onClick={() => onSelectRow(gasto, tarjeta)}
-      className="p-3.5 border-b border-border/40 last:border-b-0 space-y-2 hover:bg-muted/20 transition cursor-pointer"
+      className="p-3.5 border-b border-border/45 last:border-b-0 space-y-2 hover:bg-muted/25 transition cursor-pointer"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -53,7 +54,7 @@ export function GastoSiguienteCardMobile({
 
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-1">
             <span
-              className="font-mono tabular-nums"
+              className="money-value"
               title={fechaCompraTooltip ? `Compra del ${fechaCompraTooltip}` : undefined}
             >
               {fechaCompraCorta}
@@ -61,16 +62,16 @@ export function GastoSiguienteCardMobile({
             {esCuota && (
               <>
                 <span className="opacity-40">·</span>
-                <span className="text-indigo-600 dark:text-indigo-400 font-semibold font-mono text-[10px]">
+                <StatusBadge tone="indigo" size="xs" className="money-value">
                   Cuota {gasto.cuotaActual}/{gasto.totalCuotas}
-                </span>
+                </StatusBadge>
               </>
             )}
           </div>
         </div>
 
         <div className="text-right shrink-0">
-          <span className="font-mono font-bold text-xs text-foreground tabular-nums block">
+          <span className="money-value font-bold text-xs text-foreground block">
             {formatMoney(gasto.monto, moneda)}
           </span>
           <button
@@ -79,7 +80,7 @@ export function GastoSiguienteCardMobile({
               e.stopPropagation();
               onClickTrash(gasto);
             }}
-            className="p-1 rounded-md text-muted-foreground hover:text-rose-500 transition mt-1.5 inline-flex"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-pastel-rose-fg hover:bg-pastel-rose-bg transition mt-1.5 inline-flex cursor-pointer"
             title="Eliminar gasto"
             aria-label={`Eliminar ${gasto.concepto}`}
           >

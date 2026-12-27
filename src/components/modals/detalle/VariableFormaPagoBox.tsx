@@ -51,9 +51,9 @@ export function VariableFormaPagoBox({
         <>
           {metodoPago === 'TARJETA_CREDITO' ? (
             <>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-semibold text-foreground flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-indigo-500" />
+                  <CreditCard className="w-3.5 h-3.5 text-pastel-indigo-fg" />
                   <span>{tarjetaNombre || 'Tarjeta de Crédito'} {tarjetaBanco ? `(${tarjetaBanco})` : ''}</span>
                 </span>
                 <div className="flex items-center gap-2">
@@ -64,7 +64,7 @@ export function VariableFormaPagoBox({
                     <button
                       type="button"
                       onClick={onStartEdit}
-                      className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
+                      className="text-[11px] font-semibold text-pastel-indigo-fg hover:underline flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                     >
                       <Pencil className="w-3 h-3" />
                       <span>Cambiar</span>
@@ -73,18 +73,20 @@ export function VariableFormaPagoBox({
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-muted/40 border border-border/50 text-[11px] text-muted-foreground leading-relaxed">
+              <div className="p-2.5 rounded-lg bg-surface-subtle border border-border/70 text-[11px] text-muted-foreground leading-relaxed">
                 <div className="flex items-center gap-1.5 font-medium text-foreground mb-1">
-                  <Sparkles className="w-3 h-3 text-sky-500" />
+                  <Sparkles className="w-3 h-3 text-pastel-sky-fg" />
                   <span>Facturación de tarjeta</span>
                 </div>
                 {esAntesDeCorte ? (
                   <p>
-                    Consumo registrado el <strong className="text-foreground">{fechaFormatted || `día ${diaConsumo}`}</strong> (hasta el corte). Se liquida a <span className="text-emerald-600 dark:text-emerald-400 font-semibold">finales de este mismo mes</span>.
+                    Consumo registrado el <strong className="text-foreground">{fechaFormatted || `día ${diaConsumo}`}</strong> (hasta el corte). Se liquida a{' '}
+                    <span className="text-pastel-mint-fg font-semibold">finales de este mismo mes</span>.
                   </p>
                 ) : (
                   <p>
-                    Consumo registrado después del corte. Se difiere a <span className="text-sky-600 dark:text-sky-400 font-semibold">finales del próximo mes</span>.
+                    Consumo registrado después del corte. Se difiere a{' '}
+                    <span className="text-pastel-sky-fg font-semibold">finales del próximo mes</span>.
                   </p>
                 )}
               </div>
@@ -97,7 +99,7 @@ export function VariableFormaPagoBox({
                   <button
                     type="button"
                     onClick={onStartEdit}
-                    className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
+                    className="text-[11px] font-semibold text-pastel-indigo-fg hover:underline flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                   >
                     <Pencil className="w-3 h-3" />
                     <span>Cambiar</span>
@@ -107,12 +109,12 @@ export function VariableFormaPagoBox({
               <div className="font-medium text-foreground flex items-center gap-1.5">
                 {metodoPago === 'TRANSFERENCIA' ? (
                   <>
-                    <Landmark className="w-3.5 h-3.5 text-cyan-500" />
+                    <Landmark className="w-3.5 h-3.5 text-pastel-sky-fg" />
                     <span>Transferencia Bancaria</span>
                   </>
                 ) : (
                   <>
-                    <Banknote className="w-3.5 h-3.5 text-emerald-500" />
+                    <Banknote className="w-3.5 h-3.5 text-pastel-mint-fg" />
                     <span>Efectivo / Débito</span>
                   </>
                 )}

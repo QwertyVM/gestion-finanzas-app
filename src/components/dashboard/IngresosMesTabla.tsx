@@ -2,8 +2,10 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Plus, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { formatMoney } from '@/lib/utils';
+import { TableShell } from '@/components/common/TableShell';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { IngresoCardMobile, type IngresoItem } from './IngresoCardMobile';
 import { IngresoFilaDesktop } from './IngresoFilaDesktop';
 
@@ -22,7 +24,6 @@ export function IngresosMesTabla({
   ingresos,
   totalIngresos,
   moneda,
-  openRecordModal,
   onToggleRecibido,
   onEliminarIngreso,
   onEditarSueldo,
@@ -32,25 +33,26 @@ export function IngresosMesTabla({
 
   const totalGastosAsignados = ingresos.reduce((s, i) => s + (i.totalGastosAsignados || 0), 0);
   const totalRestoLibre = ingresos.reduce(
-    (s, i) => s + (i.disponible != null ? i.disponible : (i.monto - (i.totalGastosAsignados || 0))),
+    (s, i) =>
+      s + (i.disponible != null ? i.disponible : i.monto - (i.totalGastosAsignados || 0)),
     0
   );
+  const esDeficitConsolidado = totalRestoLibre < 0;
 
   return (
     <div className="space-y-3">
-      {/* Cabecera de la sección */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <h2 className="text-sm font-semibold tracking-tight text-foreground">
             Ingresos del Mes
           </h2>
-          <span className="text-[10px] font-semibold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full font-mono">
+          <StatusBadge tone="neutral" size="xs" className="money-value">
             {ingresos.length} {ingresos.length === 1 ? 'fuente' : 'fuentes'}
-          </span>
+          </StatusBadge>
           {esMultiple && (
-            <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+            <StatusBadge tone="amber" size="xs">
               Asignación activa
-            </span>
+            </StatusBadge>
           )}
         </div>
 
@@ -58,7 +60,7 @@ export function IngresosMesTabla({
           <div className="self-start sm:self-auto">
             <Link
               href="/presupuesto-operativo"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 px-3 py-1.5 rounded-xl shadow-2xs transition active:scale-95"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border hover:opacity-90 px-3 py-1.5 rounded-xl shadow-2xs transition active:scale-95"
             >
               <span>Planificar para vivir</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -67,16 +69,14 @@ export function IngresosMesTabla({
         )}
       </div>
 
-      {/* Contenedor de la tabla */}
-      <div className="bg-card border border-border/70 rounded-2xl overflow-hidden shadow-2xs">
+      <TableShell>
         {ingresos.length === 0 ? (
           <div className="p-6 text-center text-xs text-muted-foreground">
             No tienes ingresos registrados para este periodo.
           </div>
         ) : (
           <>
-            {/* Vista Móvil: Tarjetas táctiles */}
-            <div className="md:hidden divide-y divide-border/40">
+            <div className="md:hidden divide-y divide-border/50">
               {ingresos.map((ing) => (
                 <IngresoCardMobile
                   key={`m-${ing.id}`}
@@ -90,27 +90,39 @@ export function IngresosMesTabla({
               ))}
             </div>
 
-            {/* Vista Desktop: Tabla ejecutiva completa */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse">
-                <thead className="bg-muted/30 dark:bg-muted/15 text-muted-foreground text-[11px] font-semibold border-b border-border/60 uppercase tracking-wider">
+                <thead className="bg-surface-subtle/70 text-muted-foreground text-[11px] font-semibold border-b border-border/70 uppercase tracking-wider">
                   <tr>
-                    <th scope="col" className="py-2.5 px-3 font-semibold text-muted-foreground">Concepto</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold text-muted-foreground">Tipo / Origen</th>
-                    <th scope="col" className="py-2.5 px-3 text-center font-semibold text-muted-foreground">Fecha</th>
-                    <th scope="col" className="py-2.5 px-3 text-center font-semibold text-muted-foreground">Estado</th>
+                    <th scope="col" className="py-2.5 px-3 font-semibold text-muted-foreground">
+                      Concepto
+                    </th>
+                    <th scope="col" className="py-2.5 px-3 font-semibold text-muted-foreground">
+                      Tipo / Origen
+                    </th>
+                    <th scope="col" className="py-2.5 px-3 text-center font-semibold text-muted-foreground">
+                      Fecha
+                    </th>
+                    <th scope="col" className="py-2.5 px-3 text-center font-semibold text-muted-foreground">
+                      Estado
+                    </th>
                     <th scope="col" className="py-2.5 px-3 text-right font-semibold text-muted-foreground">
                       Monto
                     </th>
                     {esMultiple && (
-                      <th scope="col" className="py-2.5 px-3 font-semibold text-muted-foreground min-w-[190px]">
-                        Asignación & Liquidez
+                      <th
+                        scope="col"
+                        className="py-2.5 px-3 font-semibold text-muted-foreground min-w-[190px]"
+                      >
+                        Asignación &amp; Liquidez
                       </th>
                     )}
-                    <th scope="col" className="py-2.5 px-3 text-right font-semibold text-muted-foreground">Acción</th>
+                    <th scope="col" className="py-2.5 px-3 text-right font-semibold text-muted-foreground">
+                      Acción
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/40">
+                <tbody className="divide-y divide-border/50">
                   {ingresos.map((ing) => (
                     <IngresoFilaDesktop
                       key={ing.id}
@@ -125,19 +137,31 @@ export function IngresosMesTabla({
                   ))}
                 </tbody>
                 {esMultiple && (
-                  <tfoot className="bg-muted/20 dark:bg-muted/10 border-t border-border/60 text-xs font-semibold">
+                  <tfoot className="bg-surface-subtle/70 border-t border-border/70 text-xs font-semibold">
                     <tr>
                       <td colSpan={4} className="py-2.5 px-3 text-muted-foreground text-xs font-medium">
                         Total Consolidado ({ingresos.length} fuentes)
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-foreground tabular-nums">
+                      <td className="py-2.5 px-3 text-right money-value font-bold text-foreground whitespace-nowrap">
                         {formatMoney(totalIngresos, moneda)}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-foreground tabular-nums">
-                        {formatMoney(totalGastosAsignados, moneda)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                        {formatMoney(totalRestoLibre, moneda)}
+                      <td className="py-2.5 px-3 min-w-[190px]">
+                        <div className="flex items-center justify-between gap-2 text-[11px] money-value">
+                          <span className="text-muted-foreground font-medium">
+                            Usado:{' '}
+                            <strong className="text-foreground">
+                              {formatMoney(totalGastosAsignados, moneda)}
+                            </strong>
+                          </span>
+                          <span
+                            className={`font-bold ${
+                              esDeficitConsolidado ? 'text-pastel-rose-fg' : 'text-pastel-mint-fg'
+                            }`}
+                          >
+                            {esDeficitConsolidado ? 'Déficit' : 'Libre'}:{' '}
+                            {formatMoney(totalRestoLibre, moneda)}
+                          </span>
+                        </div>
                       </td>
                       <td className="py-2.5 px-3" />
                     </tr>
@@ -146,8 +170,8 @@ export function IngresosMesTabla({
               </table>
             </div>
           </>
-      )}
+        )}
+      </TableShell>
     </div>
-    </div >
   );
 }

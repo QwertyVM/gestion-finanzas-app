@@ -60,36 +60,34 @@ export function getSeccionPastelStyle(
 } {
   if (seccionId === 'FIJO') {
     return {
-      accentBar: 'bg-sky-400 dark:bg-sky-400',
-      countBadge:
-        'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/50',
+      accentBar: 'bg-pastel-sky-fg',
+      countBadge: 'bg-pastel-sky-bg text-pastel-sky-fg border border-pastel-sky-border',
     };
   }
   if (seccionId === 'PRESTAMO') {
     return {
-      accentBar: 'bg-violet-400 dark:bg-violet-400',
+      accentBar: 'bg-pastel-lavender-fg',
       countBadge:
-        'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/50',
+        'bg-pastel-lavender-bg text-pastel-lavender-fg border border-pastel-lavender-border',
     };
   }
   if (seccionId === 'CUOTA') {
     return {
-      accentBar: 'bg-indigo-400 dark:bg-indigo-400',
+      accentBar: 'bg-pastel-indigo-fg',
       countBadge:
-        'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50',
+        'bg-pastel-indigo-bg text-pastel-indigo-fg border border-pastel-indigo-border',
     };
   }
   if (seccionId === 'VARIABLE') {
     return {
-      accentBar: 'bg-teal-400 dark:bg-teal-400',
-      countBadge:
-        'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/50',
+      accentBar: 'bg-pastel-mint-fg',
+      countBadge: 'bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border',
     };
   }
   return {
-    accentBar: colorHex ? '' : 'bg-zinc-400 dark:bg-zinc-500',
+    accentBar: colorHex ? '' : 'bg-muted-foreground',
     accentStyle: colorHex ? { backgroundColor: colorHex } : undefined,
-    countBadge: 'bg-muted text-muted-foreground border border-border/60',
+    countBadge: 'bg-muted text-muted-foreground border border-border/70',
   };
 }
 

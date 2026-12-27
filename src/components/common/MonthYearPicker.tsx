@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Calendar, X } from 'lucide-react';
+import { Calendar, ChevronDown, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export interface MonthYearPickerProps {
   value: string; // formato YYYY-MM o vacío
@@ -29,6 +30,13 @@ const MESES = [
   { value: '12', label: 'Diciembre' },
 ];
 
+const RING_CLASSES: Record<NonNullable<MonthYearPickerProps['accentColor']>, string> = {
+  sky: 'focus-within:ring-2 focus-within:ring-ring/40 focus-within:border-pastel-sky-border',
+  purple: 'focus-within:ring-2 focus-within:ring-ring/40 focus-within:border-pastel-lavender-border',
+  indigo: 'focus-within:ring-2 focus-within:ring-ring/40 focus-within:border-primary/60',
+  emerald: 'focus-within:ring-2 focus-within:ring-ring/40 focus-within:border-pastel-mint-border',
+};
+
 export function MonthYearPicker({
   value,
   onChange,
@@ -39,19 +47,16 @@ export function MonthYearPicker({
   maxYear = 2036,
   className = '',
 }: MonthYearPickerProps) {
-  // Parsear YYYY-MM
-  const parseValue = () => {
-    if (!value || typeof value !== 'string') {
-      return { year: '', month: '' };
-    }
-    const parts = value.split('-');
-    if (parts.length === 2 && parts[0].length === 4 && parts[1].length === 2) {
-      return { year: parts[0], month: parts[1] };
-    }
-    return { year: '', month: '' };
-  };
+  const parts = typeof value === 'string' ? value.split('-') : [];
+  const isValid = parts.length === 2 && parts[0].length === 4 && parts[1].length === 2;
+  const currentYear = isValid ? parts[0] : '';
+  const currentMonth = isValid ? parts[1] : '';
+  const isEmpty = !currentYear || !currentMonth;
 
-  const { year: currentYear, month: currentMonth } = parseValue();
+  const years: string[] = [];
+  for (let y = minYear; y <= maxYear; y++) {
+    years.push(String(y));
+  }
 
   const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newMonth = e.target.value;
@@ -59,7 +64,7 @@ export function MonthYearPicker({
       if (optional) onChange('');
       return;
     }
-    const yr = currentYear || new Date().getFullYear().toString();
+    const yr = currentYear || String(new Date().getFullYear());
     onChange(`${yr}-${newMonth}`);
   };
 
@@ -69,45 +74,30 @@ export function MonthYearPicker({
       if (optional) onChange('');
       return;
     }
-    const mo = currentMonth || (new Date().getMonth() + 1).toString().padStart(2, '0');
+    const mo = currentMonth || String(new Date().getMonth() + 1).padStart(2, '0');
     onChange(`${newYear}-${mo}`);
   };
 
-  const handleClear = () => {
-    onChange('');
-  };
-
-  // Generar lista de años
-  const years = [];
-  for (let y = minYear; y <= maxYear; y++) {
-    years.push(y.toString());
-  }
-
-  // Clases de foco según accentColor
-  const ringClasses = {
-    sky: 'focus-within:ring-2 focus-within:ring-sky-500 focus-within:border-sky-500',
-    purple: 'focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500',
-    indigo: 'focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500',
-    emerald: 'focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500',
-  }[accentColor];
-
-  const isEmpty = !currentYear || !currentMonth;
-
   return (
     <div
-      className={`relative flex items-center bg-background border border-border rounded-xl transition-all shadow-xs ${ringClasses} ${className}`}
+      className={cn(
+        'relative flex items-center bg-background border border-input rounded-xl transition-all shadow-2xs hover:border-border',
+        RING_CLASSES[accentColor],
+        className
+      )}
     >
-      <div className="pl-2.5 pr-1 text-muted-foreground shrink-0 pointer-events-none">
-        <Calendar className="w-4 h-4 opacity-70" />
+      <div className="pl-2.5 pr-1 text-muted-foreground shrink-0 pointer-events-none" aria-hidden="true">
+        <Calendar className="w-4 h-4" />
       </div>
 
       {/* Selector de Mes */}
-      <div className="flex-1 min-w-0">
+      <div className="relative flex-1 min-w-0">
         <select
           value={currentMonth}
           onChange={handleMonthChange}
           required={required && !optional}
-          className="w-full py-2 pl-1 pr-1 bg-transparent text-xs sm:text-sm font-medium text-foreground outline-none cursor-pointer appearance-none truncate"
+          aria-label="Seleccionar mes"
+          className="w-full py-2 pl-1 pr-5 bg-transparent text-xs sm:text-sm font-medium text-foreground outline-none cursor-pointer appearance-none truncate"
         >
           {optional && (
             <option value="" className="bg-card text-muted-foreground">
@@ -120,22 +110,27 @@ export function MonthYearPicker({
             </option>
           )}
           {MESES.map((m) => (
-            <option key={m.value} value={m.value} className="bg-card text-foreground py-1">
+            <option key={m.value} value={m.value} className="bg-card text-foreground">
               {m.label}
             </option>
           ))}
         </select>
+        <ChevronDown
+          className="w-3.5 h-3.5 text-muted-foreground pointer-events-none absolute right-1 top-1/2 -translate-y-1/2"
+          aria-hidden="true"
+        />
       </div>
 
-      <div className="h-4 w-px bg-border/80 shrink-0 mx-1" />
+      <div className="h-4 w-px bg-border/80 shrink-0 mx-1" aria-hidden="true" />
 
       {/* Selector de Año */}
-      <div className="w-16 shrink-0">
+      <div className="relative w-[74px] shrink-0">
         <select
           value={currentYear}
           onChange={handleYearChange}
           required={required && !optional}
-          className="w-full py-2 px-1 bg-transparent text-xs sm:text-sm font-medium text-foreground outline-none cursor-pointer appearance-none text-center"
+          aria-label="Seleccionar año"
+          className="w-full py-2 pl-1.5 pr-5 bg-transparent text-xs sm:text-sm font-medium text-foreground tabular-nums outline-none cursor-pointer appearance-none text-center"
         >
           {optional && (
             <option value="" className="bg-card text-muted-foreground">
@@ -148,20 +143,24 @@ export function MonthYearPicker({
             </option>
           )}
           {years.map((y) => (
-            <option key={y} value={y} className="bg-card text-foreground py-1">
+            <option key={y} value={y} className="bg-card text-foreground">
               {y}
             </option>
           ))}
         </select>
+        <ChevronDown
+          className="w-3.5 h-3.5 text-muted-foreground pointer-events-none absolute right-1 top-1/2 -translate-y-1/2"
+          aria-hidden="true"
+        />
       </div>
 
-      {/* Botón de Limpiar si es opcional y tiene valor */}
       {optional && value && (
         <button
           type="button"
-          onClick={handleClear}
-          className="mr-1.5 p-1 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition shrink-0"
+          onClick={() => onChange('')}
+          className="mr-1.5 p-1 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title="Quitar fecha límite"
+          aria-label="Quitar fecha límite"
         >
           <X className="w-3.5 h-3.5" />
         </button>

@@ -30,17 +30,17 @@ export function RecordIngresoAsignadoSelector({
 
   if (ingresos.length === 1) {
     return (
-      <div className="space-y-1 p-3 rounded-xl bg-muted/40 border border-border/60 text-xs">
+      <div className="space-y-1 p-3 rounded-xl bg-surface-subtle border border-border/70 text-xs">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-medium text-foreground flex items-center gap-1.5">
-            <Wallet className="w-3.5 h-3.5 text-amber-500" />
+            <Wallet className="w-3.5 h-3.5 text-pastel-amber-fg" />
             <span>Fuente de Pago: <strong>{ingresos[0].concepto}</strong></span>
           </span>
-          <span className="text-[10px] text-muted-foreground font-mono">
+          <span className="text-[10px] text-muted-foreground money-value">
             {formatMoney(ingresos[0].monto, moneda)}
           </span>
         </div>
-        <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+        <p className="text-[10px] text-muted-foreground/85 leading-relaxed">
           1 solo ingreso en este mes. Si agregas otra fuente (ej. Gratificación o Bono con &quot;+ Ingreso&quot;), podrás elegir cuál cubre este gasto.
         </p>
       </div>
@@ -48,13 +48,13 @@ export function RecordIngresoAsignadoSelector({
   }
 
   return (
-    <div className="space-y-2 p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
+    <div className="space-y-2 p-3 rounded-xl bg-pastel-amber-bg/45 border border-pastel-amber-border">
       <div className="flex items-center justify-between">
         <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-          <Wallet className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+          <Wallet className="w-3.5 h-3.5 text-pastel-amber-fg" />
           <span>¿Con qué ingreso pagarás este gasto?</span>
         </label>
-        <span className="text-[10px] font-medium text-amber-600/90 dark:text-amber-400/90 bg-amber-500/10 px-1.5 py-0.5 rounded">
+        <span className="text-[10px] font-semibold text-pastel-amber-fg bg-pastel-amber-bg border border-pastel-amber-border px-2 py-0.5 rounded-full">
           {ingresos.length} ingresos en el mes
         </span>
       </div>
@@ -63,10 +63,10 @@ export function RecordIngresoAsignadoSelector({
         <button
           type="button"
           onClick={() => onSelectIngreso('')}
-          className={`px-2.5 py-2 rounded-lg text-xs border text-left transition flex items-center justify-between cursor-pointer ${
+          className={`px-2.5 py-2 rounded-lg text-xs border text-left transition flex items-center justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             !ingresoId
-              ? 'bg-foreground text-background border-foreground font-semibold shadow-2xs'
-              : 'bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted/40'
+              ? 'bg-pastel-indigo-bg text-pastel-indigo-fg border-pastel-indigo-border font-semibold shadow-2xs'
+              : 'bg-card text-muted-foreground border-border hover:text-foreground hover:bg-surface-subtle'
           }`}
         >
           <div className="truncate">
@@ -84,15 +84,15 @@ export function RecordIngresoAsignadoSelector({
               key={ing.id}
               type="button"
               onClick={() => onSelectIngreso(ing.id)}
-              className={`px-2.5 py-2 rounded-lg text-xs border text-left transition flex items-center justify-between cursor-pointer ${
+              className={`px-2.5 py-2 rounded-lg text-xs border text-left transition flex items-center justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isSelected
-                  ? 'bg-amber-600 text-white border-amber-600 font-semibold shadow-2xs dark:bg-amber-500 dark:text-slate-950 dark:border-amber-500'
-                  : 'bg-card text-foreground border-border hover:bg-muted/40'
+                  ? 'bg-pastel-amber-bg text-pastel-amber-fg border-pastel-amber-border font-semibold shadow-2xs'
+                  : 'bg-card text-foreground border-border hover:bg-surface-subtle'
               }`}
             >
               <div className="min-w-0 flex-1 mr-1.5">
                 <span className="block truncate font-medium">{ing.concepto}</span>
-                <span className={`text-[10px] block font-mono ${isSelected ? 'text-white/90 dark:text-slate-900/90' : 'text-muted-foreground'}`}>
+                <span className="text-[10px] block money-value opacity-85">
                   Disp: {formatMoney(disponible, moneda)}
                 </span>
               </div>

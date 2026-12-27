@@ -191,6 +191,48 @@ export interface MetodoPagoAnalisisItem {
   color: string;
 }
 
+export interface MontoMonedaDesglose {
+  soles: number;
+  dolaresUSD: number;
+  dolaresEnSoles: number;
+  totalSoles: number;
+  conteo: number;
+}
+
+export interface TarjetaDeudaDetalle {
+  id: string;
+  nombre: string;
+  banco: string;
+  ultimosCuatro?: string | null;
+  diaCorte: number;
+  diaPago: number;
+  color: string;
+  mesActualPendiente: MontoMonedaDesglose;
+  mesActualPagado: MontoMonedaDesglose;
+  mesActualTotal: MontoMonedaDesglose;
+  futuroPendiente: MontoMonedaDesglose & {
+    siguientePeriodoTotalSoles: number;
+    cuotasFuturasConteo: number;
+  };
+  deudaTotalAcumulada: MontoMonedaDesglose;
+  porcentajeDeudaTotal: number;
+  tieneDolares: boolean;
+}
+
+export interface ResumenDeudaTarjetas {
+  periodo: string;
+  tipoCambioUSD: number;
+  monedaSimbolo: string;
+  tarjetas: TarjetaDeudaDetalle[];
+  totales: {
+    mesActualPendiente: MontoMonedaDesglose;
+    mesActualTotal: MontoMonedaDesglose;
+    futuroPendiente: MontoMonedaDesglose;
+    deudaTotalAcumulada: MontoMonedaDesglose;
+    tieneDolares: boolean;
+  };
+}
+
 export interface TarjetaAnalisisItem {
   id: string;
   nombre: string;
@@ -455,6 +497,7 @@ export interface ResumenFinanciero {
   analisisCategorias: AnalisisCategoriasResumen;
   saludFinanciera: SaludFinancieraKPIs;
   resumenDivisas: ResumenDivisasEgresos;
+  resumenTarjetasDeuda?: ResumenDeudaTarjetas;
 }
 
 export interface SobreGastoOperativo {

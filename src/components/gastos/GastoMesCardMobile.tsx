@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   formatFechaLarga,
   formatFechaRegistro,
@@ -9,6 +9,7 @@ import {
 } from '@/lib/utils';
 import { CheckSquare, Square, Check, Trash2 } from 'lucide-react';
 import { CategoriaTagBadge } from '@/components/common/CategoriaTagBadge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface GastoMesCardMobileProps {
   gasto: any;
@@ -34,16 +35,15 @@ export function GastoMesCardMobile({
   const esCuota = (gasto.totalCuotas || 1) > 1;
   const isPagado = gasto.estado === 'PAGADO';
   const isAdelantado = gasto.estado === 'ADELANTADO';
-  const [confirmando, setConfirmando] = React.useState(false);
+  const [confirmando, setConfirmando] = useState(false);
 
   return (
     <div
       onClick={() => onSelectRow(gasto)}
-      className={`p-3.5 transition-colors cursor-pointer border-b border-border/40 last:border-b-0 space-y-2.5 ${
-        isSelected ? 'bg-muted/50' : 'hover:bg-muted/20'
+      className={`p-3.5 transition-colors cursor-pointer border-b border-border/50 last:border-b-0 space-y-2.5 ${
+        isSelected ? 'bg-primary-soft/40' : 'hover:bg-muted/25'
       }`}
     >
-      {/* Fila 1: Checkbox + Concepto + Monto */}
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
           <button
@@ -52,14 +52,10 @@ export function GastoMesCardMobile({
               e.stopPropagation();
               onToggleSelectGasto(gasto.id, gasto.monto);
             }}
-            className="text-muted-foreground hover:text-foreground transition p-1 -m-1 inline-flex shrink-0 mt-0.5"
+            className="text-muted-foreground hover:text-foreground transition p-1 -m-1 inline-flex shrink-0 mt-0.5 cursor-pointer"
             aria-label={isSelected ? `Deseleccionar ${gasto.concepto}` : `Seleccionar ${gasto.concepto}`}
           >
-            {isSelected ? (
-              <CheckSquare className="w-4 h-4 text-foreground" />
-            ) : (
-              <Square className="w-4 h-4" />
-            )}
+            {isSelected ? <CheckSquare className="w-4 h-4 text-primary" /> : <Square className="w-4 h-4" />}
           </button>
 
           <div className="min-w-0 flex-1">
@@ -75,7 +71,7 @@ export function GastoMesCardMobile({
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-1 flex-wrap">
               <span
-                className="font-mono tabular-nums"
+                className="money-value"
                 title={fechaCompraTooltip ? `Compra del ${fechaCompraTooltip}` : undefined}
               >
                 {fechaCompraCorta}
@@ -83,9 +79,9 @@ export function GastoMesCardMobile({
               {gasto.ingresoConcepto && (
                 <>
                   <span className="opacity-40">·</span>
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 shrink-0">
-                    💰 {gasto.ingresoConcepto}
-                  </span>
+                  <StatusBadge tone="amber" size="xs">
+                    {gasto.ingresoConcepto}
+                  </StatusBadge>
                 </>
               )}
             </div>
@@ -93,36 +89,29 @@ export function GastoMesCardMobile({
         </div>
 
         <div className="text-right shrink-0">
-          <span className="font-mono font-bold text-foreground text-xs tabular-nums block">
+          <span className="money-value font-bold text-foreground text-xs block">
             {formatMoney(gasto.monto, moneda)}
           </span>
           {esCuota && (
-            <span className="text-indigo-600 dark:text-indigo-400 font-semibold font-mono bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.2 rounded text-[10px] border border-indigo-200/50 inline-block mt-0.5">
+            <StatusBadge tone="indigo" size="xs" className="mt-0.5 money-value">
               Cuota {gasto.cuotaActual}/{gasto.totalCuotas}
-            </span>
+            </StatusBadge>
           )}
         </div>
       </div>
 
-      {/* Fila 2: Método de Pago + Estado Badge + Acciones */}
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/30" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="flex items-center justify-between gap-2 pt-1.5 border-t border-border/40"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center gap-2 flex-wrap">
-          <span
-            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
-              isAdelantado
-                ? 'bg-indigo-50/80 text-indigo-700 border-indigo-200/60 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/40'
-                : isPagado
-                  ? 'bg-emerald-50/80 text-emerald-700 border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40'
-                  : 'bg-amber-50/80 text-amber-700 border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/40'
-            }`}
+          <StatusBadge
+            tone={isAdelantado ? 'lavender' : isPagado ? 'mint' : 'amber'}
+            size="xs"
+            dot
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isAdelantado ? 'bg-indigo-500' : isPagado ? 'bg-emerald-500' : 'bg-amber-500'
-              }`}
-            />
             {isAdelantado ? 'Adelantado' : isPagado ? 'Pagado' : 'Pendiente'}
-          </span>
+          </StatusBadge>
 
           {gasto.metodoPago === 'TARJETA_CREDITO' ? (
             <span className="text-[11px] font-medium text-foreground flex items-center gap-1">
@@ -140,22 +129,22 @@ export function GastoMesCardMobile({
         </div>
 
         {confirmando ? (
-          <div className="inline-flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900/50 rounded-lg px-2 py-1 text-xs animate-in fade-in zoom-in-95 duration-150">
-            <span className="font-semibold text-rose-700 dark:text-rose-300">¿Borrar?</span>
+          <div className="inline-flex items-center gap-1.5 bg-pastel-rose-bg border border-pastel-rose-border rounded-xl px-2 py-1 text-xs animate-in fade-in">
+            <span className="font-semibold text-pastel-rose-fg">¿Borrar?</span>
             <button
               type="button"
               onClick={() => {
                 setConfirmando(false);
                 onClickTrash(gasto);
               }}
-              className="px-2 py-0.5 rounded bg-rose-600 text-white font-bold hover:bg-rose-700 transition"
+              className="px-2 py-0.5 rounded-lg bg-destructive text-destructive-foreground font-bold hover:opacity-90 transition cursor-pointer"
             >
               Sí
             </button>
             <button
               type="button"
               onClick={() => setConfirmando(false)}
-              className="p-1 text-muted-foreground hover:text-foreground rounded transition"
+              className="p-1 text-muted-foreground hover:text-foreground rounded transition cursor-pointer"
             >
               No
             </button>
@@ -167,9 +156,9 @@ export function GastoMesCardMobile({
               onClick={() =>
                 onCambiarEstadoItem(gasto.id, isAdelantado ? 'PENDIENTE' : 'ADELANTADO')
               }
-              className={`min-h-[34px] px-2.5 rounded-lg text-xs transition font-medium cursor-pointer ${
+              className={`min-h-[34px] px-2.5 rounded-xl text-xs transition font-medium cursor-pointer ${
                 isAdelantado
-                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 font-semibold'
+                  ? 'bg-pastel-lavender-bg text-pastel-lavender-fg font-semibold'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
               }`}
             >
@@ -178,13 +167,11 @@ export function GastoMesCardMobile({
 
             <button
               type="button"
-              onClick={() =>
-                onCambiarEstadoItem(gasto.id, isPagado ? 'PENDIENTE' : 'PAGADO')
-              }
-              className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer ${
+              onClick={() => onCambiarEstadoItem(gasto.id, isPagado ? 'PENDIENTE' : 'PAGADO')}
+              className={`min-h-[34px] px-3 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer ${
                 isPagado
-                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40'
-                  : 'bg-foreground text-background hover:opacity-85 shadow-xs'
+                  ? 'bg-pastel-mint-bg text-pastel-mint-fg border border-pastel-mint-border'
+                  : 'bg-primary text-primary-foreground hover:opacity-95 shadow-2xs'
               }`}
             >
               {isPagado && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
@@ -193,14 +180,8 @@ export function GastoMesCardMobile({
 
             <button
               type="button"
-              onClick={() => {
-                if (esCuota) {
-                  onClickTrash(gasto);
-                } else {
-                  setConfirmando(true);
-                }
-              }}
-              className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+              onClick={() => (esCuota ? onClickTrash(gasto) : setConfirmando(true))}
+              className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-xl text-muted-foreground hover:text-pastel-rose-fg hover:bg-pastel-rose-bg transition cursor-pointer"
               title="Eliminar gasto"
             >
               <Trash2 className="w-4 h-4" />

@@ -89,11 +89,11 @@ export function TarjetasConfigSection({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Tarjetas de Crédito
         </h2>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-[11px] font-medium text-muted-foreground px-2.5 py-0.5 rounded-full bg-surface-subtle border border-border/70">
           {tarjetas.length} {tarjetas.length === 1 ? 'tarjeta activa' : 'tarjetas activas'}
         </span>
       </div>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { formatMoney, limpiarConceptoCuota } from '@/lib/utils';
 import { DetalleItemData } from '@/components/modals/ModalDetalleGasto';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { CuotaTarjetaAcciones } from './CuotaTarjetaAcciones';
 
 interface CuotaTarjetaFilaProps {
@@ -79,7 +80,7 @@ export function CuotaTarjetaFila({
           </div>
           <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
             <div
-              className="bg-indigo-500 h-full rounded-full transition-all"
+              className="bg-pastel-indigo-fg h-full rounded-full transition-all"
               style={{ width: `${Math.min(progreso, 100)}%` }}
             />
           </div>
@@ -87,9 +88,9 @@ export function CuotaTarjetaFila({
       </td>
 
       {/* 4. Soles (S/) */}
-      <td className="py-2.5 px-3 text-right font-mono text-xs sm:text-sm tabular-nums whitespace-nowrap">
+      <td className="py-2.5 px-3 text-right money-value text-xs sm:text-sm whitespace-nowrap">
         {c.monedaOriginal === 'USD' ? (
-          <span className="text-muted-foreground/60 font-normal text-xs" title={`Equivalente al TC ${c.tipoCambio || 4.0}`}>
+          <span className="text-muted-foreground/70 font-normal text-xs" title={`Equivalente al TC ${c.tipoCambio || 4.0}`}>
             ≈ {formatMoney(c.monto, moneda)}
           </span>
         ) : (
@@ -100,7 +101,7 @@ export function CuotaTarjetaFila({
       </td>
 
       {/* 5. Dólares ($) */}
-      <td className="py-2.5 px-3 text-right font-mono text-xs sm:text-sm tabular-nums whitespace-nowrap">
+      <td className="py-2.5 px-3 text-right money-value text-xs sm:text-sm whitespace-nowrap">
         {c.monedaOriginal === 'USD' ? (
           <span className="font-semibold text-foreground">
             ${(c.montoOriginal != null ? c.montoOriginal : (c.monto / (c.tipoCambio || 4.0))).toFixed(2)}
@@ -110,24 +111,15 @@ export function CuotaTarjetaFila({
         )}
       </td>
 
-      {/* 5. Estado */}
+      {/* 6. Estado */}
       <td className="py-2.5 px-3 text-center whitespace-nowrap">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-            isAdelantado
-              ? 'bg-indigo-50/80 text-indigo-700 border-indigo-200/60 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/40'
-              : isPagado
-                ? 'bg-emerald-50/80 text-emerald-700 border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40'
-                : 'bg-amber-50/80 text-amber-700 border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/40'
-          }`}
+        <StatusBadge
+          tone={isAdelantado ? 'lavender' : isPagado ? 'mint' : 'amber'}
+          size="xs"
+          dot
         >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isAdelantado ? 'bg-indigo-500' : isPagado ? 'bg-emerald-500' : 'bg-amber-500'
-            }`}
-          />
           {isAdelantado ? 'Adelantado' : isPagado ? 'Pagado' : 'Pendiente'}
-        </span>
+        </StatusBadge>
       </td>
 
       {/* 6. Acciones */}
