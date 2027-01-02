@@ -5,9 +5,13 @@ import { useFinanzas } from '@/context/FinanzasContext';
 import { ExecutiveDashboardSkeleton } from '@/components/common/Skeleton';
 import { useExecutiveData } from './executive/hooks/useExecutiveData';
 import { ExecutiveDashboardHeader } from './executive/ExecutiveDashboardHeader';
-import { ExecutiveTabGeneral } from './executive/ExecutiveTabGeneral';
-import { ExecutiveTabCategorias } from './executive/ExecutiveTabCategorias';
-import { ExecutiveTabTags } from './executive/ExecutiveTabTags';
+import { ExecutiveGeneralKpis } from './executive/ExecutiveGeneralKpis';
+import { ExecutivePaymentMethodChart } from './executive/ExecutivePaymentMethodChart';
+import { ExecutiveDonutDistribucion } from './executive/ExecutiveDonutDistribucion';
+import { ExecutiveTopCategoriesChart } from './executive/ExecutiveTopCategoriesChart';
+import { ExecutiveCashflowChart } from './executive/ExecutiveCashflowChart';
+import { ExecutiveTarjetasResumen } from './executive/ExecutiveTarjetasResumen';
+import { ExecutiveLoansSection } from './executive/ExecutiveLoansSection';
 
 export function ExecutiveDashboardClient() {
   const {
@@ -26,36 +30,8 @@ export function ExecutiveDashboardClient() {
     return <ExecutiveDashboardSkeleton />;
   }
 
-  const {
-    moneda,
-    tabActiva,
-    setTabActiva,
-    categoriaSeleccionadaId,
-    setCategoriaSeleccionadaId,
-    busquedaCat,
-    setBusquedaCat,
-    filtroTagActivo,
-    setFiltroTagActivo,
-    esMesEspecial,
-    labelEspecial,
-    distribucionEgresos,
-    datosFlujoAnual,
-    prestamosActivos,
-    deudaTotalConsolidada,
-    todasCategorias,
-    categoriasFiltradas,
-    categoriaSeleccionada,
-    metricasMacro,
-    clasificaciones,
-    metodosPago,
-    tarjetas,
-    egresosFiltradosPorTag,
-    sueldoBase,
-    totalIngresos,
-    totalEgresos,
-    disponibleNeto,
-    disponibleEsPositivo,
-  } = data;
+  const deudaTarjetasMes =
+    data.resumenTarjetasDeuda?.totales?.mesActualPendiente?.totalSoles ?? 0;
 
   return (
     <div className="space-y-6">
@@ -66,61 +42,61 @@ export function ExecutiveDashboardClient() {
         puedeIrMesAnterior={puedeIrMesAnterior}
         prefetchMesAnterior={prefetchMesAnterior}
         prefetchMesSiguiente={prefetchMesSiguiente}
-        esMesEspecial={esMesEspecial}
-        labelEspecial={labelEspecial}
-        tabActiva={tabActiva}
-        onTabChange={setTabActiva}
-        totalCategorias={todasCategorias.length}
-        nivelCompromiso={metricasMacro?.nivelCompromiso}
-        porcentajeComprometido={metricasMacro?.porcentajeComprometido}
+        esMesEspecial={data.esMesEspecial}
+        labelEspecial={data.labelEspecial}
+        porcentajeLiquidado={data.porcentajeLiquidado}
       />
 
-      {tabActiva === 'general' && (
-        <ExecutiveTabGeneral
-          resumen={resumen}
-          sueldoBase={sueldoBase}
-          totalIngresos={totalIngresos}
-          totalEgresos={totalEgresos}
-          disponibleNeto={disponibleNeto}
-          disponibleEsPositivo={disponibleEsPositivo}
-          distribucionEgresos={distribucionEgresos}
-          datosFlujoAnual={datosFlujoAnual}
-          prestamosActivos={prestamosActivos}
-          deudaTotalConsolidada={deudaTotalConsolidada}
-          moneda={moneda}
-          onSelectSlice={(nombre) => {
-            setBusquedaCat(nombre.replace(/compras|gastos/gi, '').trim());
-            setTabActiva('categorias');
-          }}
-        />
-      )}
+      <ExecutiveGeneralKpis
+        totalIngresos={data.totalIngresos}
+        sueldoBase={data.sueldoBase}
+        totalEgresos={data.totalEgresos}
+        totalPendiente={data.totalPendiente}
+        totalAdelantado={data.totalAdelantado}
+        disponibleNeto={data.disponibleNeto}
+        disponibleEsPositivo={data.disponibleEsPositivo}
+        deudaTarjetasMes={deudaTarjetasMes}
+        deudaPrestamos={data.deudaPrestamos}
+        prestamosActivosCount={data.prestamosActivos.length}
+        resumenDivisas={data.resumenDivisas}
+        moneda={data.moneda}
+      />
 
-      {tabActiva === 'categorias' && (
-        <ExecutiveTabCategorias
-          resumen={resumen}
-          metricasMacro={metricasMacro}
-          todasCategorias={todasCategorias}
-          categoriasFiltradas={categoriasFiltradas}
-          categoriaSeleccionada={categoriaSeleccionada}
-          categoriaSeleccionadaId={categoriaSeleccionadaId}
-          onSelectCategoria={setCategoriaSeleccionadaId}
-          busquedaCat={busquedaCat}
-          onSearchChange={setBusquedaCat}
-          moneda={moneda}
+      {/* Fila Principal de Gráficos: Gasto por Medio de Pago + Distribución */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <ExecutivePaymentMethodChart
+          analisis={data.analisisMediosPago}
+          moneda={data.moneda}
         />
-      )}
+        <ExecutiveDonutDistribucion
+          distribucionEgresos={data.distribucionEgresos}
+          totalEgresos={data.totalEgresos}
+          moneda={data.moneda}
+        />
+      </div>
 
-      {tabActiva === 'tags' && (
-        <ExecutiveTabTags
-          clasificaciones={clasificaciones}
-          filtroTagActivo={filtroTagActivo}
-          onFiltroTagChange={setFiltroTagActivo}
-          metricasMacro={metricasMacro}
-          metodosPago={metodosPago}
-          tarjetas={tarjetas}
-          egresosFiltradosPorTag={egresosFiltradosPorTag}
-          totalEgresosCount={resumen.egresosConsolidados?.length || 0}
-          moneda={moneda}
+      {/* Fila Secundaria de Gráficos: Top Categorías + Flujo 6 Meses */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <ExecutiveTopCategoriesChart
+          categorias={data.topCategorias}
+          moneda={data.moneda}
+        />
+        <ExecutiveCashflowChart
+          datos={data.datosFlujo6Meses}
+          moneda={data.moneda}
+        />
+      </div>
+
+      {/* Resúmenes Operativos Compactos */}
+      <ExecutiveTarjetasResumen
+        resumenTarjetas={data.resumenTarjetasDeuda}
+        moneda={data.moneda}
+      />
+
+      {data.prestamosActivos.length > 0 && (
+        <ExecutiveLoansSection
+          prestamosActivos={data.prestamosActivos}
+          moneda={data.moneda}
         />
       )}
     </div>

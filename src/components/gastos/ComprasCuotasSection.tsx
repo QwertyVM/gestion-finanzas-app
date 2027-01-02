@@ -2,14 +2,22 @@
 
 import React, { useState, useMemo } from 'react';
 import { TableSkeleton } from '@/components/common/Skeleton';
-import { SurfaceCard } from '@/components/common/SurfaceCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Layers, Search, X, ArrowUpDown } from 'lucide-react';
-import { CompraCuotaCard } from './CompraCuotaCard';
 import { ComprasCuotasMetrics } from './ComprasCuotasMetrics';
+import { ComprasCuotasTable } from './ComprasCuotasTable';
+
+interface ResumenCuotasBackend {
+  totalCompras: number;
+  totalFinanciado: number;
+  saldoPendienteTotal: number;
+  cuotaMensualSuma: number;
+  totalCuotasRestantes: number;
+}
 
 interface ComprasCuotasSectionProps {
   comprasCuotas: any[];
+  resumenCuotas?: ResumenCuotasBackend | null;
   loadingCuotas: boolean;
   moneda: string;
   compraDesplegada: string | null;
@@ -18,10 +26,11 @@ interface ComprasCuotasSectionProps {
   onEliminarCompraCompleta: (compra: any) => void;
 }
 
-type SortCuotas = 'relevancia' | 'cuota_desc' | 'monto_desc' | 'progreso_desc' | 'cuotas_restantes';
+type SortCuotas = 'relevancia' | 'cuota_desc' | 'saldo_desc' | 'cuotas_restantes';
 
 export function ComprasCuotasSection({
   comprasCuotas,
+  resumenCuotas,
   loadingCuotas,
   moneda,
   compraDesplegada,
@@ -32,107 +41,77 @@ export function ComprasCuotasSection({
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState<SortCuotas>('relevancia');
 
-  const metricasGlobales = useMemo(() => {
-    const totalCompras = comprasCuotas.length;
-    const totalFinanciado = comprasCuotas.reduce((acc, c) => acc + (c.montoTotal || 0), 0);
-    const cuotaMensualSuma = comprasCuotas.reduce((acc, c) => acc + (c.montoCuota || 0), 0);
-    const totalCuotasRestantes = comprasCuotas.reduce((acc, c) => acc + (c.cuotasRestantes || 0), 0);
-
-    return { totalCompras, totalFinanciado, cuotaMensualSuma, totalCuotasRestantes };
-  }, [comprasCuotas]);
-
   const comprasFiltradas = useMemo(() => {
     let result = comprasCuotas;
     if (busqueda.trim()) {
       const term = busqueda.toLowerCase().trim();
-      result = result.filter((c) => {
-        const matchConcepto = c.conceptoBase?.toLowerCase().includes(term);
-        const matchTarjeta = c.tarjetaNombre?.toLowerCase().includes(term);
-        const matchCategoria = c.categoriaNombre?.toLowerCase().includes(term);
-        return matchConcepto || matchTarjeta || matchCategoria;
-      });
+      result = result.filter(
+        (c) =>
+          c.conceptoBase?.toLowerCase().includes(term) ||
+          c.tarjetaNombre?.toLowerCase().includes(term) ||
+          c.categoriaNombre?.toLowerCase().includes(term)
+      );
     }
 
     return [...result].sort((a, b) => {
       if (orden === 'cuota_desc') return (b.montoCuota || 0) - (a.montoCuota || 0);
-      if (orden === 'monto_desc') return (b.montoTotal || 0) - (a.montoTotal || 0);
-      if (orden === 'progreso_desc') return (b.porcentajeProgreso || 0) - (a.porcentajeProgreso || 0);
-      if (orden === 'cuotas_restantes') return (a.cuotasRestantes || 0) - (b.cuotasRestantes || 0);
+      if (orden === 'saldo_desc') return (b.saldoPendiente || 0) - (a.saldoPendiente || 0);
+      if (orden === 'cuotas_restantes') return (a.pendientes || 0) - (b.pendientes || 0);
       return 0;
     });
   }, [comprasCuotas, busqueda, orden]);
 
   return (
     <div className="space-y-4">
-      {comprasCuotas.length > 0 && (
+      {resumenCuotas && resumenCuotas.totalCompras > 0 && (
         <ComprasCuotasMetrics
-          totalCompras={metricasGlobales.totalCompras}
-          totalFinanciado={metricasGlobales.totalFinanciado}
-          cuotaMensualSuma={metricasGlobales.cuotaMensualSuma}
-          totalCuotasRestantes={metricasGlobales.totalCuotasRestantes}
+          totalCompras={resumenCuotas.totalCompras}
+          totalFinanciado={resumenCuotas.totalFinanciado}
+          saldoPendienteTotal={resumenCuotas.saldoPendienteTotal}
+          cuotaMensualSuma={resumenCuotas.cuotaMensualSuma}
+          totalCuotasRestantes={resumenCuotas.totalCuotasRestantes}
           moneda={moneda}
         />
       )}
 
-      <SurfaceCard
-        variant="subtle"
-        padding="sm"
-        className="flex flex-col md:flex-row md:items-center justify-between gap-3"
-      >
-        <div className="flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-pastel-indigo-bg text-pastel-indigo-fg border border-pastel-indigo-border shrink-0">
-            <Layers className="w-4 h-4" />
+      {comprasCuotas.length > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Buscar compra o tarjeta..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-card border border-input text-xs focus:ring-2 focus:ring-ring outline-none text-foreground placeholder:text-muted-foreground transition"
+            />
+            {busqueda && (
+              <button
+                type="button"
+                onClick={() => setBusqueda('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
+                aria-label="Limpiar búsqueda"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
           </div>
-          <div className="space-y-0.5">
-            <h2 className="font-semibold text-xs sm:text-sm text-foreground">
-              Compras en Cuotas (Tarjetas de Crédito)
-            </h2>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Consolidación global de compras diferidas. Gestiona y elimina compras completas sin borrar cuota por cuota.
-            </p>
+
+          <div className="inline-flex items-center gap-1.5 bg-card px-2.5 py-1.5 rounded-xl border border-input text-xs self-start sm:self-auto">
+            <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground" />
+            <select
+              value={orden}
+              onChange={(e) => setOrden(e.target.value as SortCuotas)}
+              className="bg-transparent text-xs text-foreground font-medium outline-none cursor-pointer"
+            >
+              <option value="relevancia">Más recientes</option>
+              <option value="cuota_desc">Mayor cuota mensual</option>
+              <option value="saldo_desc">Mayor saldo pendiente</option>
+              <option value="cuotas_restantes">Próximas a terminar</option>
+            </select>
           </div>
         </div>
-
-        {comprasCuotas.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-full sm:w-auto sm:min-w-[200px]">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Buscar compra o tarjeta..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-card border border-border/80 text-xs focus:ring-2 focus:ring-ring outline-none text-foreground placeholder:text-muted-foreground transition"
-              />
-              {busqueda && (
-                <button
-                  type="button"
-                  onClick={() => setBusqueda('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
-                  aria-label="Limpiar búsqueda"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-
-            <div className="inline-flex items-center gap-1 bg-card p-1 rounded-xl border border-border/80 text-xs">
-              <ArrowUpDown className="w-3 h-3 text-muted-foreground ml-1" />
-              <select
-                value={orden}
-                onChange={(e) => setOrden(e.target.value as SortCuotas)}
-                className="bg-transparent text-xs text-foreground font-medium outline-none cursor-pointer pr-1"
-              >
-                <option value="relevancia">Orden inicial</option>
-                <option value="cuota_desc">Mayor cuota/mes</option>
-                <option value="monto_desc">Mayor monto total</option>
-                <option value="progreso_desc">Mayor avance %</option>
-                <option value="cuotas_restantes">Próximas a terminar</option>
-              </select>
-            </div>
-          </div>
-        )}
-      </SurfaceCard>
+      )}
 
       {loadingCuotas ? (
         <TableSkeleton rows={4} />
@@ -141,29 +120,24 @@ export function ComprasCuotasSection({
           icon={<Layers className="w-5 h-5" />}
           tone="indigo"
           title="No tienes compras en cuotas registradas"
-          description="Cuando registres una compra con tarjeta en 2 o más cuotas, aparecerá consolidada aquí."
+          description="Cuando registres una compra con tarjeta en 2 o más cuotas aparecerá consolidada aquí."
         />
       ) : comprasFiltradas.length === 0 ? (
         <EmptyState
           icon={<Search className="w-5 h-5" />}
           tone="neutral"
           title="Sin coincidencias"
-          description={`No se encontraron compras en cuotas que coincidan con "${busqueda}".`}
+          description={`No se encontraron compras que coincidan con "${busqueda}".`}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {comprasFiltradas.map((compra) => (
-            <CompraCuotaCard
-              key={compra.padreId || compra.conceptoBase}
-              compra={compra}
-              moneda={moneda}
-              estaDesplegado={compraDesplegada === compra.padreId}
-              isDeleting={deletingCompraId === compra.padreId}
-              onToggleDesplegar={onToggleDesplegar}
-              onEliminarCompraCompleta={onEliminarCompraCompleta}
-            />
-          ))}
-        </div>
+        <ComprasCuotasTable
+          compras={comprasFiltradas}
+          moneda={moneda}
+          compraDesplegada={compraDesplegada}
+          deletingCompraId={deletingCompraId}
+          onToggleDesplegar={onToggleDesplegar}
+          onEliminarCompraCompleta={onEliminarCompraCompleta}
+        />
       )}
     </div>
   );

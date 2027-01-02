@@ -1,92 +1,96 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import { formatMoney } from '@/lib/utils';
-import { Layers, Landmark, ShieldCheck } from 'lucide-react';
+import { Layers, Landmark, ShieldCheck, TrendingDown } from 'lucide-react';
 import { KpiCard } from '@/components/common/KpiCard';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import type { ResumenFijosBackend } from './hooks/useFijosManager';
 
 interface FijosHeroMetricsProps {
-  costosFijos: any[];
-  prestamos: any[];
+  resumenBase: ResumenFijosBackend | null;
   moneda: string;
+  vistaActiva: 'TODOS' | 'FIJOS' | 'PRESTAMOS';
+  onSelectVista: (v: 'TODOS' | 'FIJOS' | 'PRESTAMOS') => void;
 }
 
-export function FijosHeroMetrics({ costosFijos, prestamos, moneda }: FijosHeroMetricsProps) {
-  const metrics = useMemo(() => {
-    const totalFijosUSD = costosFijos
-      .filter((cf) => cf.monedaOriginal === 'USD')
-      .reduce(
-        (sum, cf) =>
-          sum + (cf.montoOriginal != null ? cf.montoOriginal : (cf.monto || 0) / (cf.tipoCambio || 4.0)),
-        0
-      );
-    const totalFijosConsolidado = costosFijos.reduce((sum, cf) => sum + (cf.monto || 0), 0);
-
-    const totalPrestamosUSD = prestamos
-      .filter((p) => p.monedaOriginal === 'USD')
-      .reduce(
-        (sum, p) =>
-          sum + (p.montoOriginal != null ? p.montoOriginal : (p.montoCuota || 0) / (p.tipoCambio || 4.0)),
-        0
-      );
-    const totalPrestamosConsolidado = prestamos.reduce((sum, p) => sum + (p.montoCuota || 0), 0);
-
-    return {
-      fijosCount: costosFijos.length,
-      fijosConsolidado: totalFijosConsolidado,
-      fijosUSD: totalFijosUSD,
-      prestamosCount: prestamos.length,
-      prestamosConsolidado: totalPrestamosConsolidado,
-      prestamosUSD: totalPrestamosUSD,
-      totalComprometido: totalFijosConsolidado + totalPrestamosConsolidado,
-    };
-  }, [costosFijos, prestamos]);
+export function FijosHeroMetrics({
+  resumenBase,
+  moneda,
+  vistaActiva,
+  onSelectVista,
+}: FijosHeroMetricsProps) {
+  const fijosTotal = resumenBase?.fijosTotal ?? 0;
+  const fijosUSD = resumenBase?.fijosUSD ?? 0;
+  const fijosConteo = resumenBase?.fijosConteo ?? 0;
+  const prestamosCuota = resumenBase?.prestamosCuotaTotal ?? 0;
+  const prestamosUSD = resumenBase?.prestamosUSD ?? 0;
+  const prestamosConteo = resumenBase?.prestamosConteo ?? 0;
+  const saldoPendiente = resumenBase?.prestamosSaldoPendiente ?? 0;
+  const progresoPromedio = resumenBase?.prestamosProgresoPromedio ?? 0;
+  const compromisoTotal = resumenBase?.compromisoMensualTotal ?? 0;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-      <KpiCard
-        label="Costos Fijos Base"
-        value={formatMoney(metrics.fijosConsolidado, moneda)}
-        icon={<Layers className="w-3.5 h-3.5" />}
-        tone="sky"
-        badge={
-          metrics.fijosUSD > 0 ? (
-            <StatusBadge tone="sky" size="xs" className="money-value">
-              ${metrics.fijosUSD.toFixed(2)} USD
-            </StatusBadge>
-          ) : undefined
-        }
-        subtitle={`${metrics.fijosCount} conceptos activos`}
-      />
-
-      <KpiCard
-        label="Cuotas Préstamos Base"
-        value={formatMoney(metrics.prestamosConsolidado, moneda)}
-        icon={<Landmark className="w-3.5 h-3.5" />}
-        tone="lavender"
-        badge={
-          metrics.prestamosUSD > 0 ? (
-            <StatusBadge tone="lavender" size="xs" className="money-value">
-              ${metrics.prestamosUSD.toFixed(2)} USD
-            </StatusBadge>
-          ) : undefined
-        }
-        subtitle={`${metrics.prestamosCount} créditos vigentes`}
-      />
-
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <KpiCard
         label="Compromiso Mensual Base"
-        value={formatMoney(metrics.totalComprometido, moneda)}
+        value={formatMoney(compromisoTotal, moneda)}
         icon={<ShieldCheck className="w-3.5 h-3.5" />}
-        tone="mint"
+        tone="indigo"
         highlighted
+        active={vistaActiva === 'TODOS'}
+        onClick={() => onSelectVista('TODOS')}
+        subtitle={`${fijosConteo + prestamosConteo} compromisos recurrentes`}
+      />
+
+      <KpiCard
+        label="Costos Fijos"
+        value={formatMoney(fijosTotal, moneda)}
+        icon={<Layers className="w-3.5 h-3.5" />}
+        tone="sky"
+        active={vistaActiva === 'FIJOS'}
+        onClick={() => onSelectVista('FIJOS')}
         badge={
-          <StatusBadge tone="mint" size="xs">
-            Mensual
-          </StatusBadge>
+          fijosUSD > 0 ? (
+            <StatusBadge tone="sky" size="xs" className="money-value">
+              ${fijosUSD.toFixed(2)} USD
+            </StatusBadge>
+          ) : undefined
         }
-        subtitle="Total recurrente estimado"
+        subtitle={`${fijosConteo} servicios y suscripciones`}
+      />
+
+      <KpiCard
+        label="Cuotas Préstamos"
+        value={formatMoney(prestamosCuota, moneda)}
+        icon={<Landmark className="w-3.5 h-3.5" />}
+        tone="lavender"
+        active={vistaActiva === 'PRESTAMOS'}
+        onClick={() => onSelectVista('PRESTAMOS')}
+        badge={
+          prestamosUSD > 0 ? (
+            <StatusBadge tone="lavender" size="xs" className="money-value">
+              ${prestamosUSD.toFixed(2)} USD
+            </StatusBadge>
+          ) : undefined
+        }
+        subtitle={`${prestamosConteo} ${prestamosConteo === 1 ? 'crédito activo' : 'créditos activos'}`}
+      />
+
+      <KpiCard
+        label="Saldo en Préstamos"
+        value={formatMoney(saldoPendiente, moneda)}
+        icon={<TrendingDown className="w-3.5 h-3.5" />}
+        tone="mint"
+        onClick={() => onSelectVista('PRESTAMOS')}
+        badge={
+          prestamosConteo > 0 ? (
+            <StatusBadge tone="mint" size="xs" className="money-value">
+              {progresoPromedio}% pagado
+            </StatusBadge>
+          ) : undefined
+        }
+        subtitle="Capital + cuotas por liquidar"
       />
     </div>
   );

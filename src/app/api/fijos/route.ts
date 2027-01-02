@@ -33,41 +33,60 @@ export async function GET(request: NextRequest) {
       }),
     ]);
 
-    const formattedFijos = costosFijos.map((cf) => ({
-      id: cf.id,
-      concepto: cf.concepto,
-      monto: Number(cf.monto),
-      diaVencimiento: cf.diaVencimiento,
-      categoria: cf.categoria?.nombre || 'General',
-      categoriaId: cf.categoriaId || null,
-      categoriaColor: cf.categoria?.color || '#0284c7',
-      tag: cf.tag || null,
-      monedaOriginal: cf.monedaOriginal,
-      montoOriginal: cf.montoOriginal ? Number(cf.montoOriginal) : null,
-      tipoCambio: cf.tipoCambio ? Number(cf.tipoCambio) : 4.0,
-      metodoPago: cf.metodoPago,
-      tarjetaId: cf.tarjetaId || null,
-      tarjetaNombre: cf.tarjeta?.nombre || null,
-      tarjetaBanco: cf.tarjeta?.banco || null,
-      tarjetaColor: cf.tarjeta?.color || null,
-      mesInicio: cf.mesInicio,
-      mesFin: cf.mesFin,
-      activo: cf.activo,
-      orden: cf.orden ?? 0,
-      fechaRegistro: cf.createdAt.toISOString(),
-    }));
+    const fijosTotalBase = costosFijos.reduce((sum, cf) => sum + Number(cf.monto), 0);
+
+    const formattedFijos = costosFijos.map((cf) => {
+      const montoNum = Number(cf.monto);
+      return {
+        id: cf.id,
+        concepto: cf.concepto,
+        monto: montoNum,
+        porcentajeDelFijo: fijosTotalBase > 0 ? Number(((montoNum / fijosTotalBase) * 100).toFixed(1)) : 0,
+        diaVencimiento: cf.diaVencimiento,
+        categoria: cf.categoria?.nombre || 'General',
+        categoriaId: cf.categoriaId || null,
+        categoriaColor: cf.categoria?.color || '#0284c7',
+        tag: cf.tag || null,
+        monedaOriginal: cf.monedaOriginal,
+        montoOriginal: cf.montoOriginal ? Number(cf.montoOriginal) : null,
+        tipoCambio: cf.tipoCambio ? Number(cf.tipoCambio) : 4.0,
+        metodoPago: cf.metodoPago,
+        tarjetaId: cf.tarjetaId || null,
+        tarjetaNombre: cf.tarjeta?.nombre || null,
+        tarjetaBanco: cf.tarjeta?.banco || null,
+        tarjetaColor: cf.tarjeta?.color || null,
+        mesInicio: cf.mesInicio,
+        mesFin: cf.mesFin,
+        activo: cf.activo,
+        orden: cf.orden ?? 0,
+        fechaRegistro: cf.createdAt.toISOString(),
+      };
+    });
 
     const formattedPrestamos = prestamos.map((p) => {
       const cuotasOrdenadas = [...p.cuotas].sort((a, b) => a.numeroCuota - b.numeroCuota);
-      const cuotaPendiente = cuotasOrdenadas.find((c) => c.estado !== EstadoPago.PAGADO) || cuotasOrdenadas[0];
+      const cuotaPendiente = cuotasOrdenadas.find((c) => c.estado !== EstadoPago.PAGADO) || cuotasOrdenadas[cuotasOrdenadas.length - 1];
+      const cuotasPagadas = cuotasOrdenadas.filter(
+        (c) => c.estado === EstadoPago.PAGADO || c.estado === EstadoPago.ADELANTADO
+      ).length;
+      const cuotasRestantes = Math.max(0, p.cuotasTotales - cuotasPagadas);
+      const montoCuotaNum = Number(p.montoCuota);
+      const saldoPendiente = Number((cuotasRestantes * montoCuotaNum).toFixed(2));
+      const progresoPorcentaje =
+        p.cuotasTotales > 0 ? Math.min(100, Math.round((cuotasPagadas / p.cuotasTotales) * 100)) : 0;
+
       return {
         id: p.id,
         cuotaId: cuotaPendiente?.id || p.id,
         banco: p.banco,
         concepto: p.concepto,
         montoTotal: Number(p.montoTotal),
-        montoCuota: Number(p.montoCuota),
-        cuotaActual: cuotaPendiente ? cuotaPendiente.numeroCuota : 1,
+        montoCuota: montoCuotaNum,
+        cuotaActual: cuotaPendiente ? cuotaPendiente.numeroCuota : p.cuotasTotales,
+        cuotasPagadas,
+        cuotasRestantes,
+        progresoPorcentaje,
+        saldoPendiente,
         cuotasTotales: p.cuotasTotales,
         tasaInteresAnual: Number(p.tasaInteresAnual),
         diaPago: p.diaPago,
@@ -83,11 +102,78 @@ export async function GET(request: NextRequest) {
       };
     });
 
+    // Resumen maestro calculado en backend
+    const fijosUSD = formattedFijos
+      .filter((cf) => cf.monedaOriginal === 'USD')
+      .reduce(
+        (sum, cf) => sum + (cf.montoOriginal != null ? cf.montoOriginal : cf.monto / (cf.tipoCambio || 4.0)),
+        0
+      );
+
+    const metodosMap = new Map<
+      string,
+      { key: string; label: string; color: string; total: number; conteo: number; tipo: string }
+    >();
+    for (const cf of formattedFijos) {
+      const esTarjeta = cf.metodoPago === MetodoPago.TARJETA_CREDITO;
+      const key = esTarjeta ? `TARJETA:${cf.tarjetaId || 'SIN_TARJETA'}` : cf.metodoPago;
+      const label = esTarjeta
+        ? cf.tarjetaNombre || 'Tarjeta de Crédito'
+        : cf.metodoPago === MetodoPago.TRANSFERENCIA
+          ? 'Transferencia'
+          : 'Efectivo / Débito';
+      const color = esTarjeta
+        ? cf.tarjetaColor || '#818cf8'
+        : cf.metodoPago === MetodoPago.TRANSFERENCIA
+          ? '#38bdf8'
+          : '#34d399';
+      const curr = metodosMap.get(key) || { key, label, color, total: 0, conteo: 0, tipo: cf.metodoPago };
+      curr.total += cf.monto;
+      curr.conteo += 1;
+      metodosMap.set(key, curr);
+    }
+
+    const fijosPorMetodo = Array.from(metodosMap.values())
+      .map((m) => ({
+        ...m,
+        total: Number(m.total.toFixed(2)),
+        porcentaje: fijosTotalBase > 0 ? Number(((m.total / fijosTotalBase) * 100).toFixed(1)) : 0,
+      }))
+      .sort((a, b) => b.total - a.total);
+
+    const prestamosCuotaTotal = formattedPrestamos.reduce((sum, p) => sum + p.montoCuota, 0);
+    const prestamosUSD = formattedPrestamos
+      .filter((p) => p.monedaOriginal === 'USD')
+      .reduce(
+        (sum, p) => sum + (p.montoOriginal != null ? p.montoOriginal : p.montoCuota / (p.tipoCambio || 4.0)),
+        0
+      );
+    const prestamosSaldoPendiente = formattedPrestamos.reduce((sum, p) => sum + p.saldoPendiente, 0);
+    const prestamosDeudaOriginal = formattedPrestamos.reduce((sum, p) => sum + p.montoTotal, 0);
+    const totalCuotasTodas = formattedPrestamos.reduce((sum, p) => sum + p.cuotasTotales, 0);
+    const totalCuotasPagadasTodas = formattedPrestamos.reduce((sum, p) => sum + p.cuotasPagadas, 0);
+
+    const resumen = {
+      fijosTotal: Number(fijosTotalBase.toFixed(2)),
+      fijosUSD: Number(fijosUSD.toFixed(2)),
+      fijosConteo: formattedFijos.length,
+      fijosPorMetodo,
+      prestamosCuotaTotal: Number(prestamosCuotaTotal.toFixed(2)),
+      prestamosUSD: Number(prestamosUSD.toFixed(2)),
+      prestamosConteo: formattedPrestamos.length,
+      prestamosSaldoPendiente: Number(prestamosSaldoPendiente.toFixed(2)),
+      prestamosDeudaOriginal: Number(prestamosDeudaOriginal.toFixed(2)),
+      prestamosProgresoPromedio:
+        totalCuotasTodas > 0 ? Math.round((totalCuotasPagadasTodas / totalCuotasTodas) * 100) : 0,
+      compromisoMensualTotal: Number((fijosTotalBase + prestamosCuotaTotal).toFixed(2)),
+    };
+
     return NextResponse.json({
       success: true,
       costosFijos: formattedFijos,
       prestamos: formattedPrestamos,
       tarjetas,
+      resumen,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

@@ -20,9 +20,6 @@ const ROUTE_TITLES: Record<string, string> = {
   '/planilla': 'Hoja de Control',
   '/gastos': 'Gastos & Compras',
   '/fijos-y-prestamos': 'Fijos y Préstamos',
-  '/presupuesto-operativo': 'Dinero para Vivir',
-  '/flujo-anual': 'Proyección Anual',
-  '/simulador-prestamos': 'Simulador',
   '/perfil': 'Mi Perfil',
   '/configuracion': 'Configuración',
 };

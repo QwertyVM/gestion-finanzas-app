@@ -1,5 +1,5 @@
-import { SimuladorClient } from '@/components/simulador/SimuladorClient';
+import { redirect } from 'next/navigation';
 
-export default function SimuladorPage() {
-  return <SimuladorClient />;
+export default function SimuladorPrestamosRedirectPage() {
+  redirect('/');
 }

@@ -28,15 +28,15 @@ export function PrestamosTabla({
   onEditarBase,
   onEliminar,
 }: PrestamosTablaProps) {
-  const [sortField, setSortField] = useState<PrestamoSortField>('dia');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+  const [sortField, setSortField] = useState<PrestamoSortField>('saldo');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
 
   const handleSort = (field: PrestamoSortField) => {
     if (sortField === field) {
       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
     } else {
       setSortField(field);
-      setSortOrder('asc');
+      setSortOrder(field === 'concepto' ? 'asc' : 'desc');
     }
   };
 
@@ -45,23 +45,22 @@ export function PrestamosTabla({
       let comp = 0;
       if (sortField === 'concepto') {
         comp = (a.concepto || '').localeCompare(b.concepto || '');
-      } else if (sortField === 'dia') {
-        comp = (a.diaPago || 25) - (b.diaPago || 25);
       } else if (sortField === 'cuota') {
         comp = (a.montoCuota || 0) - (b.montoCuota || 0);
-      } else if (sortField === 'total') {
-        comp = (a.montoTotal || 0) - (b.montoTotal || 0);
+      } else if (sortField === 'saldo') {
+        comp = (a.saldoPendiente ?? a.montoTotal ?? 0) - (b.saldoPendiente ?? b.montoTotal ?? 0);
       }
       return sortOrder === 'asc' ? comp : -comp;
     });
   }, [prestamos, sortField, sortOrder]);
 
   const totalCuotasMes = useMemo(
-    () =>
-      prestamos.reduce(
-        (sum, p) => (p.aplicaEsteMes !== false ? sum + (p.montoCuota || 0) : sum),
-        0
-      ),
+    () => prestamos.reduce((sum, p) => sum + (p.montoCuota || 0), 0),
+    [prestamos]
+  );
+
+  const totalSaldoPendiente = useMemo(
+    () => prestamos.reduce((sum, p) => sum + (p.saldoPendiente ?? 0), 0),
     [prestamos]
   );
 
@@ -69,7 +68,7 @@ export function PrestamosTabla({
     () =>
       prestamos.reduce(
         (sum, p) =>
-          p.aplicaEsteMes !== false && p.monedaOriginal === 'USD'
+          p.monedaOriginal === 'USD'
             ? sum +
               (p.montoOriginal != null ? p.montoOriginal : (p.montoCuota || 0) / (p.tipoCambio || 4.0))
             : sum,
@@ -84,14 +83,13 @@ export function PrestamosTabla({
         icon={<Landmark className="w-5 h-5" />}
         tone="lavender"
         title="Sin préstamos o créditos activos"
-        description="Registra préstamos bancarios, créditos vehiculares o personales para monitorear el progreso de amortización y las cuotas de cada mes."
+        description="Registra tus préstamos bancarios o créditos para monitorear el saldo restante y las cuotas mensuales."
       />
     );
   }
 
   return (
     <TableShell>
-      {/* Vista Móvil: Tarjetas táctiles */}
       <div className="md:hidden divide-y divide-border/50">
         {sortedPrestamos.map((p) => (
           <PrestamoCardMobile
@@ -100,7 +98,7 @@ export function PrestamosTabla({
             moneda={moneda}
             isLoading={
               loadingAction === `cuota-${p.cuotaId}` ||
-              loadingAction === `del-prestamo-${p.id}`
+              loadingAction === `del-pres-${p.id}`
             }
             onSelect={() => onEditarBase(p)}
             onEditarBase={onEditarBase}
@@ -108,30 +106,27 @@ export function PrestamosTabla({
           />
         ))}
 
-        {/* Resumen Móvil al pie */}
         <div className="p-3.5 bg-surface-subtle/70 border-t border-border/70 flex items-center justify-between text-xs">
           <span className="text-[11px] text-muted-foreground">
-            {prestamos.length} {prestamos.length === 1 ? 'crédito activo' : 'créditos activos'}
+            {prestamos.length} {prestamos.length === 1 ? 'crédito' : 'créditos'}
           </span>
           <div className="text-right">
             <span className="money-value font-bold text-xs text-foreground block">
-              {formatMoney(totalCuotasMes, moneda)}
+              {formatMoney(totalCuotasMes, moneda)} / mes
             </span>
-            {totalCuotasUSD > 0 && (
-              <span className="text-[10px] text-muted-foreground money-value block">
-                (incluye ${totalCuotasUSD.toFixed(2)} USD)
-              </span>
-            )}
+            <span className="text-[10px] text-muted-foreground money-value block">
+              Saldo: {formatMoney(totalSaldoPendiente, moneda)}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Vista Desktop: Tabla real */}
       <PrestamosDesktopTable
         sortedPrestamos={sortedPrestamos}
         totalCount={prestamos.length}
         totalCuotasMes={totalCuotasMes}
         totalCuotasUSD={totalCuotasUSD}
+        totalSaldoPendiente={totalSaldoPendiente}
         moneda={moneda}
         loadingAction={loadingAction}
         sortField={sortField}

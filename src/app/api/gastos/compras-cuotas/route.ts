@@ -80,6 +80,12 @@ export async function GET(request: NextRequest) {
       // Determinar la cuota para el periodo que se está viendo
       const cuotaEnPeriodo = grp.cuotas.find((c: any) => c.periodoPago === periodoActual);
       const cuotaActualNum = cuotaEnPeriodo?.cuotaActual || grp.cuotas[0]?.cuotaActual || 1;
+      const saldoPendiente = Number(
+        grp.cuotas
+          .filter((c: any) => c.estado === 'PENDIENTE')
+          .reduce((sum: number, c: any) => sum + (c.monto || 0), 0)
+          .toFixed(2)
+      );
 
       return {
         padreId: grp.padreId,
@@ -92,6 +98,7 @@ export async function GET(request: NextRequest) {
         categoriaColor: grp.categoriaColor,
         montoCuota: grp.montoCuota,
         montoTotal: Number((grp.montoCuota * totalCuotas).toFixed(2)),
+        saldoPendiente,
         totalCuotas,
         cuotaActual: cuotaActualNum,
         cuotasRestantes: Math.max(0, totalCuotas - cuotaActualNum),
@@ -115,7 +122,15 @@ export async function GET(request: NextRequest) {
       return regB - regA;
     });
 
-    return NextResponse.json({ success: true, compras: result });
+    const resumen = {
+      totalCompras: result.length,
+      totalFinanciado: Number(result.reduce((acc, c) => acc + (c.montoTotal || 0), 0).toFixed(2)),
+      saldoPendienteTotal: Number(result.reduce((acc, c) => acc + (c.saldoPendiente || 0), 0).toFixed(2)),
+      cuotaMensualSuma: Number(result.reduce((acc, c) => acc + (c.montoCuota || 0), 0).toFixed(2)),
+      totalCuotasRestantes: result.reduce((acc, c) => acc + (c.pendientes || 0), 0),
+    };
+
+    return NextResponse.json({ success: true, compras: result, resumen });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

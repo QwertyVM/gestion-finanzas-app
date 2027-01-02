@@ -2,76 +2,73 @@
 
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
-import { Receipt, CheckCircle2, Clock, CreditCard } from 'lucide-react';
+import type { ResumenGastosOperacion } from '@/lib/finanzas-service';
+import { Receipt, CheckCircle2, Clock, CalendarClock } from 'lucide-react';
 import { KpiCard } from '@/components/common/KpiCard';
 
 interface GastosKpiStripProps {
-  totalGastosMes: number;
-  totalPagadoMes: number;
-  totalPendienteMes: number;
-  totalSiguienteMes: number;
+  resumenGastos?: ResumenGastosOperacion;
   moneda: string;
-  filtroEstadoActual?: string;
-  onSelectFiltroKpi?: (estado: string) => void;
-  onScrollToSiguiente?: () => void;
+  filtroEstadoActual: string;
+  onSelectFiltroKpi: (estado: string) => void;
+  onGoProximoCorte: () => void;
 }
 
 export function GastosKpiStrip({
-  totalGastosMes,
-  totalPagadoMes,
-  totalPendienteMes,
-  totalSiguienteMes,
+  resumenGastos,
   moneda,
   filtroEstadoActual,
   onSelectFiltroKpi,
-  onScrollToSiguiente,
+  onGoProximoCorte,
 }: GastosKpiStripProps) {
-  const pctLiquidado =
-    totalGastosMes > 0 ? Math.round((totalPagadoMes / totalGastosMes) * 100) : 0;
+  const totalMes = resumenGastos?.totalMes ?? 0;
+  const totalLiquidado = resumenGastos?.totalLiquidado ?? 0;
+  const totalPendiente = resumenGastos?.totalPendiente ?? 0;
+  const totalSiguiente = resumenGastos?.totalSiguienteMes ?? 0;
+  const pctLiquidado = resumenGastos?.porcentajeLiquidado ?? 0;
+  const conteoTotal = resumenGastos?.conteoTotal ?? 0;
+  const conteoPendiente = resumenGastos?.conteoPendiente ?? 0;
+  const conteoSiguiente = resumenGastos?.conteoSiguienteMes ?? 0;
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <KpiCard
-        label="Total Facturado"
-        value={formatMoney(totalGastosMes, moneda)}
-        subtitle="Compromisos del mes · Ver todos"
+        label="Consumos del Mes"
+        value={formatMoney(totalMes, moneda)}
+        subtitle={`${conteoTotal} movimientos · Ver todos`}
         icon={<Receipt className="w-3.5 h-3.5" />}
         tone="neutral"
         active={filtroEstadoActual === 'TODOS'}
-        onClick={() => onSelectFiltroKpi?.('TODOS')}
+        onClick={() => onSelectFiltroKpi('TODOS')}
       />
 
       <KpiCard
-        label="Pagado / Adelantado"
-        value={
-          <span className="text-pastel-mint-fg">{formatMoney(totalPagadoMes, moneda)}</span>
-        }
-        subtitle={`${pctLiquidado}% liquidado · Filtrar`}
-        icon={<CheckCircle2 className="w-3.5 h-3.5" />}
-        tone="mint"
-        active={filtroEstadoActual === 'PAGADO' || filtroEstadoActual === 'ADELANTADO'}
-        onClick={() => onSelectFiltroKpi?.('PAGADO')}
-      />
-
-      <KpiCard
-        label="Pendiente por Pagar"
-        value={
-          <span className="text-pastel-amber-fg">{formatMoney(totalPendienteMes, moneda)}</span>
-        }
-        subtitle="Por conciliar en banco · Filtrar"
+        label="Por Pagar"
+        value={<span className="text-pastel-amber-fg">{formatMoney(totalPendiente, moneda)}</span>}
+        subtitle={`${conteoPendiente} pendientes · Filtrar`}
         icon={<Clock className="w-3.5 h-3.5" />}
         tone="amber"
         active={filtroEstadoActual === 'PENDIENTE'}
-        onClick={() => onSelectFiltroKpi?.('PENDIENTE')}
+        onClick={() => onSelectFiltroKpi('PENDIENTE')}
       />
 
       <KpiCard
-        label="Próximo Mes"
-        value={formatMoney(totalSiguienteMes, moneda)}
-        subtitle="Consumos post-corte (Día 10) · Ver sección"
-        icon={<CreditCard className="w-3.5 h-3.5" />}
+        label="Liquidado"
+        value={<span className="text-pastel-mint-fg">{formatMoney(totalLiquidado, moneda)}</span>}
+        subtitle={`${pctLiquidado}% pagado / adelantado`}
+        icon={<CheckCircle2 className="w-3.5 h-3.5" />}
+        tone="mint"
+        active={filtroEstadoActual === 'PAGADO' || filtroEstadoActual === 'ADELANTADO'}
+        onClick={() => onSelectFiltroKpi('PAGADO')}
+      />
+
+      <KpiCard
+        label="Próximo Corte"
+        value={formatMoney(totalSiguiente, moneda)}
+        subtitle={`${conteoSiguiente} compras post-corte · Ver`}
+        icon={<CalendarClock className="w-3.5 h-3.5" />}
         tone="indigo"
-        onClick={() => onScrollToSiguiente?.()}
+        onClick={onGoProximoCorte}
       />
     </div>
   );

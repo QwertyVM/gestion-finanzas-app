@@ -1,5 +1,5 @@
-import { ProyeccionAnualClient } from '@/components/proyeccion/ProyeccionAnualClient';
+import { redirect } from 'next/navigation';
 
-export default function FlujoAnualPage() {
-  return <ProyeccionAnualClient />;
+export default function FlujoAnualRedirectPage() {
+  redirect('/');
 }

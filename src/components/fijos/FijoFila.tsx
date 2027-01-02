@@ -27,7 +27,8 @@ export function FijoFila({
   onEliminar,
 }: FijoFilaProps) {
   const isUSD = cf.monedaOriginal === 'USD';
-  const montoUSD = cf.montoOriginal != null ? cf.montoOriginal : (cf.monto / (cf.tipoCambio || 4.0));
+  const montoUSD = cf.montoOriginal != null ? cf.montoOriginal : cf.monto / (cf.tipoCambio || 4.0);
+  const pesoPct = cf.porcentajeDelFijo ?? 0;
 
   return (
     <tr
@@ -45,7 +46,7 @@ export function FijoFila({
         </div>
         <div className="text-[10px] text-muted-foreground mt-0.5">
           <StatusBadge tone="neutral" size="xs">
-            {cf.mesFin ? `Hasta ${formatPeriodoLabel(cf.mesFin)}` : 'Indefinido'}
+            {cf.mesFin ? `Hasta ${formatPeriodoLabel(cf.mesFin)}` : 'Recurrente indefinido'}
           </StatusBadge>
         </div>
       </td>
@@ -59,24 +60,25 @@ export function FijoFila({
         />
       </td>
 
-      {/* 3. Vencimiento (Día configurado en plantilla) */}
-      <td className="py-2.5 px-3 whitespace-nowrap text-xs">
-        {cf.diaVencimiento ? (
-          <StatusBadge tone="sky" size="xs" className="money-value">
-            Día {cf.diaVencimiento}
-          </StatusBadge>
-        ) : (
-          <span className="text-muted-foreground/50">—</span>
-        )}
+      {/* 3. Forma de Pago Base */}
+      <td className="py-2.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+        <FijoMetodoPagoSelector
+          costoFijoId={cf.id}
+          metodoPago={cf.metodoPago}
+          tarjetaId={cf.tarjetaId}
+          tarjetas={tarjetas}
+          disabled={isLoading}
+          onCambiarMetodoPago={onCambiarMetodoPago}
+        />
       </td>
 
-      {/* 4. Monto Base Unificado (Soles / USD claros) */}
+      {/* 4. Monto Base */}
       <td className="py-2.5 px-3 text-right whitespace-nowrap money-value">
         {isUSD ? (
           <div>
             <div className="font-semibold text-foreground text-xs sm:text-sm flex items-center justify-end gap-1">
               <span>${montoUSD.toFixed(2)}</span>
-              <StatusBadge tone="mint" size="xs">
+              <StatusBadge tone="sky" size="xs">
                 USD
               </StatusBadge>
             </div>
@@ -94,16 +96,19 @@ export function FijoFila({
         )}
       </td>
 
-      {/* 5. Forma de Pago Base */}
-      <td className="py-2.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-        <FijoMetodoPagoSelector
-          costoFijoId={cf.id}
-          metodoPago={cf.metodoPago}
-          tarjetaId={cf.tarjetaId}
-          tarjetas={tarjetas}
-          disabled={isLoading}
-          onCambiarMetodoPago={onCambiarMetodoPago}
-        />
+      {/* 5. Peso sobre el total fijo */}
+      <td className="py-2.5 px-3 whitespace-nowrap">
+        <div className="w-20 space-y-1">
+          <span className="text-[11px] money-value font-medium text-muted-foreground block text-right">
+            {pesoPct}%
+          </span>
+          <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
+            <div
+              className="h-full rounded-full bg-pastel-sky-fg/80"
+              style={{ width: `${Math.min(100, pesoPct)}%` }}
+            />
+          </div>
+        </div>
       </td>
 
       {/* 6. Acciones */}

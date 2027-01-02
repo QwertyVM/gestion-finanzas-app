@@ -6,6 +6,7 @@ import { clasificarItemBackend, obtenerColorCategoriaBackend } from './clasifica
 import { calcularResumenDivisas } from './calculo-divisas';
 import { calcularResumenDeudaTarjetas } from './calculo-tarjetas';
 import { calcularAnalisisCategoriasYTags } from './calculo-categorias';
+import { calcularAnalisisMediosPagoDetallado, calcularResumenGastosOperacion } from './calculo-medios-pago';
 import { calcularSaludFinancieraKPIs } from './calculo-salud';
 import {
   ResumenFinanciero,
@@ -1164,6 +1165,20 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
   // Cálculo de Inteligencia Analítica: Categorías, Tags, Métodos de Pago y Flexibilidad
   const analisisCategorias = calcularAnalisisCategoriasYTags(egresosConsolidados, totalEgresos);
 
+  // Desglose por Medio de Pago (Tarjetas individuales + Efectivo/Débito + Transferencia + Débito Préstamos)
+  const analisisMediosPago = calcularAnalisisMediosPagoDetallado(
+    egresosConsolidados,
+    totalEgresos,
+    Number(config.tipoCambioUSD || 4.00)
+  );
+
+  // Resumen operativo real para el módulo Gastos & Compras (independiente de filtros visuales)
+  const resumenGastosOperacion = calcularResumenGastosOperacion(
+    tarjetasCredito,
+    gastosDirectos,
+    Number(config.tipoCambioUSD || 4.00)
+  );
+
   // Cálculo de Ratios Macro, Salud Financiera y Modelo Consultor 50/30/20
   const saludFinanciera = calcularSaludFinancieraKPIs({
     totalIngresos,
@@ -1262,6 +1277,8 @@ export async function getResumenMensual(periodo: string, usuarioOrId?: string | 
     totalesPorClasificacion,
     seccionesCompromisos,
     analisisCategorias,
+    analisisMediosPago,
+    resumenGastosOperacion,
     saludFinanciera,
     resumenDivisas,
     resumenTarjetasDeuda,

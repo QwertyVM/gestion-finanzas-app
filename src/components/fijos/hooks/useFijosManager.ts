@@ -5,6 +5,28 @@ import { useFinanzas } from '@/context/FinanzasContext';
 import type { DetalleItemData, MonedaDetalleInfo } from '@/components/modals/ModalDetalleGasto';
 import { toast } from 'sonner';
 
+export interface ResumenFijosBackend {
+  fijosTotal: number;
+  fijosUSD: number;
+  fijosConteo: number;
+  fijosPorMetodo: Array<{
+    key: string;
+    label: string;
+    color: string;
+    total: number;
+    conteo: number;
+    tipo: string;
+    porcentaje: number;
+  }>;
+  prestamosCuotaTotal: number;
+  prestamosUSD: number;
+  prestamosConteo: number;
+  prestamosSaldoPendiente: number;
+  prestamosDeudaOriginal: number;
+  prestamosProgresoPromedio: number;
+  compromisoMensualTotal: number;
+}
+
 export function useFijosManager() {
   const {
     periodo,
@@ -16,6 +38,9 @@ export function useFijosManager() {
   const [costosFijos, setCostosFijos] = useState<any[]>([]);
   const [prestamos, setPrestamos] = useState<any[]>([]);
   const [tarjetas, setTarjetas] = useState<any[]>([]);
+  const [resumenBase, setResumenBase] = useState<ResumenFijosBackend | null>(null);
+  const [vistaActiva, setVistaActiva] = useState<'TODOS' | 'FIJOS' | 'PRESTAMOS'>('TODOS');
+  const [filtroMetodoFijo, setFiltroMetodoFijo] = useState<string>('TODOS');
 
   const [detalleItem, setDetalleItem] = useState<DetalleItemData | null>(null);
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
@@ -46,6 +71,7 @@ export function useFijosManager() {
       setCostosFijos(data.costosFijos || []);
       setPrestamos(data.prestamos || []);
       setTarjetas(data.tarjetas || []);
+      setResumenBase(data.resumen || null);
     } catch (err: any) {
       toast.error(err.message || 'Error al cargar datos');
     } finally {
@@ -234,6 +260,11 @@ export function useFijosManager() {
     costosFijos,
     prestamos,
     tarjetas,
+    resumenBase,
+    vistaActiva,
+    setVistaActiva,
+    filtroMetodoFijo,
+    setFiltroMetodoFijo,
     handleCambiarMetodoPagoFijo,
     handleEliminarCostoFijo,
     handleEliminarPrestamo,

@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
-import { Calendar, CreditCard, Layers, TrendingDown } from 'lucide-react';
-import { KpiCard } from '@/components/common/KpiCard';
 import { formatMoney } from '@/lib/utils';
+import { Layers, CalendarClock, CreditCard, Wallet } from 'lucide-react';
+import { KpiCard } from '@/components/common/KpiCard';
 
 interface ComprasCuotasMetricsProps {
   totalCompras: number;
   totalFinanciado: number;
+  saldoPendienteTotal: number;
   cuotaMensualSuma: number;
   totalCuotasRestantes: number;
   moneda: string;
@@ -16,43 +17,41 @@ interface ComprasCuotasMetricsProps {
 export function ComprasCuotasMetrics({
   totalCompras,
   totalFinanciado,
+  saldoPendienteTotal,
   cuotaMensualSuma,
   totalCuotasRestantes,
   moneda,
 }: ComprasCuotasMetricsProps) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <KpiCard
-        label="Cuota Total / Mes"
+        label="Cuota Mensual Total"
         value={formatMoney(cuotaMensualSuma, moneda)}
-        subtitle="Impacto fijo mensual en tarjeta"
+        subtitle={`${totalCompras} ${totalCompras === 1 ? 'compra activa' : 'compras activas'}`}
         icon={<CreditCard className="w-3.5 h-3.5" />}
         tone="indigo"
         highlighted
       />
-
+      <KpiCard
+        label="Saldo Pendiente"
+        value={<span className="text-pastel-amber-fg">{formatMoney(saldoPendienteTotal, moneda)}</span>}
+        subtitle={`${totalCuotasRestantes} cuotas por pagar`}
+        icon={<Wallet className="w-3.5 h-3.5" />}
+        tone="amber"
+      />
       <KpiCard
         label="Total Financiado"
         value={formatMoney(totalFinanciado, moneda)}
-        subtitle="Suma original de compras diferidas"
+        subtitle="Valor original de las compras"
         icon={<Layers className="w-3.5 h-3.5" />}
-        tone="neutral"
-      />
-
-      <KpiCard
-        label="Compras Diferidas"
-        value={`${totalCompras} compras`}
-        subtitle="En ciclo de amortización"
-        icon={<Calendar className="w-3.5 h-3.5" />}
         tone="sky"
       />
-
       <KpiCard
-        label="Cuotas por Liquidar"
-        value={`${totalCuotasRestantes} cuotas`}
-        subtitle="Pendientes en el tiempo"
-        icon={<TrendingDown className="w-3.5 h-3.5" />}
-        tone="amber"
+        label="Cuotas Restantes"
+        value={`${totalCuotasRestantes}`}
+        subtitle="Cuotas futuras pendientes"
+        icon={<CalendarClock className="w-3.5 h-3.5" />}
+        tone="lavender"
       />
     </div>
   );

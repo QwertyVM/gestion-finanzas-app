@@ -5,7 +5,7 @@ import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { FijoFila } from './FijoFila';
 import { FijosTablaFooter } from './FijosTablaFooter';
 
-export type FijoSortField = 'concepto' | 'dia' | 'monto';
+export type FijoSortField = 'concepto' | 'monto';
 export type SortOrder = 'asc' | 'desc';
 
 interface FijosDesktopTableProps {
@@ -66,13 +66,8 @@ export function FijosDesktopTable({
             <th scope="col" className="py-2.5 px-3 text-foreground font-semibold">
               Categoría
             </th>
-            <th
-              scope="col"
-              onClick={() => onSort('dia')}
-              className="py-2.5 px-3 text-foreground font-semibold cursor-pointer hover:bg-muted/60 transition-colors"
-            >
-              <span>Vencimiento</span>
-              {renderSortIcon('dia')}
+            <th scope="col" className="py-2.5 px-3 text-foreground font-semibold">
+              Forma de Pago Base
             </th>
             <th
               scope="col"
@@ -82,8 +77,8 @@ export function FijosDesktopTable({
               <span>Monto Base</span>
               {renderSortIcon('monto')}
             </th>
-            <th scope="col" className="py-2.5 px-3 text-foreground font-semibold">
-              Forma de Pago Base
+            <th scope="col" className="py-2.5 px-3 text-right text-foreground font-semibold">
+              Peso
             </th>
             <th scope="col" className="py-2.5 px-3 text-right text-foreground font-semibold">
               Acciones
@@ -97,7 +92,7 @@ export function FijosDesktopTable({
               cf={cf}
               tarjetas={tarjetas}
               moneda={moneda}
-              isLoading={loadingAction === `fijo-${cf.id}`}
+              isLoading={loadingAction === `fijo-${cf.id}` || loadingAction === `metodo-${cf.id}`}
               onEditarBase={onEditarBase}
               onCambiarMetodoPago={onCambiarMetodoPago}
               onEliminar={onEliminar}

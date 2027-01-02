@@ -5,7 +5,7 @@ import { formatMoney } from '@/lib/utils';
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { PrestamoFila } from './PrestamoFila';
 
-export type PrestamoSortField = 'concepto' | 'dia' | 'cuota' | 'total';
+export type PrestamoSortField = 'concepto' | 'cuota' | 'saldo';
 export type SortOrder = 'asc' | 'desc';
 
 interface PrestamosDesktopTableProps {
@@ -13,6 +13,7 @@ interface PrestamosDesktopTableProps {
   totalCount: number;
   totalCuotasMes: number;
   totalCuotasUSD: number;
+  totalSaldoPendiente: number;
   moneda: string;
   loadingAction: string | null;
   sortField: PrestamoSortField;
@@ -27,6 +28,7 @@ export function PrestamosDesktopTable({
   totalCount,
   totalCuotasMes,
   totalCuotasUSD,
+  totalSaldoPendiente,
   moneda,
   loadingAction,
   sortField,
@@ -56,11 +58,11 @@ export function PrestamosDesktopTable({
               onClick={() => onSort('concepto')}
               className="py-2.5 px-3 text-foreground font-semibold cursor-pointer hover:bg-muted/60 transition-colors"
             >
-              <span>Concepto & Banco</span>
+              <span>Banco & Concepto</span>
               {renderSortIcon('concepto')}
             </th>
             <th scope="col" className="py-2.5 px-3 text-foreground font-semibold">
-              Progreso Amortización
+              Amortización
             </th>
             <th scope="col" className="py-2.5 px-3 text-center text-foreground font-semibold">
               Tasa
@@ -75,11 +77,11 @@ export function PrestamosDesktopTable({
             </th>
             <th
               scope="col"
-              onClick={() => onSort('total')}
+              onClick={() => onSort('saldo')}
               className="py-2.5 px-3 text-right text-foreground font-semibold cursor-pointer hover:bg-muted/60 transition-colors"
             >
-              <span>Monto Total</span>
-              {renderSortIcon('total')}
+              <span>Saldo Restante</span>
+              {renderSortIcon('saldo')}
             </th>
             <th scope="col" className="py-2.5 px-3 text-right text-foreground font-semibold">
               Acciones
@@ -94,7 +96,7 @@ export function PrestamosDesktopTable({
               moneda={moneda}
               isLoading={
                 loadingAction === `cuota-${p.cuotaId}` ||
-                loadingAction === `del-prestamo-${p.id}`
+                loadingAction === `del-pres-${p.id}`
               }
               onEditarBase={onEditarBase}
               onEliminar={onEliminar}
@@ -104,7 +106,7 @@ export function PrestamosDesktopTable({
         <tfoot className="bg-surface-subtle/70 border-t border-border/70 text-xs">
           <tr>
             <td colSpan={3} className="py-2.5 px-3 text-muted-foreground text-xs font-medium">
-              Total Cuotas Préstamos ({totalCount} vigentes)
+              Total Préstamos ({totalCount} vigentes)
             </td>
             <td className="py-2.5 px-3 text-right money-value font-bold text-xs sm:text-sm text-foreground whitespace-nowrap">
               <div className="flex flex-col items-end">
@@ -116,8 +118,11 @@ export function PrestamosDesktopTable({
                 )}
               </div>
             </td>
-            <td colSpan={2} className="py-2.5 px-3 text-right text-xs text-muted-foreground">
-              Cuota mensual base consolidada
+            <td className="py-2.5 px-3 text-right money-value font-bold text-xs sm:text-sm text-foreground whitespace-nowrap">
+              {formatMoney(totalSaldoPendiente, moneda)}
+            </td>
+            <td className="py-2.5 px-3 text-right text-xs text-muted-foreground">
+              Consolidado
             </td>
           </tr>
         </tfoot>

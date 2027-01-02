@@ -191,6 +191,67 @@ export interface MetodoPagoAnalisisItem {
   color: string;
 }
 
+export interface MedioPagoDesgloseItem {
+  id: string;
+  tipo: 'TARJETA' | 'EFECTIVO_DEBITO' | 'TRANSFERENCIA' | 'PRESTAMO_BANCO';
+  nombre: string;
+  subtitulo: string;
+  color: string;
+  total: number;
+  totalPagado: number;
+  totalPendiente: number;
+  totalAdelantado: number;
+  montoUSD: number;
+  porcentaje: number;
+  conteo: number;
+  desglose: {
+    fijos: number;
+    prestamos: number;
+    cuotas: number;
+    variables: number;
+  };
+}
+
+export interface AnalisisMediosPagoDetallado {
+  canales: MedioPagoDesgloseItem[];
+  resumenTipo: Array<{
+    id: 'CREDITO' | 'DIRECTO';
+    label: string;
+    total: number;
+    porcentaje: number;
+    conteo: number;
+    color: string;
+  }>;
+  totalGeneral: number;
+  medioPrincipal: MedioPagoDesgloseItem | null;
+}
+
+export interface ResumenGastosOperacion {
+  totalMes: number;
+  totalPagado: number;
+  totalAdelantado: number;
+  totalLiquidado: number;
+  totalPendiente: number;
+  porcentajeLiquidado: number;
+  conteoTotal: number;
+  conteoPagado: number;
+  conteoAdelantado: number;
+  conteoPendiente: number;
+  totalSiguienteMes: number;
+  conteoSiguienteMes: number;
+  porMedioPago: Array<{
+    key: string;
+    label: string;
+    sublabel: string;
+    tipo: 'TARJETA' | 'DIRECTO';
+    color: string;
+    total: number;
+    pendiente: number;
+    montoUSD: number;
+    conteo: number;
+  }>;
+}
+
 export interface MontoMonedaDesglose {
   soles: number;
   dolaresUSD: number;
@@ -495,6 +556,8 @@ export interface ResumenFinanciero {
   totalesPorClasificacion: TotalesPorClasificacion;
   seccionesCompromisos: Array<SeccionCompromiso>;
   analisisCategorias: AnalisisCategoriasResumen;
+  analisisMediosPago?: AnalisisMediosPagoDetallado;
+  resumenGastosOperacion?: ResumenGastosOperacion;
   saludFinanciera: SaludFinancieraKPIs;
   resumenDivisas: ResumenDivisasEgresos;
   resumenTarjetasDeuda?: ResumenDeudaTarjetas;

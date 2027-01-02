@@ -19,7 +19,7 @@ export function FijosMobileSummary({
   return (
     <div className="p-3.5 bg-surface-subtle/70 border-t border-border/70 flex items-center justify-between text-xs">
       <div className="text-[11px] text-muted-foreground">
-        <span>{totalCount} costos fijos base</span>
+        <span>{totalCount} costos fijos</span>
       </div>
       <div className="text-right">
         <span className="money-value font-bold text-xs text-foreground block">
@@ -58,7 +58,7 @@ export function FijosTablaFooter({
           </div>
         </td>
         <td colSpan={2} className="py-2.5 px-3 text-right text-xs text-muted-foreground">
-          Total mensual consolidado
+          Total mensual
         </td>
       </tr>
     </tfoot>

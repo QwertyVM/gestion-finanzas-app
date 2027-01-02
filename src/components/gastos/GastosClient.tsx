@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { useGastosManager } from './hooks/useGastosManager';
 import { GastosHeader } from './GastosHeader';
+import { GastosKpiStrip } from './GastosKpiStrip';
+import { GastosMediosStrip } from './GastosMediosStrip';
 import { GastosFiltrosBar } from './GastosFiltrosBar';
 import { GastosMesTabla } from './GastosMesTabla';
 import { GastosSiguienteMesTabla } from './GastosSiguienteMesTabla';
@@ -13,38 +15,14 @@ import { GastosModals } from './GastosModals';
 export function GastosClient() {
   const m = useGastosManager();
 
-  const totalGastosMes = useMemo(
-    () => m.listaGastos.reduce((sum, g) => sum + (g.monto || 0), 0),
-    [m.listaGastos]
-  );
-
-  const totalPagadoMes = useMemo(
-    () =>
-      m.listaGastos
-        .filter((g) => g.estado === 'PAGADO' || g.estado === 'ADELANTADO')
-        .reduce((sum, g) => sum + (g.monto || 0), 0),
-    [m.listaGastos]
-  );
-
-  const totalPendienteMes = useMemo(
-    () =>
-      m.listaGastos
-        .filter((g) => g.estado !== 'PAGADO' && g.estado !== 'ADELANTADO')
-        .reduce((sum, g) => sum + (g.monto || 0), 0),
-    [m.listaGastos]
-  );
-
-  const totalSiguienteMes = useMemo(
-    () => m.tarjetas.reduce((acc, t) => acc + (t.totalSiguientePeriodo || 0), 0),
-    [m.tarjetas]
-  );
-
   if (m.loading && !m.resumen) {
     return <TableSkeleton rows={8} />;
   }
 
+  const resumenGastos = m.resumen?.resumenGastosOperacion;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <GastosHeader
         periodo={m.periodo}
         irMesAnterior={m.irMesAnterior}
@@ -54,48 +32,37 @@ export function GastosClient() {
         prefetchMesSiguiente={m.prefetchMesSiguiente}
         vistaActiva={m.vistaActiva}
         setVistaActiva={m.setVistaActiva}
+        conteoMes={resumenGastos?.conteoTotal ?? m.listaGastos.length}
+        conteoSiguiente={resumenGastos?.conteoSiguienteMes ?? 0}
         totalComprasCuotas={m.comprasCuotas.length}
         openRecordModal={m.openRecordModal}
-        totalGastosMes={totalGastosMes}
-        totalPagadoMes={totalPagadoMes}
-        totalPendienteMes={totalPendienteMes}
-        totalSiguienteMes={totalSiguienteMes}
-        moneda={m.moneda}
-        filtroEstadoActual={m.filtroEstado}
-        onSelectFiltroKpi={m.setFiltroEstado}
-        onScrollToSiguiente={() => {
-          document.getElementById('seccion-proximo-mes')?.scrollIntoView({ behavior: 'smooth' });
-        }}
       />
 
-      {m.vistaActiva === 'COMPRAS_CUOTAS' ? (
-        <ComprasCuotasSection
-          comprasCuotas={m.comprasCuotas}
-          loadingCuotas={m.loadingCuotas}
-          moneda={m.moneda}
-          compraDesplegada={m.compraDesplegada}
-          onToggleDesplegar={(padreId) =>
-            m.setCompraDesplegada(m.compraDesplegada === padreId ? null : padreId)
-          }
-          deletingCompraId={m.deletingCompraId}
-          onEliminarCompraCompleta={m.setCompraParaEliminar}
-        />
-      ) : (
-        <>
+      {m.vistaActiva === 'MES' && (
+        <div className="space-y-4">
+          <GastosKpiStrip
+            resumenGastos={resumenGastos}
+            moneda={m.moneda}
+            filtroEstadoActual={m.filtroEstado}
+            onSelectFiltroKpi={m.setFiltroEstado}
+            onGoProximoCorte={() => m.setVistaActiva('PROXIMO_CORTE')}
+          />
+
+          <GastosMediosStrip
+            porMedioPago={resumenGastos?.porMedioPago || []}
+            totalMes={resumenGastos?.totalMes ?? 0}
+            conteoTotal={resumenGastos?.conteoTotal ?? 0}
+            filtroTarjeta={m.filtroTarjeta}
+            onSelectMedio={m.setFiltroTarjeta}
+            moneda={m.moneda}
+          />
+
           <GastosFiltrosBar
             filtroEstado={m.filtroEstado}
             onFiltroEstadoChange={m.setFiltroEstado}
-            filtroTarjeta={m.filtroTarjeta}
-            onFiltroTarjetaChange={m.setFiltroTarjeta}
-            tarjetasDisponibles={m.tarjetas.map((t: any) => ({
-              id: t.id,
-              nombre: t.nombre,
-              color: t.color,
-            }))}
             busqueda={m.busqueda}
             onBusquedaChange={m.setBusqueda}
             totalItems={m.listaGastos.length}
-            totalCoincidencias={m.listaGastos.length}
             todosSeleccionados={m.todosSeleccionados}
             onToggleSelectAll={() =>
               m.selectAllGastos(m.listaGastos.map((g) => ({ id: g.id, monto: g.monto })))
@@ -117,29 +84,44 @@ export function GastosClient() {
                 : m.handleEliminarGastoDirecto(g.id, g.concepto, false)
             }
           />
+        </div>
+      )}
 
-          <div id="seccion-proximo-mes">
-            <GastosSiguienteMesTabla
-              tarjetas={m.tarjetas}
-              moneda={m.moneda}
-              onSelectRow={(g, t) =>
-                m.setDetalleGasto(
-                  m.adaptGastoToDetalle({
-                    ...g,
-                    tarjetaNombre: t.nombre,
-                    tarjetaColor: t.color,
-                    metodoPago: 'TARJETA_CREDITO',
-                  })
-                )
-              }
-              onClickTrash={(g) =>
-                g.totalCuotas > 1
-                  ? m.setGastoParaEliminar(g)
-                  : m.handleEliminarGastoDirecto(g.id, g.concepto, false)
-              }
-            />
-          </div>
-        </>
+      {m.vistaActiva === 'PROXIMO_CORTE' && (
+        <GastosSiguienteMesTabla
+          tarjetas={m.tarjetas}
+          moneda={m.moneda}
+          onSelectRow={(g, t) =>
+            m.setDetalleGasto(
+              m.adaptGastoToDetalle({
+                ...g,
+                tarjetaNombre: t.nombre,
+                tarjetaColor: t.color,
+                metodoPago: 'TARJETA_CREDITO',
+              })
+            )
+          }
+          onClickTrash={(g) =>
+            g.totalCuotas > 1
+              ? m.setGastoParaEliminar(g)
+              : m.handleEliminarGastoDirecto(g.id, g.concepto, false)
+          }
+        />
+      )}
+
+      {m.vistaActiva === 'COMPRAS_CUOTAS' && (
+        <ComprasCuotasSection
+          comprasCuotas={m.comprasCuotas}
+          resumenCuotas={m.resumenCuotas}
+          loadingCuotas={m.loadingCuotas}
+          moneda={m.moneda}
+          compraDesplegada={m.compraDesplegada}
+          onToggleDesplegar={(padreId) =>
+            m.setCompraDesplegada(m.compraDesplegada === padreId ? null : padreId)
+          }
+          deletingCompraId={m.deletingCompraId}
+          onEliminarCompraCompleta={m.setCompraParaEliminar}
+        />
       )}
 
       <GastosModals

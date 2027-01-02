@@ -50,7 +50,8 @@ export function ExecutiveTabGeneral({
         totalAdelantado={resumen.totalAdelantado}
         disponibleNeto={disponibleNeto}
         disponibleEsPositivo={disponibleEsPositivo}
-        deudaTotalConsolidada={deudaTotalConsolidada}
+        deudaTarjetasMes={resumen.resumenTarjetasDeuda?.totales?.mesActualPendiente?.totalSoles ?? 0}
+        deudaPrestamos={deudaTotalConsolidada}
         prestamosActivosCount={prestamosActivos.length}
         moneda={moneda}
       />

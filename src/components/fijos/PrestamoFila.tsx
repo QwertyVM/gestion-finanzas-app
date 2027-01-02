@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatPeriodoLabel } from '@/lib/utils';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { PrestamoAcciones } from './PrestamoAcciones';
 
@@ -20,10 +20,15 @@ export function PrestamoFila({
   onEditarBase,
   onEliminar,
 }: PrestamoFilaProps) {
-  const progreso = Math.round(((p.cuotaActual || 1) / (p.cuotasTotales || 1)) * 100);
+  const progreso =
+    p.progresoPorcentaje ??
+    Math.min(100, Math.round(((p.cuotasPagadas ?? p.cuotaActual ?? 1) / (p.cuotasTotales || 1)) * 100));
   const esCompletado = progreso >= 100;
   const isUSD = p.monedaOriginal === 'USD';
-  const cuotaUSD = p.montoOriginal != null ? p.montoOriginal : (p.montoCuota / (p.tipoCambio || 4.0));
+  const cuotaUSD = p.montoOriginal != null ? p.montoOriginal : p.montoCuota / (p.tipoCambio || 4.0);
+  const cuotasPagadas = p.cuotasPagadas ?? Math.max(0, (p.cuotaActual || 1) - 1);
+  const saldoPendiente =
+    p.saldoPendiente ?? Math.max(0, ((p.cuotasTotales || 1) - cuotasPagadas) * (p.montoCuota || 0));
 
   return (
     <tr
@@ -45,27 +50,29 @@ export function PrestamoFila({
           </span>
           {esCompletado && (
             <StatusBadge tone="mint" size="xs">
-              Pagado 100%
+              Liquidado
             </StatusBadge>
           )}
         </div>
         <div className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1.5 flex-wrap">
-          <span>Día de pago {p.diaPago}</span>
-          <span>·</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted/60 text-muted-foreground font-medium">
-            Débito en cuenta {p.banco}
-          </span>
+          <span>Débito en cuenta {p.banco}</span>
+          {p.periodoFin && (
+            <>
+              <span>·</span>
+              <span className="capitalize">Fin {formatPeriodoLabel(p.periodoFin)}</span>
+            </>
+          )}
         </div>
       </td>
 
       {/* 2. Progreso de Amortización */}
       <td className="py-2.5 px-3">
-        <div className="w-32 space-y-1">
+        <div className="w-36 space-y-1">
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span className="font-semibold text-foreground">
-              Cuota {p.cuotaActual} de {p.cuotasTotales}
+            <span className="font-semibold text-foreground money-value">
+              {cuotasPagadas}/{p.cuotasTotales} pagadas
             </span>
-            <span className={`font-semibold ${esCompletado ? 'text-pastel-mint-fg' : 'text-foreground'}`}>
+            <span className={`font-semibold money-value ${esCompletado ? 'text-pastel-mint-fg' : 'text-foreground'}`}>
               {progreso}%
             </span>
           </div>
@@ -82,18 +89,18 @@ export function PrestamoFila({
 
       {/* 3. TEA % */}
       <td className="py-2.5 px-3 text-center text-muted-foreground whitespace-nowrap text-xs money-value">
-        <span className="px-1.5 py-0.5 rounded bg-muted/50 font-medium">
+        <span className="px-1.5 py-0.5 rounded-lg bg-muted/60 font-medium">
           {p.tasaInteresAnual}% TEA
         </span>
       </td>
 
-      {/* 4. Cuota Base Unificada (Soles / USD) */}
+      {/* 4. Cuota Mensual */}
       <td className="py-2.5 px-3 text-right money-value text-xs sm:text-sm whitespace-nowrap">
         {isUSD ? (
           <div>
             <div className="font-semibold text-foreground flex items-center justify-end gap-1">
               <span>${cuotaUSD.toFixed(2)}</span>
-              <StatusBadge tone="mint" size="xs">
+              <StatusBadge tone="sky" size="xs">
                 USD
               </StatusBadge>
             </div>
@@ -108,9 +115,16 @@ export function PrestamoFila({
         )}
       </td>
 
-      {/* 5. Total Préstamo */}
-      <td className="py-2.5 px-3 text-right money-value text-muted-foreground text-xs whitespace-nowrap">
-        {p.montoTotal ? formatMoney(p.montoTotal, moneda) : '—'}
+      {/* 5. Saldo Restante */}
+      <td className="py-2.5 px-3 text-right money-value whitespace-nowrap">
+        <div className="font-semibold text-foreground text-xs sm:text-sm">
+          {formatMoney(saldoPendiente, moneda)}
+        </div>
+        {p.montoTotal > 0 && (
+          <div className="text-[10px] text-muted-foreground">
+            Orig: {formatMoney(p.montoTotal, moneda)}
+          </div>
+        )}
       </td>
 
       {/* 6. Acciones */}

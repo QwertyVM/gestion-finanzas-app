@@ -23,8 +23,15 @@ export function useGastosManager() {
     openRecordModal,
   } = useFinanzas();
 
-  const [vistaActiva, setVistaActiva] = useState<'MES' | 'COMPRAS_CUOTAS'>('MES');
+  const [vistaActiva, setVistaActiva] = useState<'MES' | 'PROXIMO_CORTE' | 'COMPRAS_CUOTAS'>('MES');
   const [comprasCuotas, setComprasCuotas] = useState<any[]>([]);
+  const [resumenCuotas, setResumenCuotas] = useState<{
+    totalCompras: number;
+    totalFinanciado: number;
+    saldoPendienteTotal: number;
+    cuotaMensualSuma: number;
+    totalCuotasRestantes: number;
+  } | null>(null);
   const [loadingCuotas, setLoadingCuotas] = useState(false);
   const [compraDesplegada, setCompraDesplegada] = useState<string | null>(null);
   const [compraParaEliminar, setCompraParaEliminar] = useState<any | null>(null);
@@ -34,7 +41,7 @@ export function useGastosManager() {
   const [eliminandoGasto, setEliminandoGasto] = useState(false);
   const [detalleGasto, setDetalleGasto] = useState<DetalleItemData | null>(null);
 
-  const [filtroEstado, setFiltroEstado] = useState<string>('PENDIENTE');
+  const [filtroEstado, setFiltroEstado] = useState<string>('TODOS');
   const [filtroTarjeta, setFiltroTarjeta] = useState<string>('TODAS');
   const [busqueda, setBusqueda] = useState<string>('');
 
@@ -45,6 +52,7 @@ export function useGastosManager() {
       const data = await res.json();
       if (data.success) {
         setComprasCuotas(data.compras || []);
+        setResumenCuotas(data.resumen || null);
       }
     } catch (err) {
       console.error('Error cargando compras en cuotas:', err);
@@ -414,6 +422,7 @@ export function useGastosManager() {
     vistaActiva,
     setVistaActiva,
     comprasCuotas,
+    resumenCuotas,
     loadingCuotas,
     compraDesplegada,
     setCompraDesplegada,
